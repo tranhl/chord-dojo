@@ -1,0 +1,78 @@
+import { CHORD_MAP, PRESETS } from './chords.js';
+import { STRICTNESS } from './chroma.js';
+import { BUZZ_SENSITIVITY, BASELINE_MAX_SAMPLES } from './buzz.js';
+import { storageKey } from './storage.js';
+
+const STORAGE_KEY = storageKey('settings:v1');
+
+export const TIME_MIN = 1;
+export const TIME_MAX = 10;
+export const TIME_STEP = 0.5;
+export const RUN_OPTIONS = [8, 16, 24, 32, 0]; // chords per run; 0 = endless
+export const MODES = ['challenge', 'practice'];
+export const ORDERS = ['random', 'sequential']; // practice mode always uses spaced repetition
+export const A4_MIN = 430; // tuner reference pitch, Hz
+export const A4_MAX = 450;
+
+export const DEFAULTS = Object.freeze({
+  mode: 'challenge',
+  timeLimit: 3, // seconds to play each chord (practice mode: the target)
+  runLength: 16,
+  showChart: true,
+  showNext: true,
+  order: 'random',
+  countIn: true, // 3-second countdown before the first chord
+  volume: 0.6, // sound cues
+  pool: PRESETS[0].chords,
+  gateDb: -50,
+  strictness: 'normal',
+  micDeviceId: null,
+  hardMode: false,
+  buzzSensitivity: 'normal',
+  buzzBaseline: [], // buzz levels of recent correctly played chords, to learn your clean sound
+  a4: 440, // tuner reference
+});
+
+export function clampTime(value) {
+  return Math.min(TIME_MAX, Math.max(TIME_MIN, Math.round(value / TIME_STEP) * TIME_STEP));
+}
+
+function sanitize(raw) {
+  const s = { ...DEFAULTS, ...raw };
+  return {
+    mode: MODES.includes(s.mode) ? s.mode : DEFAULTS.mode,
+    timeLimit: Number.isFinite(s.timeLimit) ? clampTime(s.timeLimit) : DEFAULTS.timeLimit,
+    runLength: RUN_OPTIONS.includes(s.runLength) ? s.runLength : DEFAULTS.runLength,
+    showChart: Boolean(s.showChart),
+    showNext: Boolean(s.showNext),
+    order: ORDERS.includes(s.order) ? s.order : DEFAULTS.order,
+    countIn: Boolean(s.countIn),
+    volume: Number.isFinite(s.volume) ? Math.min(1, Math.max(0, s.volume)) : DEFAULTS.volume,
+    pool: Array.isArray(s.pool) ? [...new Set(s.pool.filter((id) => CHORD_MAP.has(id)))] : [...DEFAULTS.pool],
+    gateDb: Number.isFinite(s.gateDb) ? Math.min(-20, Math.max(-80, s.gateDb)) : DEFAULTS.gateDb,
+    strictness: s.strictness in STRICTNESS ? s.strictness : DEFAULTS.strictness,
+    micDeviceId: typeof s.micDeviceId === 'string' ? s.micDeviceId : null,
+    hardMode: Boolean(s.hardMode),
+    buzzSensitivity: s.buzzSensitivity in BUZZ_SENSITIVITY ? s.buzzSensitivity : DEFAULTS.buzzSensitivity,
+    buzzBaseline: Array.isArray(s.buzzBaseline)
+      ? s.buzzBaseline.filter(Number.isFinite).slice(-BASELINE_MAX_SAMPLES)
+      : [],
+    a4: Number.isFinite(s.a4) ? Math.min(A4_MAX, Math.max(A4_MIN, Math.round(s.a4))) : DEFAULTS.a4,
+  };
+}
+
+export function loadSettings() {
+  try {
+    return sanitize(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}'));
+  } catch {
+    return sanitize({});
+  }
+}
+
+export function saveSettings(settings) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+  } catch {
+    // Storage can be unavailable (private mode, quota); settings then last for this visit only.
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "chord-dojo",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["serve.py", "8765"],
+      "port": 8765,
+      "autoPort": false
+    }
+  ]
+}

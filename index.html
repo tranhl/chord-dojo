@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chord Dojo</title>
+    <meta name="description" content="Practise fast, clean changes between open guitar chords. The trainer listens and times each change." />
+    <meta name="theme-color" content="#0e1014" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f4b740'/%3E%3Cg stroke='%231a1408' stroke-width='1.6'%3E%3Cpath d='M9 8h14M9 13h14M9 18h14M9 23h14'/%3E%3Cpath d='M9 8v15M14.6 8v15M20.2 8v15' stroke-width='1.2'/%3E%3C/g%3E%3Ccircle cx='14.6' cy='15.5' r='2.6' fill='%231a1408'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="var(--accent)" />
+          <g stroke="var(--accent-ink)" stroke-width="1.6">
+            <path d="M9 8h14M9 13h14M9 18h14M9 23h14" />
+            <path d="M9 8v15M14.6 8v15M20.2 8v15" stroke-width="1.2" />
+          </g>
+          <circle cx="14.6" cy="15.5" r="2.6" fill="var(--accent-ink)" />
+        </svg>
+        <span>Chord Dojo</span>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="View">
+        <button type="button" role="tab" id="tabTrainer" aria-controls="trainerView" aria-selected="true">Trainer</button>
+        <button type="button" role="tab" id="tabTuner" aria-controls="tunerView" aria-selected="false" tabindex="-1">
+          Tuner
+        </button>
+      </nav>
+      <p class="keys">
+        <kbd>Space</kbd> start / stop <span class="sep"></span> <kbd>H</kbd> chart <span class="sep"></span>
+        <kbd>↑</kbd><kbd>↓</kbd> time <span class="sep"></span> <kbd>→</kbd> skip (practice)
+      </p>
+    </header>
+
+    <main class="layout" id="trainerView" role="tabpanel" aria-labelledby="tabTrainer">
+      <div class="main-col">
+        <section class="stage card" id="stage" aria-label="Practice">
+          <div class="stage-top">
+            <div class="stage-left">
+              <span class="timer" id="timer" aria-hidden="true"></span>
+              <span class="run-count" id="runCount"></span>
+            </div>
+            <span class="mode-badge" id="modeBadge" title="Chords must also be free of fret buzz" hidden>Hard mode</span>
+            <div class="last-verdict" id="lastVerdict" aria-live="polite"></div>
+          </div>
+          <p class="status" id="status"></p>
+          <!-- Between runs: what Start will do, or how the last run went. -->
+          <div class="stage-panel" id="stagePanel" hidden></div>
+          <!-- The chord to play, with the next one waiting faded to its right. -->
+          <div class="carousel" id="carousel"></div>
+          <p class="sr-only" id="chordAnnounce" aria-live="polite"></p>
+          <div class="stage-bottom">
+            <div class="live" id="live" hidden></div>
+            <div class="stage-actions">
+              <button type="button" class="btn primary start" id="startBtn">
+                <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>
+                <svg class="icon-stop" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5" /></svg>
+                <span id="startLabel">Start</span>
+                <kbd aria-hidden="true">Space</kbd>
+              </button>
+              <button type="button" class="btn skip" id="skipBtn" hidden>Skip <kbd aria-hidden="true">→</kbd></button>
+            </div>
+          </div>
+          <div class="progress" aria-hidden="true"><div class="progress-fill" id="progress"></div></div>
+        </section>
+
+        <section class="controls card" aria-label="Run settings">
+          <div class="control" id="modeControl">
+            <span class="field-label" id="modeLabel">Mode</span>
+            <div class="segmented mode-seg" id="modeSeg" role="group" aria-labelledby="modeLabel"></div>
+          </div>
+          <div class="control" id="timeField">
+            <span class="field-label" id="timeLabel">Time per chord</span>
+            <div class="stepper">
+              <button type="button" class="btn icon" id="timeDown" aria-label="Less time">−</button>
+              <output class="time-value" id="timeValue" aria-labelledby="timeLabel"></output>
+              <button type="button" class="btn icon" id="timeUp" aria-label="More time">+</button>
+            </div>
+          </div>
+          <div class="control">
+            <span class="field-label" id="runLabel">Chords per run</span>
+            <div class="segmented" id="runSeg" role="group" aria-labelledby="runLabel"></div>
+          </div>
+          <div class="control">
+            <span class="field-label" id="showLabel">Show</span>
+            <div class="toggles" role="group" aria-labelledby="showLabel">
+              <label class="toggle" title="Chord chart (H)"><input type="checkbox" id="showChart" /><span>Chart</span></label>
+              <label class="toggle" title="The next chord, waiting to the right"><input type="checkbox" id="showNext" /><span>Next</span></label>
+            </div>
+          </div>
+          <div class="control-actions">
+            <button type="button" class="btn icon settings-btn" id="settingsBtn" aria-label="Settings" aria-haspopup="dialog" title="Settings">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.4" stroke-width="3.2" stroke-dasharray="3.3 3.3" />
+                <circle cx="12" cy="12" r="5.9" stroke-width="3.4" />
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <section class="score card" id="score" aria-labelledby="scoreHeading">
+          <div class="card-head">
+            <h2 id="scoreHeading">This run</h2>
+          </div>
+          <div class="score-stats">
+            <div class="stat"><span class="stat-value" id="scoreAccuracy">–</span><span class="stat-label">Accuracy</span></div>
+            <div class="stat"><span class="stat-value" id="scoreCorrect">0/0</span><span class="stat-label">Correct</span></div>
+            <div class="stat"><span class="stat-value" id="scoreStreak">0</span><span class="stat-label">Streak</span></div>
+            <div class="stat"><span class="stat-value" id="scoreBest">0</span><span class="stat-label">Best streak</span></div>
+            <div class="stat"><span class="stat-value" id="scoreTime">–</span><span class="stat-label">Avg change</span></div>
+          </div>
+          <ol class="history" id="history" aria-label="Recent chords"></ol>
+          <p class="hint" id="scoreEmpty">Press Start and play each chord as it appears. Each one is scored as you go.</p>
+          <div class="trouble" id="trouble"></div>
+        </section>
+
+        <section class="card runs-card" aria-labelledby="runsHeading">
+          <div class="card-head">
+            <h2 id="runsHeading">History</h2>
+            <div class="card-actions" id="historyActions" hidden>
+              <button type="button" class="btn ghost small" id="exportHistory">Export</button>
+              <button type="button" class="btn ghost small" id="clearHistory">Clear</button>
+            </div>
+          </div>
+          <p class="hint" id="historyEmpty">
+            Each run you finish or stop is saved here, in this browser. Runs are scored through the microphone.
+          </p>
+          <div class="runs-body" id="historyBody" hidden>
+            <div class="score-stats">
+              <div class="stat"><span class="stat-value" id="totalRuns">0</span><span class="stat-label">Runs</span></div>
+              <div class="stat"><span class="stat-value" id="totalTime">0m</span><span class="stat-label">Time practised</span></div>
+              <div class="stat"><span class="stat-value" id="totalChords">0</span><span class="stat-label">Chords played</span></div>
+              <div class="stat">
+                <span class="stat-value" id="recentAccuracy">–</span><span class="stat-label">Accuracy, last 10 runs</span>
+              </div>
+            </div>
+
+            <figure class="trend" id="trend" hidden>
+              <figcaption class="sub-head">Average change time per run</figcaption>
+              <div class="trend-plot" id="trendPlot"></div>
+              <div class="trend-tip" id="trendTip" role="status" hidden></div>
+            </figure>
+
+            <div>
+              <h3 class="sub-head">Recent runs</h3>
+              <ol class="run-list" id="runList"></ol>
+            </div>
+
+            <div id="chordProgressWrap" hidden>
+              <h3 class="sub-head">Chords</h3>
+              <ul class="chord-progress" id="chordProgress"></ul>
+              <p class="hint legend">
+                <span class="key missed"></span>Needs work <span class="key learning"></span>Learning
+                <span class="key solid"></span>Solid (right 3+ times running) <span class="key new"></span>Not scored yet
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="side-col">
+        <section class="card" aria-labelledby="chordsHeading">
+          <div class="card-head">
+            <h2 id="chordsHeading">Chords</h2>
+            <span class="hint" id="poolCount"></span>
+          </div>
+          <div class="presets" id="presets" role="group" aria-label="Presets"></div>
+          <div class="chord-groups" id="chordGroups"></div>
+        </section>
+
+        <section class="card" aria-labelledby="practiceHeading">
+          <h2 id="practiceHeading">Chord order</h2>
+          <div class="row" id="orderRow">
+            <span class="row-label" id="orderLabel">Order</span>
+            <div class="segmented" id="orderSeg" role="group" aria-labelledby="orderLabel"></div>
+          </div>
+          <p class="hint" id="orderHint"></p>
+          <label class="switch">
+            <input type="checkbox" id="countIn" /><span class="track" aria-hidden="true"></span>3-second countdown before the first chord
+          </label>
+          <div class="row">
+            <label class="row-label" for="volume">Sound cues</label>
+            <input type="range" id="volume" min="0" max="1" step="0.05" />
+          </div>
+        </section>
+
+      </aside>
+    </main>
+
+    <main class="tuner-view" id="tunerView" role="tabpanel" aria-labelledby="tabTuner" hidden>
+      <section class="card tuner idle" id="tuner" aria-label="Tuner">
+        <div class="tuner-top">
+          <span class="tuner-tuning">Standard tuning</span>
+          <span class="badge" id="tunerBadge">Mic off</span>
+        </div>
+
+        <div class="tuner-note" aria-hidden="true">
+          <span class="tuner-name" id="tunerName">–</span><span class="tuner-octave" id="tunerOctave"></span>
+        </div>
+        <p class="tuner-hz" id="tunerHz">&nbsp;</p>
+
+        <div class="gauge" aria-hidden="true">
+          <div class="gauge-zone"></div>
+          <div class="gauge-ticks" id="gaugeTicks"></div>
+          <div class="gauge-needle" id="tunerNeedle"><span></span></div>
+        </div>
+        <div class="gauge-scale" aria-hidden="true">
+          <span>♭ −50</span><span>−25</span><span>0</span><span>+25</span><span>+50 ♯</span>
+        </div>
+
+        <p class="tuner-readout" id="tunerReadout"></p>
+        <div class="tuner-mic" id="tunerMicOff">
+          <p class="hint" id="tunerMicWaiting">Waiting for permission to use the microphone…</p>
+          <p class="error" id="tunerMicError" role="alert" hidden></p>
+          <button type="button" class="btn" id="tunerMicEnable" hidden>Try again</button>
+        </div>
+
+        <div class="strings" id="tunerStrings" role="group" aria-label="String to tune"></div>
+        <p class="sr-only" id="tunerAnnounce" aria-live="polite"></p>
+      </section>
+
+      <section class="card tuner-settings" aria-label="Tuner settings">
+        <div class="row">
+          <span class="row-label" id="a4Label">Reference</span>
+          <div class="stepper" role="group" aria-labelledby="a4Label">
+            <button type="button" class="btn icon" id="a4Down" aria-label="Lower reference pitch">−</button>
+            <output id="a4Value" aria-live="polite"></output>
+            <button type="button" class="btn icon" id="a4Up" aria-label="Raise reference pitch">+</button>
+          </div>
+        </div>
+        <div id="tunerMicOn" class="tuner-mic-on" hidden>
+          <label class="row">
+            <span class="row-label">Input</span>
+            <select id="tunerDevice"></select>
+          </label>
+          <div class="row">
+            <span class="row-label">Level</span>
+            <div class="meter" title="Input level. Below the line counts as silence.">
+              <div class="meter-fill" id="tunerMeterFill"></div>
+              <div class="meter-gate" id="tunerMeterGate"></div>
+            </div>
+          </div>
+        </div>
+        <p class="hint">
+          Play one string at a time and let it ring. The tuner picks the nearest string; choose one yourself to tune a
+          string that is far off. The noise gate is in the trainer's Settings (⚙).
+        </p>
+      </section>
+    </main>
+    <dialog class="modal" id="settingsDialog" aria-labelledby="settingsHeading">
+      <div class="modal-head">
+        <h2 id="settingsHeading">Settings</h2>
+        <button type="button" class="btn icon ghost" id="settingsClose" aria-label="Close settings">×</button>
+      </div>
+      <div class="modal-body">
+        <section class="modal-section" aria-labelledby="micHeading">
+          <div class="card-head">
+            <h3 class="sub-head" id="micHeading">Microphone</h3>
+            <span class="badge" id="micBadge">Off</span>
+          </div>
+
+          <div id="micOff">
+            <p class="hint">
+              The trainer listens to check each chord and time each change, and the tuner listens too. Audio is analysed
+              in this browser tab and never leaves your device.
+            </p>
+            <p class="hint" id="micWaiting">Waiting for permission to use the microphone…</p>
+            <p class="error" id="micError" role="alert" hidden></p>
+            <button type="button" class="btn" id="micEnable" hidden>Try again</button>
+          </div>
+
+          <div id="micOn" class="mic-on" hidden>
+            <label class="row">
+              <span class="row-label">Input</span>
+              <select id="micDevice"></select>
+            </label>
+
+            <div class="meter-wrap">
+              <div class="meter" title="Input level (guitar range)">
+                <div class="meter-fill" id="meterFill"></div>
+                <div class="meter-gate" id="meterGate"></div>
+              </div>
+              <span class="strum-dot" id="strumDot" title="Flashes when a strum is detected"></span>
+            </div>
+
+            <div class="row">
+              <label class="row-label" for="gate">Noise gate</label>
+              <input type="range" id="gate" min="-80" max="-20" step="1" />
+              <output id="gateValue" for="gate"></output>
+            </div>
+            <button type="button" class="btn small" id="calibrate">Calibrate (stay quiet for 2 s)</button>
+
+            <div class="row">
+              <span class="row-label" id="strictLabel">Strictness</span>
+              <div class="segmented" id="strictSeg" role="group" aria-labelledby="strictLabel"></div>
+            </div>
+
+            <label class="switch">
+              <input type="checkbox" id="hardMode" /><span class="track" aria-hidden="true"></span>Hard mode: chords must not buzz
+            </label>
+            <div class="buzz-panel" id="buzzPanel" hidden>
+              <div class="row">
+                <span class="row-label">Buzz</span>
+                <div class="meter buzz-meter" title="Fret buzz level. The line marks where buzz starts counting.">
+                  <div class="meter-fill" id="buzzFill"></div>
+                  <div class="meter-gate" id="buzzMark"></div>
+                </div>
+              </div>
+              <p class="hint" id="buzzStatus"></p>
+              <div class="row">
+                <span class="row-label" id="buzzSensLabel">Sensitivity</span>
+                <div class="segmented" id="buzzSeg" role="group" aria-labelledby="buzzSensLabel"></div>
+              </div>
+              <button type="button" class="link" id="relearnBuzz">Re-learn my clean sound (new guitar or mic)</button>
+            </div>
+
+            <div class="chroma" id="chromaBars" aria-hidden="true"></div>
+            <p class="hearing">Hearing <strong id="hearing">—</strong></p>
+            <p class="hint">
+              Highlighted notes belong to the chord on screen. The sound cues are pitched above the notes the mic listens
+              for, so they're safe to play through speakers.
+            </p>
+          </div>
+        </section>
+      </div>
+    </dialog>
+  </body>
+</html>
