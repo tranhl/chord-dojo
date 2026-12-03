@@ -75,7 +75,7 @@ test('rhythm: a bar with a wrong note is called out', async ({ page }) => {
   await openRhythm(page);
   const shapes = await page.evaluate(async () => {
     const { CHORD_MAP } = await import('/js/chords.js');
-    return [...['G', 'D', 'Em'].map((id) => CHORD_MAP.get(id).frets), [-1, 3, 2, 0, 2, 0]]; // C with a C♯ on the B string
+    return [...['G', 'D', 'Em'].map((id) => CHORD_MAP.get(id).frets), [-1, 3, 2, 0, 1, 1]]; // C with an F on top
   });
   await prepareRun(page, shapes);
   await page.locator('#rhythmStart').click();
@@ -85,7 +85,8 @@ test('rhythm: a bar with a wrong note is called out', async ({ page }) => {
   await expect(results).toBeVisible({ timeout: 15_000 });
   await expect(results).toContainText('3/4');
   await expect(results.locator('.bar-results li.issue')).toHaveCount(1);
-  await expect(results.locator('.bar-results li.issue')).toContainText('Stray C♯');
+  await expect(results.locator('.bar-results li.issue')).toContainText('C');
+  await expect(results.locator('.bar-results li.issue')).toContainText('Stray F');
 });
 
 test('rhythm: switching tabs stops a run, and the tabs cycle with the arrow keys', async ({ page }) => {
