@@ -14,23 +14,21 @@ Then open <http://localhost:8765>. The app needs the microphone, and browsers on
 
 ## Develop
 
-[Devbox](https://www.jetify.com/devbox) sets up Node 22 and Python 3.12 (`devbox.json`). Once, to install the test tools and the browser the end-to-end tests drive:
+The tests need Node 22 and Python 3. Once, to install the test tools and the browser the end-to-end tests drive:
 
 ```bash
-devbox run setup
+npm ci && npx playwright install chromium
 ```
 
 Then:
 
 | Command | What it does |
 | --- | --- |
-| `devbox run serve` | serve the app on <http://localhost:8765> |
-| `devbox run test` | unit tests (Vitest) |
-| `devbox run test:watch` | unit tests, rerun on every change |
-| `devbox run test:e2e` | end-to-end tests (Playwright, headless Chromium) |
-| `devbox run build` | build the GitHub Pages site into `_site/` |
-
-The same `npm test`, `npm run test:e2e` and so on work without Devbox, given Node 22 and Python 3.
+| `npm run serve` | serve the app on <http://localhost:8765> |
+| `npm test` | unit tests (Vitest) |
+| `npm run test:watch` | unit tests, rerun on every change |
+| `npm run test:e2e` | end-to-end tests (Playwright, headless Chromium) |
+| `npm run build` | build the GitHub Pages site into `_site/` |
 
 ## Deploy (GitHub Pages)
 
@@ -142,6 +140,5 @@ tests/            unit tests (Vitest), strum synthesizer
 e2e/              end-to-end tests (Playwright), fake microphone
 scripts/          GitHub Pages build
 .github/          CI: unit and end-to-end tests, then deploy to GitHub Pages
-devbox.json       development environment (Node, Python)
 serve.py          no-cache local server
 ```
