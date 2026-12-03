@@ -25,7 +25,8 @@ try {
   });
 
   const started = Date.now();
-  await page.goto(url);
+  // The suite runs while the page loads, so don't wait for the load event: wait for the results.
+  await page.goto(url, { waitUntil: 'commit' });
   await page.waitForFunction(() => window.testResults, null, { timeout: TIMEOUT_MS, polling: 1000 });
   const { passed, failed, results } = await page.evaluate(() => window.testResults);
 
