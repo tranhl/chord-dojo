@@ -1,12 +1,12 @@
 import { test, expect } from './fixtures.js';
 
 /**
- * Plays a whole rhythm run into the fake microphone: every strum the plan asks for, on
- * time, with `frets(bar)` giving the shape for each bar.
+ * Synthesizes every strum of the run the saved settings plan, with `shapes[bar]` the frets
+ * for each bar. Done before the run starts: on a slow machine synthesizing all of them
+ * takes longer than the count-in.
  */
-async function playRun(page, frets) {
-  await expect(page.locator('#rhythmStage')).toHaveAttribute('data-downbeat', /\d/);
-  return page.evaluate(async (shapes) => {
+async function prepareRun(page, shapes) {
+  await page.evaluate(async (frets) => {
     const { planRun, PATTERNS, PROGRESSIONS } = await import('/js/rhythm.js');
     const settings = JSON.parse(localStorage.getItem('chord-dojo:settings:v1'));
     const plan = planRun({
@@ -15,16 +15,26 @@ async function playRun(page, frets) {
       bpm: settings.bpm,
       repeats: settings.repeats,
     });
-    const downbeat = Number(document.getElementById('rhythmStage').dataset.downbeat);
-    const now = performance.now();
     // Each strum rings until the next one (or the bar's end), then is damped.
-    plan.strums.forEach((strum, i) => {
+    const ids = [];
+    for (const [i, strum] of plan.strums.entries()) {
       const next = plan.strums[i + 1];
       const until = (next && next.bar === strum.bar ? next.at : plan.bars[strum.bar].end) - strum.at;
-      window.fakeMic.strum(shapes[strum.bar], { at: (downbeat - now) / 1000 + strum.at, until, seed: 40 + i });
-    });
-    return plan.length;
-  }, frets);
+      ids.push(await window.fakeMic.prepare(frets[strum.bar], { until, seed: 40 + i }));
+    }
+    window.preparedRun = { plan, ids };
+  }, shapes);
+}
+
+/** Plays the prepared run into the fake microphone, every strum on time. */
+async function playRun(page) {
+  await expect(page.locator('#rhythmStage')).toHaveAttribute('data-downbeat', /\d/);
+  await page.evaluate(() => {
+    const { plan, ids } = window.preparedRun;
+    const downbeat = Number(document.getElementById('rhythmStage').dataset.downbeat);
+    const now = performance.now();
+    plan.strums.forEach((strum, i) => window.fakeMic.play(ids[i], (downbeat - now) / 1000 + strum.at));
+  });
 }
 
 /** Opens the Rhythm tab with the microphone on, once the audio clock runs steadily. */
@@ -43,12 +53,13 @@ const seed = (settings) =>
 test('rhythm: a progression strummed in time scores every strum and every bar', async ({ page }) => {
   await page.addInitScript(seed, { progression: 'pop', pattern: 'quarters', bpm: 120, repeats: 1 });
   await openRhythm(page);
-  await page.locator('#rhythmStart').click();
   const shapes = await page.evaluate(async () => {
     const { CHORD_MAP } = await import('/js/chords.js');
     return ['G', 'D', 'Em', 'C'].map((id) => CHORD_MAP.get(id).frets);
   });
-  await playRun(page, shapes);
+  await prepareRun(page, shapes);
+  await page.locator('#rhythmStart').click();
+  await playRun(page);
 
   const results = page.locator('#rhythmResults');
   await expect(results).toBeVisible({ timeout: 15_000 });
@@ -62,12 +73,13 @@ test('rhythm: a progression strummed in time scores every strum and every bar', 
 test('rhythm: a bar with a wrong note is called out', async ({ page }) => {
   await page.addInitScript(seed, { progression: 'pop', pattern: 'whole', bpm: 120, repeats: 1 });
   await openRhythm(page);
-  await page.locator('#rhythmStart').click();
   const shapes = await page.evaluate(async () => {
     const { CHORD_MAP } = await import('/js/chords.js');
     return [...['G', 'D', 'Em'].map((id) => CHORD_MAP.get(id).frets), [-1, 3, 2, 0, 2, 0]]; // C with a C♯ on the B string
   });
-  await playRun(page, shapes);
+  await prepareRun(page, shapes);
+  await page.locator('#rhythmStart').click();
+  await playRun(page);
 
   const results = page.locator('#rhythmResults');
   await expect(results).toBeVisible({ timeout: 15_000 });
