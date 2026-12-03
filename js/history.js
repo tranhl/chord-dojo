@@ -101,17 +101,41 @@ export function clearHistory() {
   }
 }
 
-/** Counts for one run. `accuracy` and `averageTime` are null when there is nothing to base them on. */
+/** Results that mean a challenge chord's time ran out before it was played right. */
+const TIMED_OUT = new Set(['wrong', 'buzz', 'silent']);
+
+/**
+ * Each chord's change time, or null. In a challenge, a chord whose time ran out counts as
+ * taking the whole limit (the least it would have taken), so misses can't flatter the
+ * average. Skips, and runs without a limit (older metronome runs), stay untimed.
+ */
+export function changeTimes(run) {
+  return run.chords.map((_, i) => changeTime(run, run.results[i], run.times?.[i] ?? null));
+}
+
+/** One chord's change time in `run` (see changeTimes). */
+export function changeTime(run, result, time) {
+  if (time !== null) return time;
+  const limit = run.mode === 'challenge' && Number.isFinite(run.limit) && run.limit > 0 ? run.limit : null;
+  return limit !== null && TIMED_OUT.has(result) ? limit : null;
+}
+
+/**
+ * Counts for one run. `accuracy` and `averageTime` are null when there is nothing to base
+ * them on. `timedOut`: how many chords count at the full limit in `averageTime`.
+ */
 export function runSummary(run) {
   const scored = run.results.filter(Boolean).length;
   const correct = run.results.filter((r) => r === 'correct').length;
-  const times = (run.times ?? []).filter((t) => t !== null);
+  const all = changeTimes(run);
+  const times = all.filter((t) => t !== null);
   return {
     played: run.chords.length,
     scored,
     correct,
     accuracy: scored ? correct / scored : null,
     averageTime: times.length ? times.reduce((a, b) => a + b, 0) / times.length : null,
+    timedOut: all.filter((t, i) => t !== null && (run.times?.[i] ?? null) === null).length,
   };
 }
 

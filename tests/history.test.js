@@ -8,6 +8,7 @@ import {
   saveCards,
   clearHistory,
   runSummary,
+  changeTimes,
   historyTotals,
   MAX_RUNS,
 } from '../js/history.js';
@@ -96,11 +97,36 @@ test('history: keeps the newest runs up to the cap', async () => {
 
 test('history: run summaries and totals', () => {
   const scored = sanitizeRun(sampleRun());
-  assertEqual(runSummary(scored), { played: 4, scored: 4, correct: 2, accuracy: 0.5, averageTime: 2 });
+  // The two timed-out chords count at the 3 s limit: (1.5 + 3 + 2.5 + 3) / 4.
+  assertEqual(runSummary(scored), { played: 4, scored: 4, correct: 2, accuracy: 0.5, averageTime: 2.5, timedOut: 2 });
   const unscored = sanitizeRun(sampleRun({ results: [], times: [], seconds: 30 }));
   assertEqual([runSummary(unscored).accuracy, runSummary(unscored).averageTime], [null, null]);
   const totals = historyTotals([scored, unscored]);
   assertEqual(totals, { runs: 2, seconds: 94, chords: 8, recentAccuracy: 0.5 });
+});
+
+test('history: challenge chords that time out count as taking the whole limit', () => {
+  const challenge = sanitizeRun(
+    sampleRun({
+      chords: ['C', 'G', 'D', 'Em', 'Am'],
+      results: ['correct', 'wrong', 'slow', 'buzz', 'silent'],
+      times: [1.5, null, 3.4, null, null],
+    }),
+  );
+  assertEqual(changeTimes(challenge), [1.5, 3, 3.4, 3, 3], 'slow keeps its real time, misses count as 3 s');
+
+  // Practice has no limit: skips and misses stay untimed.
+  const practice = sanitizeRun(sampleRun({ mode: 'practice', results: ['correct', 'skipped', 'correct', 'wrong'] }));
+  assertEqual(changeTimes(practice), [1.5, null, 2.5, null]);
+  assertEqual([runSummary(practice).averageTime, runSummary(practice).timedOut], [2, 0]);
+
+  // Older metronome runs had no time limit to count misses at.
+  const legacy = sanitizeRun({ ...sampleRun(), limit: undefined, bpm: 60, beats: 4 });
+  assertEqual(changeTimes(legacy), [1.5, null, 2.5, null]);
+
+  // A run where nothing was played right still has an average: every chord took the limit.
+  const allMissed = sanitizeRun(sampleRun({ results: ['wrong', 'silent', 'wrong', 'silent'], times: [null, null, null, null] }));
+  assertEqual(runSummary(allMissed).averageTime, 3);
 });
 
 test('history saved under the old app name moves to the new one', async () => {

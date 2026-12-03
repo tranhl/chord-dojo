@@ -16,6 +16,8 @@ import {
   saveCards,
   clearHistory,
   runSummary,
+  changeTimes,
+  changeTime,
   historyTotals,
   exportData,
 } from './history.js';
@@ -559,6 +561,7 @@ function makeResult(record, complete) {
 /** Per chord in a run: attempts, how they went, and the average change time. Slowest first. */
 function chordResults(record) {
   const byChord = new Map();
+  const times = changeTimes(record);
   record.chords.forEach((id, i) => {
     const result = record.results[i];
     if (!result) return;
@@ -567,8 +570,8 @@ function chordResults(record) {
     if (result === 'correct') entry.correct++;
     else if (result === 'slow') entry.slow++;
     else entry.missed++;
-    if (record.times[i] !== null) {
-      entry.timeSum += record.times[i];
+    if (times[i] !== null) {
+      entry.timeSum += times[i];
       entry.timed++;
     }
     byChord.set(id, entry);
@@ -602,7 +605,11 @@ function resultsPanel({ record, complete, summary, best, previousTime }) {
   const hero = make('div', 'results-hero');
   hero.append(
     heroStat(percent(summary.accuracy), `${summary.correct} of ${summary.scored} right`),
-    heroStat(summary.averageTime === null ? '–' : formatSeconds(summary.averageTime), 'average change', delta),
+    heroStat(
+      summary.averageTime === null ? '–' : formatSeconds(summary.averageTime),
+      summary.timedOut ? `average change · misses count as ${formatSeconds(record.limit)}` : 'average change',
+      delta,
+    ),
     heroStat(String(best), 'best streak'),
   );
 
@@ -1188,8 +1195,10 @@ function handleVerdict(verdict) {
   } else {
     stats.streak = 0;
   }
-  if (verdict.time !== null) {
-    stats.timeSum += verdict.time;
+  // In a challenge, a chord whose time ran out counts as taking the whole limit.
+  const time = run ? changeTime(run, verdict.result, verdict.time) : verdict.time;
+  if (time !== null) {
+    stats.timeSum += time;
     stats.timed++;
   }
   stats.perChord.set(verdict.chordId, entry);
