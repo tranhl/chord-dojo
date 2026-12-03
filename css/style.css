@@ -106,8 +106,9 @@ kbd {
   padding: 3px 6px;
 }
 
-body[data-view='tuner'] .keys {
-  visibility: hidden; /* trainer shortcuts */
+body[data-view='tuner'] .keys,
+body[data-view='rhythm'] .keys {
+  visibility: hidden; /* the Chords tab's shortcuts */
 }
 
 .tabs {
@@ -1781,6 +1782,386 @@ select {
 }
 
 /* ---------- Responsive ---------- */
+
+/* ---------- Tone warnings ---------- */
+
+.tone-alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 1232px;
+  margin: 16px auto 0;
+  padding: 10px 12px 10px 14px;
+  border: 1px solid rgba(244, 183, 64, 0.4);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  font-size: 14px;
+}
+
+.tone-alert p {
+  flex: 1;
+}
+
+.tone-alert-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.tone-alert .btn {
+  flex: none;
+}
+
+.tone-hint.warn {
+  color: var(--accent);
+}
+
+.switch.disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (max-width: 1280px) {
+  .tone-alert {
+    margin: 16px 24px 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .tone-alert {
+    margin: 12px 12px 0;
+    flex-wrap: wrap;
+  }
+}
+
+/* ---------- Rhythm ---------- */
+
+.rhythm-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px 24px 48px;
+}
+
+.rhythm-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  min-height: 480px;
+  padding: 20px 22px 0;
+  overflow: hidden;
+}
+
+.rhythm-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 24px;
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.rhythm-where {
+  color: var(--muted);
+}
+
+.rhythm-stage.done .rhythm-top {
+  display: none;
+}
+
+.rhythm-stage.counting .rhythm-where {
+  color: var(--info);
+}
+
+.rhythm-last.good {
+  color: var(--good);
+}
+
+.rhythm-last.bad {
+  color: var(--bad);
+}
+
+.rhythm-play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  width: 100%;
+}
+
+.rhythm-chords {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  min-height: 210px;
+}
+
+.rhythm-now {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.rhythm-name {
+  font-size: 96px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.rhythm-diagram {
+  width: 150px;
+}
+
+.rhythm-next {
+  color: var(--faint);
+  font-size: 22px;
+  font-weight: 650;
+}
+
+.rhythm-stage.counting .rhythm-now {
+  opacity: 0.6;
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lane .slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 0 8px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 2px solid transparent;
+  transition: background-color 80ms, border-color 80ms;
+}
+
+.lane .arrow {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--faint);
+}
+
+.lane .strum .arrow {
+  color: var(--text);
+}
+
+.lane .count {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--faint);
+}
+
+.lane .on .count {
+  color: var(--muted);
+}
+
+.lane .now {
+  border-color: var(--accent);
+}
+
+.lane .tight {
+  background: var(--good-soft);
+}
+
+.lane .tight .arrow {
+  color: var(--good);
+}
+
+.lane .close {
+  background: rgba(106, 168, 255, 0.16);
+}
+
+.lane .close .arrow {
+  color: var(--info);
+}
+
+.lane .early,
+.lane .late {
+  background: var(--accent-soft);
+}
+
+.lane .early .arrow,
+.lane .late .arrow {
+  color: var(--accent);
+}
+
+.lane .missed {
+  background: var(--bad-soft);
+}
+
+.lane .missed .arrow {
+  color: var(--bad);
+}
+
+.rhythm-stage .status:empty {
+  display: none;
+}
+
+.rhythm-stage .start {
+  height: 46px;
+}
+
+.rhythm-stage .progress {
+  margin-top: auto;
+}
+
+.rhythm-view .controls select {
+  height: 40px;
+  min-width: 190px;
+}
+
+.rhythm-view .controls .time-value {
+  min-width: 4.6em;
+}
+
+.rhythm-results {
+  gap: 16px;
+}
+
+.bar-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar-results li {
+  display: grid;
+  grid-template-columns: 1.6em 3.2em 1fr;
+  grid-template-areas: 'num chord strums' 'num verdict verdict';
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border-left: 3px solid var(--good);
+}
+
+.bar-results li.issue {
+  border-left-color: var(--bad);
+}
+
+.bar-num {
+  grid-area: num;
+  color: var(--faint);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-chord {
+  grid-area: chord;
+  font-weight: 750;
+}
+
+.bar-strums {
+  grid-area: strums;
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.bar-verdict {
+  grid-area: verdict;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.bar-results li.issue .bar-verdict {
+  color: var(--bad);
+}
+
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.dot.tight {
+  background: var(--good);
+}
+
+.dot.close {
+  background: var(--info);
+}
+
+.dot.early,
+.dot.late {
+  background: var(--accent);
+}
+
+.dot.missed {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--bad);
+}
+
+.rhythm-legend .dot {
+  margin: 0 4px 0 10px;
+}
+
+.rhythm-legend .dot:first-child {
+  margin-left: 0;
+}
+
+.rhythm-hint {
+  padding: 0 4px;
+}
+
+@media (max-width: 640px) {
+  .rhythm-view {
+    padding: 14px 12px 32px;
+    gap: 12px;
+  }
+
+  .rhythm-name {
+    font-size: 72px;
+  }
+
+  .rhythm-diagram {
+    width: 110px;
+  }
+
+  .rhythm-chords {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .lane {
+    gap: 3px;
+  }
+
+  .lane .arrow {
+    font-size: 22px;
+  }
+}
 
 /* ---------- Tuner ---------- */
 

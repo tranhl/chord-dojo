@@ -1,0 +1,87 @@
+import { expect, test } from 'vitest';
+import { CHORDS } from '../js/chords.js';
+import { STRICTNESS, voicingChecks, withTone } from '../js/chroma.js';
+import { DistortionMeter } from '../js/distortion.js';
+import { heardOf, judgeFull, templates } from './strums.js';
+
+/**
+ * An electric guitar through an overdriven amp (tests/synth.js: drive 5 is between crunch
+ * and high gain, 10 high gain, 20 very heavy). Distortion mixes the chord's notes into new
+ * ones, so on a Clean tone they would count as stray notes; the Distorted tone allows for
+ * the notes each chord makes through distortion, and still catches most mistakes.
+ */
+const distorted = withTone(STRICTNESS.normal, 'distorted');
+const amp = (drive, seed) => ({ seed, drive, cabHz: 4500, offset: 0.3 });
+const voicingOf = (id) => templates.find((t) => t.id === id).voicing;
+
+test('on a Clean tone, distortion would count as mistakes', () => {
+  const passed = CHORDS.filter((chord) => judgeFull(heardOf(chord.frets, amp(10, 1)), chord.id).ok).length;
+  expect(passed, 'chords played right through high gain, judged as clean').toBeLessThan(CHORDS.length / 2);
+});
+
+test('on a Distorted tone, every chord played right is accepted', () => {
+  const rejected = [];
+  for (const drive of [2, 5, 10]) {
+    for (const seed of [1, 2]) {
+      for (const chord of CHORDS) {
+        const r = judgeFull(heardOf(chord.frets, amp(drive, seed)), chord.id, distorted);
+        if (!r.ok) rejected.push(`${chord.name} (drive ${drive}): ${JSON.stringify({ missing: r.missing, extra: r.extra, stray: r.stray, best: r.best.id })}`);
+      }
+    }
+  }
+  expect(rejected).toEqual([]);
+});
+
+test('on a Distorted tone, most mistakes are still caught', () => {
+  // Measured through high gain (drive 10). Distortion fills in some of what a mistake
+  // takes away or adds, so fewer are heard than on a clean tone (where all are).
+  let leftOut = 0, leftOutCaught = 0, fretOff = 0, fretOffCaught = 0, extra = 0, extraCaught = 0, wrong = 0, wrongAccepted = 0;
+  for (const chord of CHORDS) {
+    const opts = amp(10, 1);
+    const judge = (frets) => judgeFull(heardOf(frets, opts), chord.id, distorted).ok;
+    for (const { string } of voicingChecks(chord.frets).sounding) {
+      leftOut++;
+      if (!judge(chord.frets.map((f, s) => (s === string ? -1 : f)))) leftOutCaught++;
+    }
+    chord.frets.forEach((fret, string) => {
+      const changed = chord.frets.map((f, s) => (s !== string ? f : fret < 0 ? 0 : f + 1));
+      if (fret < 0) {
+        extra++;
+        if (!judge(changed)) extraCaught++;
+      } else {
+        fretOff++;
+        if (!judge(changed)) fretOffCaught++;
+      }
+    });
+    for (const other of CHORDS) {
+      if (other.id === chord.id) continue;
+      wrong++;
+      if (judge(other.frets)) wrongAccepted++;
+    }
+  }
+  const rate = (n, of) => n / of;
+  expect(rate(leftOutCaught, leftOut), 'strings left out caught').toBeGreaterThan(0.65);
+  expect(rate(fretOffCaught, fretOff), 'strings a fret off caught').toBeGreaterThan(0.75);
+  expect(rate(extraCaught, extra), 'muted strings ringing caught').toBeGreaterThan(0.55);
+  expect(rate(wrongAccepted, wrong), 'wrong chords accepted').toBeLessThan(0.01);
+});
+
+test('the distortion meter tells clean, distorted and heavy apart, and a wrong note from distortion', () => {
+  const reading = (frets, drive, chords = CHORDS.slice(0, 12)) => {
+    const meter = new DistortionMeter();
+    chords.forEach((chord, i) => {
+      const heard = heardOf(frets ? frets(chord) : chord.frets, { ...amp(drive, i + 1), cabHz: drive ? 4500 : 0 });
+      for (let frame = 0; frame < 3; frame++) meter.add(heard.notes, voicingOf(chord.id));
+    });
+    return meter.reading;
+  };
+  expect(reading(null, 0)).toBe('clean');
+  expect(reading(null, 2), 'crunch is fine on a clean tone').toBe('clean');
+  expect(reading(null, 10)).toBe('distorted');
+  expect(reading(null, 25)).toBe('heavy');
+  // A string a fret off on every chord, played clean: mistakes, not distortion (too much
+  // to be distortion, so those frames don't count at all).
+  const topOff = (chord) => chord.frets.map((f, s) => (s === chord.frets.findLastIndex((x) => x >= 0) ? f + 1 : f));
+  expect([null, 'clean']).toContain(reading(topOff, 0));
+  expect(new DistortionMeter().reading, 'nothing heard yet').toBe(null);
+});

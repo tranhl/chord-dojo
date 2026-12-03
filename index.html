@@ -27,7 +27,10 @@
         <span>Chord Dojo</span>
       </div>
       <nav class="tabs" role="tablist" aria-label="View">
-        <button type="button" role="tab" id="tabTrainer" aria-controls="trainerView" aria-selected="true">Trainer</button>
+        <button type="button" role="tab" id="tabTrainer" aria-controls="trainerView" aria-selected="true">Chords</button>
+        <button type="button" role="tab" id="tabRhythm" aria-controls="rhythmView" aria-selected="false" tabindex="-1">
+          Rhythm
+        </button>
         <button type="button" role="tab" id="tabTuner" aria-controls="tunerView" aria-selected="false" tabindex="-1">
           Tuner
         </button>
@@ -37,6 +40,13 @@
         <kbd>↑</kbd><kbd>↓</kbd> time <span class="sep"></span> <kbd>→</kbd> skip (practice)
       </p>
     </header>
+
+    <div class="tone-alert" id="toneAlert" role="status" hidden>
+      <svg class="tone-alert-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 15 14H1z" /><path d="M8 6v4M8 11.6v.4" /></svg>
+      <p id="toneAlertText"></p>
+      <button type="button" class="btn small" id="toneAlertAction" hidden></button>
+      <button type="button" class="btn icon ghost small" id="toneAlertClose" aria-label="Dismiss">×</button>
+    </div>
 
     <main class="layout" id="trainerView" role="tabpanel" aria-labelledby="tabTrainer">
       <div class="main-col">
@@ -193,6 +203,62 @@
       </aside>
     </main>
 
+    <main class="rhythm-view" id="rhythmView" role="tabpanel" aria-labelledby="tabRhythm" hidden>
+      <section class="card rhythm-stage" id="rhythmStage" aria-label="Rhythm">
+        <div class="rhythm-top">
+          <span class="rhythm-where" id="rhythmWhere"></span>
+          <span class="rhythm-last" id="rhythmLast" aria-live="polite"></span>
+        </div>
+        <div class="rhythm-play" id="rhythmPlay">
+          <div class="rhythm-chords">
+            <div class="rhythm-now">
+              <span class="rhythm-name" id="rhythmName"></span>
+              <div class="rhythm-diagram" id="rhythmDiagram" aria-hidden="true"></div>
+            </div>
+            <span class="rhythm-next" id="rhythmNext"></span>
+          </div>
+          <ol class="lane" id="rhythmLane" aria-label="Strumming pattern, one bar"></ol>
+        </div>
+        <div class="results rhythm-results" id="rhythmResults" hidden></div>
+        <p class="status" id="rhythmStatus" aria-live="polite"></p>
+        <button type="button" class="btn primary start" id="rhythmStart">
+          <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>
+          <svg class="icon-stop" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5" /></svg>
+          <span id="rhythmStartLabel">Start</span>
+          <kbd aria-hidden="true">Space</kbd>
+        </button>
+        <div class="progress" aria-hidden="true"><div class="progress-fill" id="rhythmProgress"></div></div>
+      </section>
+
+      <section class="controls card" aria-label="Rhythm settings">
+        <div class="control">
+          <label class="field-label" for="rhythmProgression">Progression</label>
+          <select id="rhythmProgression"></select>
+        </div>
+        <div class="control">
+          <label class="field-label" for="rhythmPattern">Strumming</label>
+          <select id="rhythmPattern"></select>
+        </div>
+        <div class="control">
+          <span class="field-label" id="bpmLabel">Tempo</span>
+          <div class="stepper">
+            <button type="button" class="btn icon" id="bpmDown" aria-label="Slower">−</button>
+            <output class="time-value" id="bpmValue" aria-labelledby="bpmLabel"></output>
+            <button type="button" class="btn icon" id="bpmUp" aria-label="Faster">+</button>
+          </div>
+        </div>
+        <div class="control">
+          <span class="field-label" id="repeatsLabel">Times through</span>
+          <div class="segmented" id="repeatsSeg" role="group" aria-labelledby="repeatsLabel"></div>
+        </div>
+      </section>
+      <p class="hint rhythm-hint">
+        One bar of clicks counts you in; then play one chord a bar, strumming where the arrows are. Every strum is timed
+        against the beat, and every bar's chord is checked string by string. The app hears when you strum, not which
+        way, so the arrows are a guide. Headphones keep the click out of the mic, but it is safe through speakers too.
+      </p>
+    </main>
+
     <main class="tuner-view" id="tunerView" role="tabpanel" aria-labelledby="tabTuner" hidden>
       <section class="card tuner idle" id="tuner" aria-label="Tuner">
         <div class="tuner-top">
@@ -301,7 +367,13 @@
               <div class="segmented" id="strictSeg" role="group" aria-labelledby="strictLabel"></div>
             </div>
 
-            <label class="switch">
+            <div class="row">
+              <span class="row-label" id="toneLabel">Tone</span>
+              <div class="segmented" id="toneSeg" role="group" aria-labelledby="toneLabel"></div>
+            </div>
+            <p class="hint tone-hint" id="toneHint"></p>
+
+            <label class="switch" id="hardModeSwitch">
               <input type="checkbox" id="hardMode" /><span class="track" aria-hidden="true"></span>Hard mode: chords must not buzz
             </label>
             <div class="buzz-panel" id="buzzPanel" hidden>

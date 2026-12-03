@@ -3,7 +3,7 @@ import { magnitudeSpectrum } from '../js/fft.js';
 import { analyseSpectrum, buildTemplates, judgeChroma, spectrumToChroma, STRICTNESS } from '../js/chroma.js';
 import { strum } from './synth.js';
 
-/** Shared by the chord-detection tests: synthesized strums under ten playing conditions. */
+/** Shared by the chord-detection tests: synthesized strums under twelve playing conditions. */
 export const SR = 48000;
 export const templates = buildTemplates(CHORDS);
 
@@ -18,6 +18,8 @@ export const VARIANTS = [
   { label: 'half a second in', opts: { seed: 13, offset: 0.5 } },
   { label: '−25¢ flat', opts: { seed: 14, cents: -25 } },
   { label: 'thin and noisy', opts: { seed: 15, lowCutHz: 250, noiseDb: -45 } },
+  { label: 'electric, clean amp', opts: { seed: 16, cabHz: 5000 } },
+  { label: 'electric, crunch', opts: { seed: 17, drive: 2, cabHz: 4500 } },
 ];
 
 export function chromaOf(chord, opts) {

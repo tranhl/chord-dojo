@@ -1,0 +1,185 @@
+import { expect, test } from 'vitest';
+import { CHORDS, CHORD_MAP } from '../js/chords.js';
+import { magnitudeSpectrum } from '../js/fft.js';
+import { analyseSpectrum, bandLevelDb, buildTemplates, STRICTNESS } from '../js/chroma.js';
+import { COARSE_ONSET, ONSET_THRESHOLD, OnsetDetector, STRONG_ONSET, locateOnset } from '../js/listener.js';
+import { CLICK, CLICK_ATTACK, CLICK_HZ, CLICK_LENGTH } from '../js/metronome.js';
+import { BarJudge, PATTERNS, PROGRESSIONS, gradeStrum, matchStrums, planRun, timingSummary } from '../js/rhythm.js';
+import { amp, strum } from './synth.js';
+
+const SR = 48000;
+const SIZE = 16384;
+const HOP = 0.04;
+const templates = buildTemplates(CHORDS);
+const pattern = (id) => PATTERNS.find((p) => p.id === id);
+const progression = (id) => PROGRESSIONS.find((p) => p.id === id);
+
+/**
+ * Mixes strums ({ frets, at, until, ...synth options }) into one recording `length` seconds
+ * long. A strum with `until` is damped then, as fretting fingers lifting for the next chord do.
+ */
+function record(events, length) {
+  const audio = new Float32Array(Math.ceil(length * SR));
+  for (const { frets, at, until, ...opts } of events) {
+    const sound = strum(frets, { sampleRate: SR, offset: -at, length: audio.length, ...opts });
+    for (let i = 0; i < audio.length; i++) {
+      const damped = until !== undefined && i / SR > until ? Math.exp(-(i / SR - until) * 60) : 1;
+      audio[i] += sound[i] * damped;
+    }
+  }
+  return audio;
+}
+
+/** Runs the listener's analysis over a recording, frame by frame, as the app does. */
+function* frames(audio, { notes = false, tone = 'clean' } = {}) {
+  const onsets = new OnsetDetector(SR, { maxHz: 3000, threshold: ONSET_THRESHOLD[tone] });
+  for (let now = SIZE / SR; now < audio.length / SR; now += HOP) {
+    const end = Math.round(now * SR);
+    const window = audio.subarray(end - SIZE, end);
+    const mag = magnitudeSpectrum(window);
+    const levelDb = bandLevelDb(mag, SR);
+    const voiced = levelDb > -50;
+    // As the Rhythm tab does: a strum out of silence counts before it fills the frame.
+    const onset = onsets.detect(window, now, voiced || onsets.newestLevelDb(window) > -50);
+    const flux = onsets.lastFlux;
+    const heard = notes && voiced ? analyseSpectrum(mag, SR) : null;
+    yield { now, window, onset, flux, voiced: Boolean(heard?.chroma), chroma: heard?.chroma ?? null, notes: heard?.notes ?? null, time: now - SIZE / SR / 2, span: SIZE / SR };
+  }
+}
+
+/** Strum times as the Rhythm tab hears them: an onset, pinned down by locateOnset where it can. */
+function heardStrums(audio, { ignoreHz = [], tone } = {}) {
+  const times = [];
+  for (const frame of frames(audio, { tone })) {
+    if (!frame.onset) continue;
+    const before = locateOnset(frame.window, SR, 0.1, { ignoreHz }) ?? (frame.flux >= STRONG_ONSET ? COARSE_ONSET : null);
+    if (before !== null) times.push(frame.now - before);
+  }
+  return times;
+}
+
+test('a run is laid out bar by bar, slot by slot', () => {
+  const plan = planRun({ progression: progression('pop'), pattern: pattern('folk'), bpm: 120, repeats: 2 });
+  expect(plan.beat).toBe(0.5);
+  expect(plan.barLength).toBe(2);
+  expect(plan.bars.map((b) => b.chordId)).toEqual(['G', 'D', 'Em', 'C', 'G', 'D', 'Em', 'C']);
+  expect(plan.strums.length).toBe(8 * 6); // D · DU · UDU has six strums a bar
+  expect(plan.strums.slice(0, 6).map((s) => [s.at, s.dir])).toEqual([
+    [0, 'D'],
+    [0.5, 'D'],
+    [0.75, 'U'],
+    [1.25, 'U'],
+    [1.5, 'D'],
+    [1.75, 'U'],
+  ]);
+  expect(plan.length).toBe(16);
+});
+
+test('heard strums are paired with the nearest slot, once each', () => {
+  const planned = [{ at: 0 }, { at: 0.25 }, { at: 0.5 }, { at: 1 }];
+  const { strums, extras } = matchStrums(planned, [0.02, 0.2, 0.26, 0.7, 1.12]);
+  expect(strums.map((s) => s.offset && Math.round(s.offset * 1000))).toEqual([20, 10, null, 120]);
+  expect(extras.map((t) => Math.round(t * 1000))).toEqual([200, 700]);
+  expect([0, 0.02, -0.05, 0.08, -0.1, null].map(gradeStrum)).toEqual(['tight', 'tight', 'close', 'late', 'early', 'missed']);
+
+  const summary = timingSummary({ strums, extras });
+  expect(summary).toMatchObject({ planned: 4, heard: 3, missed: 1, extra: 2, tight: 2, close: 0, onBeat: 0.5 });
+  expect(summary.lean).toBeCloseTo(0.05, 5);
+});
+
+test('strums are timed to within a few milliseconds', () => {
+  // Strums 0.6 s apart, each struck at a known time, under the conditions below (acoustic,
+  // then electric through an amp). Down
+  // strums of G alternate with up strums of its top three strings over G still ringing.
+  const G = CHORD_MAP.get('G').frets;
+  const upstroke = [-1, -1, -1, 0, 0, 3];
+  const conditions = [
+    { label: 'clean', opts: { seed: 1 } },
+    { label: 'slow strum', opts: { seed: 2, strumMs: 25 } },
+    { label: 'noisy room', opts: { seed: 3, noiseDb: -40 } },
+    { label: 'laptop mic', opts: { seed: 4, lowCutHz: 200 } },
+    { label: 'soft', opts: { seed: 5, level: 0.3 } },
+    { label: 'very noisy room', opts: { seed: 6, noiseDb: -35 } },
+    { label: 'pick noise', opts: { seed: 7, pick: 0.5 } },
+    { label: 'quiet mic', opts: { seed: 8, level: 0.1 } },
+    { label: 'electric, crunch', opts: { seed: 9 }, amp: { drive: 2, cabHz: 4500 } },
+    { label: 'electric, high gain', opts: { seed: 10 }, amp: { drive: 10, cabHz: 4000 }, tone: 'distorted' },
+  ];
+  const errors = [];
+  const misses = [];
+  for (const { label, opts, amp: ampTone, tone } of conditions) {
+    const times = [0.5, 1.1, 1.7, 2.3, 2.9, 3.5];
+    const events = times.map((at, i) => ({ frets: i % 2 ? upstroke : G, at, ...opts, seed: (opts.seed ?? 1) * 10 + i, level: (opts.level ?? 1) * (i % 2 ? 0.6 : 1) }));
+    // The synthesizer strikes string s at `at` + s × strumMs, so an up strum's first sound
+    // (the G string) comes three strings in.
+    const struck = times.map((at, i) => at + ((i % 2 ? 3 : 0) * (opts.strumMs ?? 10)) / 1000);
+    // An amp distorts the whole sound at once, chords ringing into each other included.
+    const audio = record(events, 4.2);
+    if (ampTone) amp(audio, { sampleRate: SR, ...ampTone });
+    const heard = heardStrums(audio, { tone });
+    const { strums, extras } = matchStrums(struck.map((at) => ({ at })), heard, 0.06);
+    strums.forEach((s, i) => (s.offset === null ? misses.push(`${label} #${i}`) : errors.push(Math.abs(s.offset))));
+    if (extras.length) misses.push(`${label}: ${extras.length} extra`);
+  }
+  errors.sort((a, b) => a - b);
+  const ms = (s) => `${(s * 1000).toFixed(1)} ms`;
+  console.info(`strum timing error: median ${ms(errors[errors.length >> 1])}, worst ${ms(errors[errors.length - 1])}`);
+  expect(misses, 'strums missed or heard twice').toEqual([]);
+  expect(errors[errors.length >> 1], 'median error').toBeLessThan(0.008);
+  expect(errors[Math.floor(errors.length * 0.9)], '90th percentile').toBeLessThan(0.015);
+  expect(errors[errors.length - 1], 'worst error (a slow up strum, spread over 50 ms)').toBeLessThan(0.025);
+});
+
+/** Adds metronome clicks ({ at, accent }) to a recording, shaped as the app plays them. */
+function addClicks(audio, clicks, level) {
+  for (const { at, accent } of clicks) {
+    const hz = accent ? CLICK.accent : CLICK.beat;
+    const from = Math.round(at * SR);
+    const to = Math.min(audio.length, Math.round((at + CLICK_LENGTH) * SR));
+    for (let i = from; i < to; i++) {
+      const t = i / SR - at;
+      const env = t < CLICK_ATTACK ? 1e-4 ** (1 - t / CLICK_ATTACK) : 1e-4 ** ((t - CLICK_ATTACK) / (CLICK_LENGTH - CLICK_ATTACK));
+      audio[i] += level * (accent ? 1 : 0.63) * env * Math.sin(2 * Math.PI * hz * t);
+    }
+  }
+}
+
+test('the metronome is never taken for a strum', () => {
+  // A click every 0.3 s, as loud at the mic as the pick's attack, with a strum 20–40 ms
+  // behind every other click: strums are timed to themselves, not to the click before them.
+  const G = CHORD_MAP.get('G').frets;
+  const clicks = Array.from({ length: 13 }, (_, i) => ({ at: 0.5 + i * 0.3, accent: i % 4 === 0 }));
+  const lags = [0.02, 0.04, 0.03, 0.025, 0.035, 0.04];
+  const struck = lags.map((lag, i) => clicks[i * 2].at + lag);
+  const audio = record(struck.map((at, i) => ({ frets: G, at, seed: 50 + i })), 4.4);
+  addClicks(audio, clicks, 0.3);
+  const { strums, extras } = matchStrums(struck.map((at) => ({ at })), heardStrums(audio, { ignoreHz: CLICK_HZ }), 0.06);
+  expect(extras, 'clicks heard as strums').toEqual([]);
+  const errors = strums.map((s) => s.offset !== null && Math.round(Math.abs(s.offset) * 1000));
+  expect(errors.every((ms) => ms !== false && ms <= 12), `timing errors (ms): ${errors}`).toBe(true);
+});
+
+test("each bar's chord is judged on its own, string by string", () => {
+  // G – D – Em – C at 120 bpm, one strum a bar, each damped at the change: C is played
+  // with the B string a fret up (a stray C♯).
+  const plan = planRun({ progression: progression('pop'), pattern: pattern('whole'), bpm: 120 });
+  const start = 0.5;
+  const played = {
+    G: CHORD_MAP.get('G').frets,
+    D: CHORD_MAP.get('D').frets,
+    Em: CHORD_MAP.get('Em').frets,
+    C: [-1, 3, 2, 0, 2, 0],
+  };
+  const events = plan.bars.map((bar, i) => ({ frets: played[bar.chordId], at: start + bar.start, until: start + bar.end, seed: 30 + i }));
+  const audio = record(events, start + plan.length + 0.2);
+  const judge = new BarJudge({ templates, getLevel: () => STRICTNESS.normal });
+  for (const frame of frames(audio, { notes: true })) {
+    const from = frame.time - frame.span / 2 - start;
+    const to = frame.time + frame.span / 2 - start;
+    const bar = plan.bars.find((b) => from >= b.start && to <= b.end);
+    if (bar) judge.addFrame(bar, frame);
+  }
+  const verdicts = plan.bars.map((bar) => judge.verdict(bar));
+  expect(verdicts.map((v) => v.result)).toEqual(['clean', 'clean', 'clean', 'stray']);
+  expect(verdicts[3].detail).toEqual([1]); // C♯
+});

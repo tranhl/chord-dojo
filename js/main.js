@@ -1,13 +1,26 @@
 import { CHORDS, CHORD_MAP, CATEGORIES, PRESETS, PITCH_NAMES, STRING_MIDI, STRING_NAMES } from './chords.js';
 import { chordDiagramSVG } from './diagram.js';
 import { ChordPicker } from './picker.js';
-import { MicListener } from './listener.js';
-import { buildTemplates, describeNotes, describeStrings, judgeChroma, STRICTNESS } from './chroma.js';
+import { MicListener, ONSET_THRESHOLD } from './listener.js';
+import { buildTemplates, describeNotes, describeStrings, judgeChroma, STRICTNESS, TONES, withTone } from './chroma.js';
+import { DistortionMeter } from './distortion.js';
 import { AttemptJudge, GRACE, STRUM_SPAN } from './attempt.js';
 import { playCue } from './cues.js';
 import { detectPitch } from './pitch.js';
 import { Tuner, noteOf, midiToHz } from './tuner.js';
-import { loadSettings, saveSettings, clampTime, TIME_STEP, RUN_OPTIONS, A4_MIN, A4_MAX } from './settings.js';
+import {
+  loadSettings,
+  saveSettings,
+  clampTime,
+  clampBpm,
+  TIME_STEP,
+  RUN_OPTIONS,
+  REPEAT_OPTIONS,
+  A4_MIN,
+  A4_MAX,
+} from './settings.js';
+import { BPM_STEP } from './rhythm.js';
+import { RhythmView } from './rhythm-view.js';
 import { review, cardStatus, needsWork, averageTime } from './spaced.js';
 import {
   loadRuns,
@@ -40,6 +53,12 @@ const LIVE_BUZZ_FRAMES = 8; // ≈0.3 s of buzz readings behind the live indicat
 const SLIDE_MS = 320; // carousel move
 
 const settings = loadSettings();
+/** The strictness level, adjusted for the guitar's tone. */
+const judgeLevel = () => withTone(STRICTNESS[settings.strictness], settings.tone);
+/** Distortion sounds like fret buzz to the buzz detector, so hard mode is for clean tones only. */
+const hardModeOn = () => settings.hardMode && settings.tone !== 'distorted';
+const distortion = new DistortionMeter();
+const dismissedAlerts = new Set();
 let runs = loadRuns();
 let cards = loadCards(); // spaced-repetition state per chord
 const templates = buildTemplates(CHORDS);
@@ -49,8 +68,8 @@ const pickerOrder = () => (settings.mode === 'practice' ? 'focus' : settings.ord
 picker.configure(settings.pool, pickerOrder());
 const attemptJudge = new AttemptJudge({
   templates,
-  getLevel: () => STRICTNESS[settings.strictness],
-  getBuzzThreshold: () => (settings.hardMode ? currentBuzzThreshold() : null),
+  getLevel: () => judgeLevel(),
+  getBuzzThreshold: () => (hardModeOn() ? currentBuzzThreshold() : null),
 });
 
 const el = Object.fromEntries(
@@ -69,7 +88,10 @@ const el = Object.fromEntries(
     'tuner', 'tunerBadge', 'tunerName', 'tunerOctave', 'tunerHz', 'gaugeTicks', 'tunerNeedle', 'tunerReadout',
     'tunerMicOff', 'tunerMicEnable', 'tunerMicError', 'tunerStrings', 'tunerAnnounce', 'a4Down', 'a4Up', 'a4Value',
     'tunerMicOn', 'tunerDevice', 'tunerMeterFill', 'tunerMeterGate', 'timeField', 'stagePanel', 'micWaiting',
-    'tunerMicWaiting',
+    'tunerMicWaiting', 'toneSeg', 'toneHint', 'hardModeSwitch', 'toneAlert', 'toneAlertText', 'toneAlertAction',
+    'toneAlertClose', 'tabRhythm', 'rhythmView', 'rhythmStage', 'rhythmWhere', 'rhythmLast', 'rhythmPlay', 'rhythmName',
+    'rhythmDiagram', 'rhythmNext', 'rhythmLane', 'rhythmResults', 'rhythmStatus', 'rhythmStart', 'rhythmStartLabel',
+    'rhythmProgress', 'rhythmProgression', 'rhythmPattern', 'bpmDown', 'bpmUp', 'bpmValue', 'repeatsSeg',
   ].map((id) => [id, document.getElementById(id)]),
 );
 
@@ -94,7 +116,7 @@ let stats = emptyStats();
 let chromaBars = [];
 let slides = { current: null, next: null }; // carousel slide elements
 let run = null; // the run in progress: what was shown and how each chord went
-let view = 'trainer'; // 'trainer' | 'tuner': the tab on show
+let view = 'trainer'; // 'trainer' | 'rhythm' | 'tuner': the tab on show
 let lastResult = null; // the run just finished or stopped, shown on the stage until the next one
 let idleNotice = ''; // the status line renderIdle() last set
 // The microphone is asked for once, as the app loads, and shared by the trainer and the tuner.
@@ -103,6 +125,21 @@ let micErrorText = '';
 let micRequest = null; // the request in flight, if any
 const tuner = new Tuner(settings.a4);
 let stringButtons = []; // Auto, then one per string
+
+const rhythm = new RhythmView({
+  el,
+  settings,
+  saveSettings,
+  templates,
+  getLevel: () => judgeLevel(),
+  getGateDb: () => settings.gateDb,
+  ensureAudio,
+  // The microphone, once the browser's permission prompt (if still open) is answered; or null.
+  getMic: async () => {
+    if (!mic?.active && micRequest) await micRequest;
+    return mic?.active ? mic : null;
+  },
+});
 
 // ---------- Audio ----------
 
@@ -163,7 +200,7 @@ async function start() {
     mode: settings.mode,
     limit: settings.timeLimit,
     order: pickerOrder(),
-    hard: settings.hardMode,
+    hard: hardModeOn(),
     planned: settings.runLength,
     chords: [],
     results: [],
@@ -518,7 +555,7 @@ function readyPanel() {
     mode === 'practice' ? 'Practice · no time limit' : `Challenge · ${formatSeconds(timeLimit)} per chord`,
     runLength ? `${runLength} chords` : 'endless',
     mode === 'challenge' && runLength ? `up to ${formatClock((timeLimit + GRACE) * runLength)}` : null,
-    settings.hardMode ? 'hard mode' : null,
+    hardModeOn() ? 'hard mode' : null,
   ];
   const chips = make('ul', 'ready-chords');
   chips.setAttribute('aria-label', 'Chords in this run');
@@ -887,6 +924,7 @@ async function enableMic(deviceId) {
     });
   }
   mic.gateDb = settings.gateDb;
+  mic.onsetThreshold = ONSET_THRESHOLD[settings.tone];
   setMicState('pending');
   try {
     await mic.start(deviceId || null);
@@ -910,6 +948,7 @@ async function enableMic(deviceId) {
 function micLost(message) {
   // Without the microphone nothing can be scored, so a run in progress stops.
   if (phase === 'countin' || phase === 'playing') stop(message);
+  rhythm.stop(message);
   mic?.stop();
   liveChroma = null;
   liveNotes = null;
@@ -992,6 +1031,11 @@ function handleMicFrame(frame) {
     void el.strumDot.offsetWidth;
     el.strumDot.classList.add('flash');
   }
+  meterDistortion(frame, view === 'rhythm' ? rhythm.chordAt(frame) : phase === 'playing' ? displayedId : null);
+  if (view === 'rhythm') {
+    rhythm.frame(frame);
+    return;
+  }
 
   if (phase === 'playing' && attempt) {
     const verdict = attemptJudge.addFrame(frame, inputLatency());
@@ -1055,7 +1099,7 @@ function renderLive() {
     return;
   }
 
-  const level = STRICTNESS[settings.strictness];
+  const level = judgeLevel();
   const result = judgeChroma(liveChroma, displayedId, templates, level, liveNotes);
   // As in judging: the first moments of a strum haven't reached every string yet.
   const now = performance.now() / 1000;
@@ -1086,6 +1130,72 @@ function setLive(kind, text) {
   el.live.textContent = text;
 }
 
+// ---------- Tone (clean or distorted) ----------
+
+const TONE_HINT = {
+  clean: 'Acoustic, or electric through a clean amp.',
+  distorted:
+    "Overdriven electric. Distortion adds notes of its own, so the app hears fewer mistakes, and heavy distortion can make it reject chords you played right. For the most accurate judging, turn the gain down, or give the app your guitar's dry signal (DI) and choose Clean. Hard mode needs a clean tone.",
+};
+
+function setTone(tone) {
+  settings.tone = tone;
+  setSegmented(el.toneSeg, tone);
+  el.toneHint.textContent = TONE_HINT[tone];
+  el.toneHint.classList.toggle('warn', tone === 'distorted');
+  el.hardMode.disabled = tone === 'distorted';
+  el.hardModeSwitch.classList.toggle('disabled', tone === 'distorted');
+  if (mic) mic.onsetThreshold = ONSET_THRESHOLD[tone];
+  if (mic?.onsets) mic.onsets.threshold = ONSET_THRESHOLD[tone];
+  el.buzzPanel.hidden = !hardModeOn();
+  el.modeBadge.hidden = !hardModeOn();
+  distortion.reset();
+  saveSettings(settings);
+  liveKey = '';
+  renderLive();
+  renderToneAlert();
+  renderIdle();
+}
+
+/** Measures the distortion on frames where the chord being played is recognised. */
+function meterDistortion(frame, chordId) {
+  if (!chordId || !frame.voiced) return;
+  const result = judgeChroma(frame.chroma, chordId, templates, judgeLevel(), frame.notes);
+  if (!result.chordOk) return;
+  distortion.add(frame.notes, templates.find((t) => t.id === chordId).voicing);
+  renderToneAlert();
+}
+
+/**
+ * Warns when the guitar sounds more distorted than the tone setting allows for: on Clean,
+ * that distortion is being counted as mistakes; on Distorted, that it is heavy enough to
+ * make judging unreliable.
+ */
+function renderToneAlert() {
+  const reading = distortion.reading;
+  let alert = null;
+  if (settings.tone === 'clean' && (reading === 'distorted' || reading === 'heavy')) {
+    alert = {
+      key: 'clean-distorted',
+      text: 'Your guitar sounds distorted. Distortion adds notes of its own, which the app counts as mistakes on a clean tone.',
+      action: 'Switch tone to Distorted',
+    };
+  } else if (settings.tone === 'distorted' && reading === 'heavy') {
+    alert = {
+      key: 'heavy',
+      text: "Heavy distortion: the app can't hear every mistake, and may reject chords you played right. If judging seems off, turn the gain down, or give the app your guitar's dry signal and choose a clean tone.",
+      action: null,
+    };
+  }
+  const show = alert && !dismissedAlerts.has(alert.key) && view !== 'tuner';
+  el.toneAlert.hidden = !show;
+  if (!show) return;
+  el.toneAlert.dataset.key = alert.key;
+  if (el.toneAlertText.textContent !== alert.text) el.toneAlertText.textContent = alert.text;
+  el.toneAlertAction.hidden = !alert.action;
+  el.toneAlertAction.textContent = alert.action ?? '';
+}
+
 // ---------- Buzz (hard mode) ----------
 
 function currentBuzzThreshold() {
@@ -1096,13 +1206,13 @@ const liveBuzzLevel = () => (liveBuzz.length >= 3 ? median(liveBuzz) : null);
 
 function isBuzzingNow() {
   const level = liveBuzzLevel();
-  return settings.hardMode && level != null && level > currentBuzzThreshold();
+  return hardModeOn() && level != null && level > currentBuzzThreshold();
 }
 
 const buzzPercent = (db) => Math.min(100, Math.max(0, ((db - BUZZ_FLOOR_DB) / 80) * 100));
 
 function renderBuzzMeter() {
-  if (!settings.hardMode || !mic?.active) return;
+  if (!hardModeOn() || !mic?.active) return;
   const level = liveBuzzLevel();
   const threshold = currentBuzzThreshold();
   el.buzzFill.style.width = `${level == null ? 0 : buzzPercent(level)}%`;
@@ -1132,8 +1242,8 @@ function learnBuzz(verdict) {
 function setHardMode(on) {
   settings.hardMode = on;
   el.hardMode.checked = on;
-  el.buzzPanel.hidden = !on;
-  el.modeBadge.hidden = !on;
+  el.buzzPanel.hidden = !hardModeOn();
+  el.modeBadge.hidden = !hardModeOn();
   liveKey = '';
   renderLive();
   renderBuzzMeter();
@@ -1502,23 +1612,26 @@ const noteLabel = (midi) => {
   const note = noteOf(midiToHz(midi));
   return `${note.name}${note.octave}`;
 };
-const viewFromHash = () => (location.hash === '#tuner' ? 'tuner' : 'trainer');
+const VIEWS = ['trainer', 'rhythm', 'tuner'];
+const viewFromHash = () => (location.hash === '#tuner' ? 'tuner' : location.hash === '#rhythm' ? 'rhythm' : 'trainer');
 const idleTuner = () => ({ heard: false, target: tuner.locked, tuned: tuner.tuned });
 
+const TABS = { trainer: 'tabTrainer', rhythm: 'tabRhythm', tuner: 'tabTuner' };
+
 function setView(next, updateHash = true) {
-  if (next === 'tuner' && (phase === 'countin' || phase === 'playing')) stop('Stopped: switched to the tuner.');
+  if (next !== 'trainer' && (phase === 'countin' || phase === 'playing')) stop('Stopped: switched tabs.');
+  if (next !== 'rhythm') rhythm.stop('Stopped: switched tabs.');
   view = next;
   document.body.dataset.view = view;
   el.trainerView.hidden = view !== 'trainer';
+  el.rhythmView.hidden = view !== 'rhythm';
   el.tunerView.hidden = view !== 'tuner';
-  for (const [tab, name] of [
-    [el.tabTrainer, 'trainer'],
-    [el.tabTuner, 'tuner'],
-  ]) {
-    tab.setAttribute('aria-selected', String(name === view));
-    tab.tabIndex = name === view ? 0 : -1;
+  for (const [name, id] of Object.entries(TABS)) {
+    el[id].setAttribute('aria-selected', String(name === view));
+    el[id].tabIndex = name === view ? 0 : -1;
   }
-  if (updateHash) history.replaceState(null, '', view === 'tuner' ? '#tuner' : location.pathname + location.search);
+  if (updateHash) history.replaceState(null, '', view === 'trainer' ? location.pathname + location.search : `#${view}`);
+  renderToneAlert();
   if (view === 'tuner') {
     tuner.clear();
     renderTuner(idleTuner());
@@ -1670,8 +1783,15 @@ function handleKeydown(event) {
 
   if (target.getAttribute?.('role') === 'tab' && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
     event.preventDefault();
-    setView(view === 'trainer' ? 'tuner' : 'trainer');
-    (view === 'tuner' ? el.tabTuner : el.tabTrainer).focus();
+    const step = event.key === 'ArrowRight' ? 1 : VIEWS.length - 1;
+    setView(VIEWS[(VIEWS.indexOf(view) + step) % VIEWS.length]);
+    el[TABS[view]].focus();
+    return;
+  }
+  if (view === 'rhythm' && event.code === 'Space' && !el.settingsDialog.open) {
+    if (tag === 'BUTTON' || (tag === 'INPUT' && target.type === 'checkbox')) return; // native activation
+    event.preventDefault();
+    rhythm.toggle();
     return;
   }
   if (view !== 'trainer' || el.settingsDialog.open) return; // the shortcuts below belong to the trainer
@@ -1716,6 +1836,12 @@ function bindEvents() {
 
   el.tabTrainer.addEventListener('click', () => setView('trainer'));
   el.tabTuner.addEventListener('click', () => setView('tuner'));
+  el.tabRhythm.addEventListener('click', () => setView('rhythm'));
+  el.rhythmStart.addEventListener('click', () => rhythm.toggle());
+  el.rhythmProgression.addEventListener('change', () => rhythm.set('progression', el.rhythmProgression.value));
+  el.rhythmPattern.addEventListener('change', () => rhythm.set('pattern', el.rhythmPattern.value));
+  el.bpmDown.addEventListener('click', () => rhythm.set('bpm', clampBpm(settings.bpm - BPM_STEP)));
+  el.bpmUp.addEventListener('click', () => rhythm.set('bpm', clampBpm(settings.bpm + BPM_STEP)));
   window.addEventListener('hashchange', () => setView(viewFromHash(), false));
   el.a4Down.addEventListener('click', () => setA4(settings.a4 - 1));
   el.a4Up.addEventListener('click', () => setA4(settings.a4 + 1));
@@ -1741,6 +1867,11 @@ function bindEvents() {
   el.calibrate.addEventListener('click', calibrate);
   el.hardMode.addEventListener('change', () => setHardMode(el.hardMode.checked));
   el.relearnBuzz.addEventListener('click', relearnBuzz);
+  el.toneAlertAction.addEventListener('click', () => setTone('distorted'));
+  el.toneAlertClose.addEventListener('click', () => {
+    dismissedAlerts.add(el.toneAlert.dataset.key);
+    renderToneAlert();
+  });
 
   document.addEventListener('keydown', handleKeydown);
   // After a mouse click, drop focus from buttons and switches so Space keeps meaning start/stop.
@@ -1755,6 +1886,7 @@ function bindEvents() {
     if (document.hidden && (phase === 'countin' || phase === 'playing')) {
       stop('Stopped because the tab was in the background.');
     }
+    if (document.hidden) rhythm.stop('Stopped because the tab was in the background.');
   });
   navigator.mediaDevices?.addEventListener?.('devicechange', () => refreshDevices());
 }
@@ -1807,12 +1939,26 @@ function init() {
   el.countIn.checked = settings.countIn;
   el.volume.value = settings.volume;
   setGate(settings.gateDb);
+  buildSegmented(
+    el.toneSeg,
+    Object.entries(TONES).map(([value, { label }]) => ({ value, label })),
+    settings.tone,
+    setTone,
+  );
+  setTone(settings.tone);
   setHardMode(settings.hardMode);
   renderPool();
   renderScore();
   renderHistory();
   buildTuner();
   setA4(settings.a4);
+  buildSegmented(
+    el.repeatsSeg,
+    REPEAT_OPTIONS.map((n) => ({ value: n, label: `${n}×` })),
+    settings.repeats,
+    (n) => rhythm.set('repeats', n),
+  );
+  rhythm.init();
   bindEvents();
   setView(viewFromHash(), false);
   setMicState('pending');

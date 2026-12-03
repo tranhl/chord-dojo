@@ -1,6 +1,7 @@
 import { CHORD_MAP, PRESETS } from './chords.js';
-import { STRICTNESS } from './chroma.js';
+import { STRICTNESS, TONES } from './chroma.js';
 import { BUZZ_SENSITIVITY, BASELINE_MAX_SAMPLES } from './buzz.js';
+import { BPM_MAX, BPM_MIN, BPM_STEP, PATTERNS, PROGRESSIONS } from './rhythm.js';
 import { storageKey } from './storage.js';
 
 const STORAGE_KEY = storageKey('settings:v1');
@@ -26,12 +27,23 @@ export const DEFAULTS = Object.freeze({
   pool: PRESETS[0].chords,
   gateDb: -50,
   strictness: 'normal',
+  tone: 'clean', // the guitar's sound: 'clean' | 'distorted'
   micDeviceId: null,
   hardMode: false,
   buzzSensitivity: 'normal',
   buzzBaseline: [], // buzz levels of recent correctly played chords, to learn your clean sound
   a4: 440, // tuner reference
+  progression: PROGRESSIONS[0].id, // rhythm mode
+  pattern: 'quarters',
+  bpm: 70,
+  repeats: 2, // times through the progression
 });
+
+export const REPEAT_OPTIONS = [1, 2, 4];
+
+export function clampBpm(value) {
+  return Math.min(BPM_MAX, Math.max(BPM_MIN, Math.round(value / BPM_STEP) * BPM_STEP));
+}
 
 export function clampTime(value) {
   return Math.min(TIME_MAX, Math.max(TIME_MIN, Math.round(value / TIME_STEP) * TIME_STEP));
@@ -51,6 +63,7 @@ function sanitize(raw) {
     pool: Array.isArray(s.pool) ? [...new Set(s.pool.filter((id) => CHORD_MAP.has(id)))] : [...DEFAULTS.pool],
     gateDb: Number.isFinite(s.gateDb) ? Math.min(-20, Math.max(-80, s.gateDb)) : DEFAULTS.gateDb,
     strictness: s.strictness in STRICTNESS ? s.strictness : DEFAULTS.strictness,
+    tone: s.tone in TONES ? s.tone : DEFAULTS.tone,
     micDeviceId: typeof s.micDeviceId === 'string' ? s.micDeviceId : null,
     hardMode: Boolean(s.hardMode),
     buzzSensitivity: s.buzzSensitivity in BUZZ_SENSITIVITY ? s.buzzSensitivity : DEFAULTS.buzzSensitivity,
@@ -58,6 +71,10 @@ function sanitize(raw) {
       ? s.buzzBaseline.filter(Number.isFinite).slice(-BASELINE_MAX_SAMPLES)
       : [],
     a4: Number.isFinite(s.a4) ? Math.min(A4_MAX, Math.max(A4_MIN, Math.round(s.a4))) : DEFAULTS.a4,
+    progression: PROGRESSIONS.some((p) => p.id === s.progression) ? s.progression : DEFAULTS.progression,
+    pattern: PATTERNS.some((p) => p.id === s.pattern) ? s.pattern : DEFAULTS.pattern,
+    bpm: Number.isFinite(s.bpm) ? clampBpm(s.bpm) : DEFAULTS.bpm,
+    repeats: REPEAT_OPTIONS.includes(s.repeats) ? s.repeats : DEFAULTS.repeats,
   };
 }
 

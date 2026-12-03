@@ -167,6 +167,9 @@ function harmonicsOf(midi, cfg = TUNING, first = 1) {
  *   bass G) can't be checked: the lower string's harmonic is the same note.
  * - `muted`: strings that shouldn't sound, with the notes their open string would add that
  *   the chord doesn't make itself.
+ * - `foreign`: notes the chord can't make, so any of them ringing is a stray note.
+ * - `distorted`: `muted` and `foreign` for a distorted guitar, which makes notes of its own
+ *   (see distortionNotes), so fewer can be checked.
  */
 export function voicingChecks(frets, cfg = TUNING) {
   const strings = frets.flatMap((fret, string) => (fret < 0 ? [] : [{ string, midi: STRING_MIDI[string] + fret }]));
@@ -193,12 +196,70 @@ export function voicingChecks(frets, cfg = TUNING) {
   }
   const foreign = [];
   for (let midi = NOTE_LOW; midi < STRAY_TOP; midi++) if (!allMade.has(midi)) foreign.push(midi);
-  return { sounding, muted, foreign };
+  const fromDistortion = distortionNotes(strings.map((s) => s.midi));
+  const distorted = {
+    muted: muted
+      .map(({ string, notes }) => ({ string, notes: notes.filter((midi) => !fromDistortion.has(midi)) }))
+      .filter(({ notes }) => notes.length),
+    foreign: foreign.filter((midi) => !fromDistortion.has(midi)),
+  };
+  return { sounding, muted, foreign, distorted };
 }
+
+/** Harmonics of each note that distortion mixes (see distortionNotes). */
+const DISTORTION_HARMONICS = 3;
+
+/**
+ * The notes an overdriven amp adds to these notes. Distortion is a nonlinearity: it mixes
+ * every pair of partials into new ones at their sum and difference (intermodulation).
+ * A chord played through it rings with notes nobody played, which would read as stray
+ * notes. Knowing which chord should be playing, we work out which notes those are and
+ * look for strays only among the rest; a string fretted wrong still shows up when its
+ * note, or what it mixes into, falls outside them. (Mixes of the first three harmonics of
+ * each note, two at a time. Heavier distortion mixes further still and adds notes beyond
+ * these; see TONES.)
+ */
+export function distortionNotes(midis) {
+  const partials = midis.flatMap((midi) => {
+    const f0 = 440 * 2 ** ((midi - 69) / 12);
+    return Array.from({ length: DISTORTION_HARMONICS }, (_, h) => f0 * (h + 1));
+  });
+  const notes = new Set();
+  const add = (hz) => {
+    if (hz < MIN_FREQ || hz > MAX_FREQ * 1.1) return;
+    const at = freqToMidi(hz);
+    notes.add(Math.round(at));
+    // Between two semitones (equal-tempered notes rarely mix exactly onto one), it may land in either.
+    const frac = at - Math.floor(at);
+    if (frac > 0.3 && frac < 0.7) notes.add(Math.floor(at)).add(Math.ceil(at));
+  };
+  for (let i = 0; i < partials.length; i++) {
+    for (let j = i; j < partials.length; j++) {
+      add(partials[i] + partials[j]);
+      add(Math.abs(partials[i] - partials[j]));
+    }
+  }
+  return notes;
+}
+
+/**
+ * The guitar's sound. On a distorted tone the strings are checked around the notes the
+ * distortion itself adds (see distortionNotes): right chords still pass, but fewer
+ * mistakes can be heard, and the heavier the distortion the fewer.
+ */
+export const TONES = {
+  clean: { label: 'Clean', distorted: false },
+  distorted: { label: 'Distorted', distorted: true },
+};
+
+/** A strictness level, adjusted for the guitar's tone. */
+export const withTone = (level, tone) => (TONES[tone]?.distorted ? { ...level, distorted: true } : level);
 
 /**
  * Checks the voicing against the note spectrum: is every string that can be checked
  * sounding, is every muted string quiet, and is nothing ringing that the chord can't make?
+ * With `level.distorted` (an overdriven electric guitar; see withTone), the notes the
+ * distortion makes of the chord itself count as neither (see distortionNotes).
  * @returns { ok, missing: string indices, extra: string indices, stray: MIDI notes }
  */
 export function checkVoicing(notes, voicing, level = STRICTNESS.normal) {
@@ -208,12 +269,13 @@ export function checkVoicing(notes, voicing, level = STRICTNESS.normal) {
   if (loudest <= 0) return { ok: false, missing: voicing.sounding.map((s) => s.string), extra: [], stray: [] };
   const at = (midi) => notes[midi - NOTE_LOW] ?? 0;
   const missing = voicing.sounding.filter(({ midi }) => at(midi) < level.minString * loudest).map((s) => s.string);
-  const extra = voicing.muted
+  const { muted, foreign } = level.distorted ? voicing.distorted : voicing;
+  const extra = muted
     .filter(({ notes: added }) => added.some((midi) => at(midi) > level.maxExtra * loudest))
     .map((s) => s.string);
   // A muted string ringing is already named; its notes needn't count twice.
-  const named = new Set(voicing.muted.filter((m) => extra.includes(m.string)).flatMap((m) => m.notes));
-  const stray = voicing.foreign.filter((midi) => !named.has(midi) && at(midi) > level.maxStray * loudest);
+  const named = new Set(muted.filter((m) => extra.includes(m.string)).flatMap((m) => m.notes));
+  const stray = foreign.filter((midi) => !named.has(midi) && at(midi) > level.maxStray * loudest);
   return { ok: !missing.length && !extra.length && !stray.length, missing, extra, stray };
 }
 

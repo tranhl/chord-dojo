@@ -21,17 +21,29 @@
   };
 
   window.fakeMic = {
-    /** Plays `frets` (low E to high e, -1 = muted) strummed now. Options as in tests/synth.js. */
-    async strum(frets, options = {}) {
+    /**
+     * Plays `frets` (low E to high e, -1 = muted) strummed `at` seconds from now (default 0).
+     * With `until`, the strings are damped that many seconds after the strum, as fretting
+     * fingers lifting for the next chord do. Other options as in tests/synth.js.
+     */
+    async strum(frets, { at = 0, until, ...options } = {}) {
+      const called = performance.now();
       const { strum } = await import('/tests/synth.js');
       const { ctx: context, destination: out } = audio();
       const samples = strum(frets, { sampleRate: SAMPLE_RATE, offset: 0.002, length: SAMPLE_RATE * 2, seed: 7, ...options });
       const buffer = context.createBuffer(1, samples.length, SAMPLE_RATE);
-      buffer.copyToChannel(samples.map((x) => x * 0.25), 0);
+      buffer.copyToChannel(
+        samples.map((x, i) => {
+          const damped = until !== undefined && i / SAMPLE_RATE > until ? Math.exp(-(i / SAMPLE_RATE - until) * 60) : 1;
+          return x * 0.25 * damped;
+        }),
+        0,
+      );
       const source = context.createBufferSource();
       source.buffer = buffer;
       source.connect(out);
-      source.start();
+      // Synthesizing takes a while: start as far after the call as asked, not after that.
+      source.start(context.currentTime + Math.max(0, at - (performance.now() - called) / 1000));
     },
   };
 })();

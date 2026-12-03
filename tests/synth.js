@@ -16,7 +16,8 @@ export function mulberry32(seed) {
  *
  * Options mimic real-world mess: tuning offset (cents), a laptop-style low cut,
  * background noise, muted strings, uneven string volumes, pick scrape (`pick`),
- * playing volume (`level`), and fret buzz on some strings (`buzz`, `buzzAmount`).
+ * playing volume (`level`), fret buzz on some strings (`buzz`, `buzzAmount`), and an
+ * electric guitar's amp (`drive`, `cabHz`: see amp()).
  */
 export function strum(
   frets,
@@ -35,6 +36,8 @@ export function strum(
     pick = 0,
     buzz = [],
     buzzAmount = 1,
+    drive = 0,
+    cabHz = 0,
   } = {},
 ) {
   const rand = mulberry32(seed);
@@ -84,8 +87,44 @@ export function strum(
     for (let i = 0; i < length; i++) out[i] += string[i];
   });
   const noiseAmp = 10 ** (noiseDb / 20) * Math.sqrt(3);
-  for (let i = 0; i < length; i++) out[i] = out[i] * 0.2 * level + noiseAmp * (2 * rand() - 1);
+  for (let i = 0; i < length; i++) out[i] *= 0.2 * level;
+  amp(out, { sampleRate, drive, cabHz });
+  for (let i = 0; i < length; i++) out[i] += noiseAmp * (2 * rand() - 1);
   return out;
+}
+
+/**
+ * An electric guitar amp, in place: `drive` > 0 overdrives it (soft clipping, which
+ * squashes the dynamics and adds the intermodulation notes that make distortion sound
+ * the way it does: about 2 is crunch, 10 high gain), and `cabHz` is where the speaker
+ * cabinet rolls the top end off (two second-order low-passes).
+ */
+export function amp(samples, { sampleRate = 48000, drive = 0, cabHz = 0 } = {}) {
+  if (drive > 0) for (let i = 0; i < samples.length; i++) samples[i] = 0.25 * Math.tanh(drive * samples[i]);
+  if (cabHz > 0) {
+    lowPass(samples, sampleRate, cabHz);
+    lowPass(samples, sampleRate, cabHz);
+  }
+  return samples;
+}
+
+function lowPass(x, sampleRate, hz) {
+  const w = (2 * Math.PI * hz) / sampleRate;
+  const cos = Math.cos(w);
+  const alpha = Math.sin(w) / Math.SQRT2;
+  const b0 = (1 - cos) / 2 / (1 + alpha);
+  const b1 = (1 - cos) / (1 + alpha);
+  const a1 = (-2 * cos) / (1 + alpha);
+  const a2 = (1 - alpha) / (1 + alpha);
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (let i = 0; i < x.length; i++) {
+    const y = b0 * x[i] + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2;
+    x2 = x1;
+    x1 = x[i];
+    y2 = y1;
+    y1 = y;
+    x[i] = y;
+  }
 }
 
 export function sine(freq, { sampleRate = 48000, length = 8192, amplitude = 1 } = {}) {

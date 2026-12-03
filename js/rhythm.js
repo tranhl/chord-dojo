@@ -1,0 +1,176 @@
+import { judgeChroma } from './chroma.js';
+
+/**
+ * Rhythm mode: strum a chord progression to a metronome, in a strumming pattern. Each
+ * strum is timed against the beat, and each bar's chord is checked string by string.
+ *
+ * Bars are 4/4, split into 8 eighth-note slots. A pattern says which slots are strummed,
+ * and which way: 'D' (down) or 'U' (up). The app can't hear which way you strum, only
+ * when, so the arrows are a guide.
+ */
+export const PATTERNS = [
+  { id: 'whole', label: 'Whole notes', slots: ['D', null, null, null, null, null, null, null] },
+  { id: 'quarters', label: 'Quarter notes', slots: ['D', null, 'D', null, 'D', null, 'D', null] },
+  { id: 'eighths', label: 'Eighth notes', slots: ['D', 'U', 'D', 'U', 'D', 'U', 'D', 'U'] },
+  { id: 'folk', label: 'D · DU · UDU', slots: ['D', null, 'D', 'U', null, 'U', 'D', 'U'] },
+  { id: 'rock', label: 'D · D · DU · D', slots: ['D', null, 'D', null, 'D', 'U', 'D', null] },
+];
+
+/** One chord per bar. */
+export const PROGRESSIONS = [
+  { id: 'pop', label: 'G – D – Em – C', chords: ['G', 'D', 'Em', 'C'] },
+  { id: 'one-four-five', label: 'G – C – D', chords: ['G', 'C', 'D', 'G'] },
+  { id: 'fifties', label: 'C – Am – Dm – G', chords: ['C', 'Am', 'Dm', 'G'] },
+  { id: 'a-major', label: 'A – D – E', chords: ['A', 'D', 'E', 'A'] },
+  { id: 'minor', label: 'Am – G – C – E', chords: ['Am', 'G', 'C', 'E'] },
+  { id: 'blues', label: '12-bar blues in A', chords: ['A7', 'A7', 'A7', 'A7', 'D7', 'D7', 'A7', 'A7', 'E7', 'D7', 'A7', 'E7'] },
+];
+
+export const SLOTS_PER_BAR = 8;
+export const BEATS_PER_BAR = 4;
+export const BPM_MIN = 40;
+export const BPM_MAX = 140; // eighths at 140 bpm are 0.21 s apart, just over the strum detector's hold-off
+export const BPM_STEP = 5;
+
+/** How far a strum may be from its slot and still count as that slot's strum. */
+export const MATCH_WINDOW = 0.15;
+/** Timing grades, by distance from the beat. */
+export const TIGHT = 0.03;
+export const CLOSE = 0.06;
+
+/**
+ * Lays a run out in time, in seconds from the first bar's downbeat (the count-in bar comes
+ * before it): every strum the pattern asks for, and every bar's chord.
+ */
+export function planRun({ progression, pattern, bpm, repeats = 1 }) {
+  const beat = 60 / bpm;
+  const slot = (beat * BEATS_PER_BAR) / SLOTS_PER_BAR;
+  const barLength = beat * BEATS_PER_BAR;
+  const chords = Array.from({ length: repeats }, () => progression.chords).flat();
+  const bars = chords.map((chordId, index) => ({ index, chordId, start: index * barLength, end: (index + 1) * barLength }));
+  const strums = [];
+  for (const bar of bars) {
+    pattern.slots.forEach((dir, i) => {
+      if (dir) strums.push({ bar: bar.index, slot: i, dir, at: bar.start + i * slot });
+    });
+  }
+  return { beat, slot, barLength, bars, strums, length: bars.length * barLength };
+}
+
+/**
+ * Pairs each planned strum with the strum heard nearest to it, within MATCH_WINDOW; each
+ * heard strum counts once. Times on the same clock as the plan.
+ * @returns { strums: [{ ...planned, offset (seconds, + = late) | null }], extras: [times heard but not asked for] }
+ */
+export function matchStrums(planned, heard, window = MATCH_WINDOW) {
+  const times = [...heard].sort((a, b) => a - b);
+  const used = new Set();
+  // Closest pairs first, so a strum between two slots goes to the one it is nearer.
+  const pairs = [];
+  planned.forEach((strum, p) => {
+    times.forEach((t, h) => {
+      const offset = t - strum.at;
+      if (Math.abs(offset) <= window) pairs.push({ p, h, offset });
+    });
+  });
+  pairs.sort((a, b) => Math.abs(a.offset) - Math.abs(b.offset));
+  const offsets = new Array(planned.length).fill(null);
+  for (const { p, h, offset } of pairs) {
+    if (offsets[p] !== null || used.has(h)) continue;
+    offsets[p] = offset;
+    used.add(h);
+  }
+  return {
+    strums: planned.map((strum, p) => ({ ...strum, offset: offsets[p] })),
+    extras: times.filter((_, h) => !used.has(h)),
+  };
+}
+
+/** 'tight' | 'close' | 'early' | 'late' | 'missed' */
+export function gradeStrum(offset) {
+  if (offset === null) return 'missed';
+  if (Math.abs(offset) <= TIGHT) return 'tight';
+  if (Math.abs(offset) <= CLOSE) return 'close';
+  return offset < 0 ? 'early' : 'late';
+}
+
+/**
+ * How the timing went: `onBeat` share of planned strums within CLOSE of the beat, `lean`
+ * the mean offset of the strums heard (+ = behind the beat), `spread` their standard
+ * deviation (how steady), all in seconds.
+ */
+export function timingSummary({ strums, extras }) {
+  const hit = strums.filter((s) => s.offset !== null).map((s) => s.offset);
+  const mean = hit.length ? hit.reduce((a, b) => a + b, 0) / hit.length : null;
+  const spread = hit.length > 1 ? Math.sqrt(hit.reduce((a, b) => a + (b - mean) ** 2, 0) / (hit.length - 1)) : null;
+  const count = (grade) => strums.filter((s) => gradeStrum(s.offset) === grade).length;
+  return {
+    planned: strums.length,
+    heard: hit.length,
+    missed: strums.length - hit.length,
+    extra: extras.length,
+    tight: count('tight'),
+    close: count('close'),
+    onBeat: strums.length ? (count('tight') + count('close')) / strums.length : null,
+    lean: mean,
+    spread,
+  };
+}
+
+/** Frames in a row a bar's chord has to match to count as clean (about a tenth of a second). */
+const CLEAN_FRAMES = 3;
+
+/**
+ * Judges each bar's chord from the frames heard during it. Only frames recorded entirely
+ * within the bar count, so the previous bar's chord ringing over the change doesn't.
+ * A bar is 'clean' once its chord matches, every string included, for a few frames in a
+ * row; otherwise it reports what was wrong most often.
+ */
+export class BarJudge {
+  constructor({ templates, getLevel }) {
+    this.templates = templates;
+    this.getLevel = getLevel;
+    this.bars = new Map();
+  }
+
+  /** @param bar { index, chordId } @param frame a listener frame, recorded entirely within the bar */
+  addFrame(bar, frame) {
+    const state = this.bars.get(bar.index) ?? { chordId: bar.chordId, voiced: 0, streak: 0, clean: false, issues: new Map(), heard: new Map() };
+    this.bars.set(bar.index, state);
+    if (!frame.voiced || !frame.chroma) {
+      state.streak = 0;
+      return;
+    }
+    state.voiced++;
+    const r = judgeChroma(frame.chroma, bar.chordId, this.templates, this.getLevel(), frame.notes);
+    if (r.ok) {
+      state.streak++;
+      if (state.streak >= CLEAN_FRAMES) state.clean = true;
+      return;
+    }
+    state.streak = 0;
+    const key = r.chordOk
+      ? r.missing.length
+        ? `missing:${r.missing.join(',')}`
+        : r.extra.length
+          ? `extra:${r.extra.join(',')}`
+          : `stray:${[...new Set(r.stray.map((m) => m % 12))].join(',')}`
+      : `wrong:${r.best.id}`;
+    state.issues.set(key, (state.issues.get(key) ?? 0) + 1);
+  }
+
+  /**
+   * @returns { index, chordId, result: 'clean' | 'missing' | 'extra' | 'stray' | 'wrong' | 'silent', detail }
+   * where detail is string indices (missing, extra), pitch classes (stray) or the chord heard (wrong).
+   */
+  verdict(bar) {
+    const state = this.bars.get(bar.index);
+    const base = { index: bar.index, chordId: bar.chordId };
+    if (!state || state.voiced === 0) return { ...base, result: 'silent', detail: null };
+    if (state.clean) return { ...base, result: 'clean', detail: null };
+    const [key] = [...state.issues.entries()].sort((a, b) => b[1] - a[1])[0] ?? ['wrong:'];
+    const [result, rest] = key.split(':');
+    const detail = result === 'wrong' ? rest || null : rest.split(',').map(Number);
+    return { ...base, result, detail };
+  }
+}
