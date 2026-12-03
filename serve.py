@@ -22,7 +22,7 @@ def main():
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
     handler = functools.partial(NoCacheHandler, directory=str(ROOT))
     with http.server.ThreadingHTTPServer(("127.0.0.1", port), handler) as server:
-        print(f"Chord Dojo: http://localhost:{port}  (tests: http://localhost:{port}/tests.html)")
+        print(f"Chord Dojo: http://localhost:{port}")
         try:
             server.serve_forever()
         except KeyboardInterrupt:

@@ -1,4 +1,4 @@
-import { test, assert, assertEqual } from './harness.js';
+import { expect, test } from 'vitest';
 import { CHORDS, CHORD_MAP } from '../js/chords.js';
 import { magnitudeSpectrum } from '../js/fft.js';
 import { analyseSpectrum, bandLevelDb, buildTemplates, judgeChroma, spectrumToChroma, STRICTNESS } from '../js/chroma.js';
@@ -66,18 +66,18 @@ const change = (previous, next, strumAt, buzzDb = -60, previousAt = strumAt - 1.
   return { chroma: chromaOf(newPart > SPAN / 2 ? next : previous), onset, levelDb, buzzDb };
 };
 
-test('attempt: a chord is accepted moments after the strum, timed from the strum', () => {
+test('a chord is accepted moments after the strum, timed from the strum', () => {
   const judge = makeJudge();
   judge.begin({ index: 0, chordId: 'C', shownAt: 10 });
   const { verdict, at } = play(judge, 9.6, 14, change('G', 'C', 11.2));
-  assert(verdict, 'C was never recognised');
-  assertEqual([verdict.result, verdict.chordId, verdict.index], ['correct', 'C', 0]);
-  assert(Math.abs(verdict.time - 1.2) < 0.05, `change time ${verdict.time.toFixed(3)} s, expected 1.2 s`);
-  assert(at - 11.2 < GRACE, `accepted ${(at - 11.2).toFixed(2)} s after the strum: too slow to fit the grace period`);
-  assertEqual(judge.addFrame({ time: 13, span: SPAN, voiced: true, chroma: chromaOf('C') }, LATENCY), null, 'only once');
+  expect(verdict, 'C was never recognised').toBeTruthy();
+  expect([verdict.result, verdict.chordId, verdict.index]).toEqual(['correct', 'C', 0]);
+  expect(Math.abs(verdict.time - 1.2) < 0.05, `change time ${verdict.time.toFixed(3)} s, expected 1.2 s`).toBeTruthy();
+  expect(at - 11.2 < GRACE, `accepted ${(at - 11.2).toFixed(2)} s after the strum: too slow to fit the grace period`).toBeTruthy();
+  expect(judge.addFrame({ time: 13, span: SPAN, voiced: true, chroma: chromaOf('C') }, LATENCY), 'only once').toEqual(null);
 });
 
-test('attempt: a stray onset just after the chord appears does not set the time', () => {
+test('a stray onset just after the chord appears does not set the time', () => {
   const judge = makeJudge();
   judge.begin({ index: 0, chordId: 'C', shownAt: 10 });
   // A knock (or the sound cue) right after the change, then a strum whose onset went
@@ -88,80 +88,80 @@ test('attempt: a stray onset just after the chord appears does not set the time'
     return { ...heard, onset: end >= 10.05 && end < 10.05 + HOP, levelDb: heard.levelDb + (end > 11.2 ? 4 : 0) };
   };
   const { verdict } = play(judge, 9.6, 14, sound);
-  assert(Math.abs(verdict.time - 1.2) < 0.06, `change time ${verdict.time.toFixed(3)} s, expected about 1.2 s`);
+  expect(Math.abs(verdict.time - 1.2) < 0.06, `change time ${verdict.time.toFixed(3)} s, expected about 1.2 s`).toBeTruthy();
 });
 
-test('attempt: the previous chord ringing on never counts, and time-out reports what was heard', () => {
+test('the previous chord ringing on never counts, and time-out reports what was heard', () => {
   const judge = makeJudge();
   judge.begin({ index: 3, chordId: 'C', shownAt: 10 });
-  assertEqual(play(judge, 9.6, 13, () => ({ chroma: chromaOf('G') })).verdict, null);
+  expect(play(judge, 9.6, 13, () => ({ chroma: chromaOf('G') })).verdict).toEqual(null);
   const verdict = judge.timeout();
-  assertEqual([verdict.result, verdict.ranked[0].id, verdict.time], ['wrong', 'G', null]);
+  expect([verdict.result, verdict.ranked[0].id, verdict.time]).toEqual(['wrong', 'G', null]);
 });
 
-test('attempt: the chord has to be strummed after it appears', () => {
+test('the chord has to be strummed after it appears', () => {
   const judge = makeJudge();
   // The same chord was already ringing (a single-chord pool): it has to be strummed again.
   judge.begin({ index: 0, chordId: 'E', shownAt: 10 });
-  assertEqual(play(judge, 9.5, 12, (start, end) => ({ chroma: chromaOf('E'), levelDb: fading(9.7, end) })).verdict, null);
+  expect(play(judge, 9.5, 12, (start, end) => ({ chroma: chromaOf('E'), levelDb: fading(9.7, end) })).verdict).toEqual(null);
   const { verdict } = play(judge, 12, 14, change('E', 'E', 12.5, -60, 9.7));
-  assert(verdict && Math.abs(verdict.time - 2.5) < 0.05, JSON.stringify(verdict));
+  expect(verdict && Math.abs(verdict.time - 2.5) < 0.05, JSON.stringify(verdict)).toBeTruthy();
 });
 
-test('attempt: the last chord ringing on, or the fingers leaving it, never count as the next', () => {
+test('the last chord ringing on, or the fingers leaving it, never count as the next', () => {
   // Dm, fingers lifting off the top string as the hand moves to D: it sounds nearly like D.
   const dmLifted = [-1, -1, 0, 2, 3, -1];
   const dmTrail = chromaOf(dmLifted);
-  assert(judgeChroma(dmTrail, 'D', templates, STRICTNESS.normal).ok, 'the trail matches D, or this test proves nothing');
+  expect(judgeChroma(dmTrail, 'D', templates, STRICTNESS.normal).ok, 'the trail matches D, or this test proves nothing').toBeTruthy();
 
   const judge = makeJudge();
   judge.begin({ index: 0, chordId: 'D', shownAt: 10 });
   // A knock as the fingers leave the strings, inside the settling time.
   const trail = (start, end) => ({ chroma: dmTrail, levelDb: fading(9.75, end), onset: end >= 10 + SETTLE / 2 && end < 10 + SETTLE / 2 + HOP });
-  assertEqual(play(judge, 9.6, 12, trail).verdict, null, 'the Dm trail counted as D');
+  expect(play(judge, 9.6, 12, trail).verdict, 'the Dm trail counted as D').toEqual(null);
 
   // Then D is strummed for real.
   const { verdict } = play(judge, 12, 14, change(dmLifted, 'D', 12.3, -60, 9.75));
-  assert(verdict?.result === 'correct' && Math.abs(verdict.time - 2.3) < 0.05, JSON.stringify(verdict));
+  expect(verdict?.result === 'correct' && Math.abs(verdict.time - 2.3) < 0.05, JSON.stringify(verdict)).toBeTruthy();
 });
 
-test('attempt: silence, skipping, and nothing after the verdict', () => {
+test('silence, skipping, and nothing after the verdict', () => {
   const judge = makeJudge();
   judge.begin({ index: 1, chordId: 'D', shownAt: 0 });
   play(judge, 0, 2, () => null);
-  assertEqual(judge.timeout().result, 'silent');
-  assertEqual(judge.timeout(), null, 'one verdict per attempt');
+  expect(judge.timeout().result).toEqual('silent');
+  expect(judge.timeout(), 'one verdict per attempt').toEqual(null);
 
   // The last chord stopped as this one appeared: its tail isn't a wrong chord.
   judge.begin({ index: 1, chordId: 'D', shownAt: 10 });
   play(judge, 9.5, 12, (start) => (start < 10 ? { chroma: chromaOf('G') } : null));
-  assertEqual(judge.timeout().result, 'silent');
+  expect(judge.timeout().result).toEqual('silent');
 
   judge.begin({ index: 2, chordId: 'D', shownAt: 5 });
-  assertEqual(judge.skip().result, 'skipped');
+  expect(judge.skip().result).toEqual('skipped');
   judge.begin({ index: 3, chordId: 'D', shownAt: 9 });
   judge.cancel();
-  assertEqual(judge.timeout(), null);
+  expect(judge.timeout()).toEqual(null);
 });
 
-test('attempt: in hard mode the chord must ring clean before it counts', () => {
+test('in hard mode the chord must ring clean before it counts', () => {
   const buzzing = makeJudge(-50);
   buzzing.begin({ index: 0, chordId: 'G', shownAt: 0 });
-  assertEqual(play(buzzing, 0, 3, change('C', 'G', 0.5, -20)).verdict, null, 'buzzing G accepted');
+  expect(play(buzzing, 0, 3, change('C', 'G', 0.5, -20)).verdict, 'buzzing G accepted').toEqual(null);
   const verdict = buzzing.timeout();
-  assertEqual([verdict.result, verdict.buzzDb], ['buzz', -20]);
+  expect([verdict.result, verdict.buzzDb]).toEqual(['buzz', -20]);
 
   const fixed = makeJudge(-50);
   fixed.begin({ index: 0, chordId: 'G', shownAt: 0 });
   // Buzzes at first, then the player presses harder at 1.5 s without strumming again.
   const sound = (start, end) => ({ ...change('C', 'G', 0.5)(start, end), buzzDb: end < 1.5 ? -20 : -60 });
   const result = play(fixed, 0, 3, sound);
-  assert(result.verdict?.result === 'correct' && result.at >= 1.5, JSON.stringify(result));
-  assert(Math.abs(result.verdict.time - 0.5) < 0.05, 'still timed from the strum');
+  expect(result.verdict?.result === 'correct' && result.at >= 1.5, JSON.stringify(result)).toBeTruthy();
+  expect(Math.abs(result.verdict.time - 0.5) < 0.05, 'still timed from the strum').toBeTruthy();
 
   const off = makeJudge(null);
   off.begin({ index: 0, chordId: 'G', shownAt: 0 });
-  assertEqual(play(off, 0, 3, change('C', 'G', 0.5, -20)).verdict?.result, 'correct', 'hard mode off ignores buzz');
+  expect(play(off, 0, 3, change('C', 'G', 0.5, -20)).verdict?.result, 'hard mode off ignores buzz').toEqual('correct');
 });
 
 /**
@@ -195,7 +195,7 @@ function listenTo(judge, frets, { strumAt = 1, strumMs = 10, seed = 1 } = {}) {
   return { verdict: null, at: end };
 }
 
-test('attempt: a slow strum is judged on every string, not just the first ones to sound', () => {
+test('a slow strum is judged on every string, not just the first ones to sound', () => {
   // G with the B string a fret too high: the first frames hear only the low strings, which are right.
   const wrong = [3, 2, 0, 0, 1, 3];
   for (const strumMs of [10, 25, 40]) {
@@ -203,14 +203,14 @@ test('attempt: a slow strum is judged on every string, not just the first ones t
       const judge = makeJudge();
       judge.begin({ index: 0, chordId: 'G', shownAt: 0 });
       const { verdict, at } = listenTo(judge, wrong, { strumMs, seed });
-      assert(!verdict, `G with a wrong B string accepted ${(at - 1).toFixed(2)} s into a ${strumMs} ms-a-string strum (seed ${seed})`);
+      expect(!verdict, `G with a wrong B string accepted ${(at - 1).toFixed(2)} s into a ${strumMs} ms-a-string strum (seed ${seed})`).toBeTruthy();
 
       const right = makeJudge();
       right.begin({ index: 0, chordId: 'G', shownAt: 0 });
       const played = listenTo(right, CHORD_MAP.get('G').frets, { strumMs, seed });
-      assert(played.verdict?.result === 'correct', `G strummed at ${strumMs} ms a string was never accepted (seed ${seed})`);
-      assert(played.at - 1 < GRACE + 0.1, `G accepted ${(played.at - 1).toFixed(2)} s after the strum`);
-      assert(Math.abs(played.verdict.time - 1) < 0.08, `G timed at ${played.verdict.time.toFixed(3)} s, expected 1 s`);
+      expect(played.verdict?.result === 'correct', `G strummed at ${strumMs} ms a string was never accepted (seed ${seed})`).toBeTruthy();
+      expect(played.at - 1 < GRACE + 0.1, `G accepted ${(played.at - 1).toFixed(2)} s after the strum`).toBeTruthy();
+      expect(Math.abs(played.verdict.time - 1) < 0.08, `G timed at ${played.verdict.time.toFixed(3)} s, expected 1 s`).toBeTruthy();
     }
   }
 });

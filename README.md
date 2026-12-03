@@ -2,7 +2,7 @@
 
 A web app for getting faster at changing between open guitar chords. The app shows a chord and its chart and listens through the microphone. As soon as you play it, the next chord comes up. In **Challenge** mode each chord has a time limit; in **Practice** mode there's no limit and spaced repetition brings back the chords you find hard. You can hide the charts to practise from chord names only. A **Tuner** tab gets the guitar in tune first.
 
-No build step and no dependencies: plain HTML, CSS and JavaScript modules.
+The app has no build step and no dependencies: plain HTML, CSS and JavaScript modules. Node is only used for the tests.
 
 ## Run it
 
@@ -12,24 +12,34 @@ python3 serve.py
 
 Then open <http://localhost:8765>. The app needs the microphone, and browsers only allow it on `localhost` or `https://`, so open the app through the server rather than as a file. `serve.py` is a small wrapper around Python's built-in server that turns caching off. `python3 -m http.server` also works.
 
+## Develop
+
+[Devbox](https://www.jetify.com/devbox) sets up Node 22 and Python 3.12 (`devbox.json`). Once, to install the test tools and the browser the end-to-end tests drive:
+
+```bash
+devbox run setup
+```
+
+Then:
+
+| Command | What it does |
+| --- | --- |
+| `devbox run serve` | serve the app on <http://localhost:8765> |
+| `devbox run test` | unit tests (Vitest) |
+| `devbox run test:watch` | unit tests, rerun on every change |
+| `devbox run test:e2e` | end-to-end tests (Playwright, headless Chromium) |
+| `devbox run build` | build the GitHub Pages site into `_site/` |
+
+The same `npm test`, `npm run test:e2e` and so on work without Devbox, given Node 22 and Python 3.
+
 ## Deploy (GitHub Pages)
 
 `.github/workflows/ci.yml` runs on every push and pull request:
 
-1. **test**: runs the whole in-browser test suite in headless Chromium (`scripts/run-tests.mjs`, with Playwright). Any failing test fails the build.
-2. **deploy** (pushes to `main` only, once the tests pass): `scripts/build-pages.sh` copies the site into `_site/` and adds the commit to every module and stylesheet URL (`?v=<commit>`), then publishes it to GitHub Pages. Pages lets browsers cache files for 10 minutes, and without the version a visit just after a deploy could mix new modules with old ones.
+1. **unit** and **e2e** run side by side. Any failing test fails the build. Traces of failed end-to-end tests are kept as a build artifact for a week.
+2. **deploy** (pushes to `main` only, once both pass): `scripts/build-pages.sh` copies the app (`index.html`, `css/`, `js/`) into `_site/` and adds the commit to every module and stylesheet URL (`?v=<commit>`), then publishes it to GitHub Pages. Pages lets browsers cache files for 10 minutes, and without the version a visit just after a deploy could mix new modules with old ones.
 
 Pages serves over `https://`, so the microphone works there. In the repository's **Settings → Pages**, the source must be **GitHub Actions**.
-
-To run the tests from the command line as CI does (needs Node):
-
-```bash
-npm install --no-save playwright && npx playwright install chromium
-```
-
-```bash
-node scripts/run-tests.mjs
-```
 
 ## Features
 
@@ -103,7 +113,9 @@ Runs (`chord-dojo:runs:v1`, newest 500 kept), chord cards (`…:chords:v1`) and 
 
 ## Tests
 
-Open <http://localhost:8765/tests.html>. The tests check every voicing against its chord formula, test the shuffle, and run the detector on synthesized strums of all 30 chords under ten conditions: out of tune, thin laptop mic, noisy room, ringing out, slow strum and so on. Each chord must be recognised as itself and pass the string-by-string check, and wrong chords must be rejected, as must every chord with a string left out, an extra open string, or one string a fret off (over 2,500 strums). The buzz tests run strums with simulated fret buzz alongside clean ones and pick scrapes. Buzzing chords must be flagged and clean ones must pass. The tuner tests check pure tones to within half a cent, and every open string to within 1.5 cents: in tune or out, on a thin mic, in a noisy room and just after the pluck. They also check the smoothing and the tuned marks. The onset tests check that each strum is found once, including soft strums over a ringing chord, and that a chord ringing out in a noisy room sets none off. The attempt tests check that a chord change is timed from the strum, that the previous chord ringing on (even a Dm that sounds like D as the fingers lift) never counts, that a chord already ringing has to be strummed again, that a slow strum with a wrong top string is never accepted on its first, low strings, and that time-outs report what was heard. Other tests check that timed-out challenge chords count at the time limit in the averages, the spaced-repetition schedule (a chord that is always missed must come up far more often, and never back to back), and that runs, including ones saved by older versions, and chord cards are saved and read back safely.
+**Unit tests** (`tests/*.test.js`, Vitest) check every voicing against its chord formula, test the shuffle, and run the detector on synthesized strums of all 30 chords under ten conditions: out of tune, thin laptop mic, noisy room, ringing out, slow strum and so on. Each chord must be recognised as itself and pass the string-by-string check, and wrong chords must be rejected, as must every chord with a string left out, an extra open string, or one string a fret off (over 2,500 strums). The buzz tests run strums with simulated fret buzz alongside clean ones and pick scrapes. Buzzing chords must be flagged and clean ones must pass. The tuner tests check pure tones to within half a cent, and every open string to within 1.5 cents: in tune or out, on a thin mic, in a noisy room and just after the pluck. They also check the smoothing and the tuned marks. The onset tests check that each strum is found once, including soft strums over a ringing chord, and that a chord ringing out in a noisy room sets none off. The attempt tests check that a chord change is timed from the strum, that the previous chord ringing on (even a Dm that sounds like D as the fingers lift) never counts, that a chord already ringing has to be strummed again, that a slow strum with a wrong top string is never accepted on its first, low strings, and that time-outs report what was heard. Other tests check that timed-out challenge chords count at the time limit in the averages, the spaced-repetition schedule (a chord that is always missed must come up far more often, and never back to back), and that runs, including ones saved by older versions, and chord cards are saved and read back safely. The detection tests are split across several files (`tests/strings-*.test.js`, with shared strums in `tests/strums.js`) so Vitest can run them in parallel.
+
+**End-to-end tests** (`e2e/*.spec.js`, Playwright) drive the real app in Chromium with a fake microphone (`e2e/fake-mic.js`): `getUserMedia` returns a stream the test plays synthesized strums into. They check that the app loads with the microphone on; that in Practice mode a wrong note on the top string is called out (*a stray F is ringing*), is never shown as ✓ and doesn't move on, while the right chord does; that a string left out is called out; that in Challenge mode chords played in time are scored right, and chords that time out count as the whole limit (*misses count as 1.0 s*); that `Space` starts and stops a run but not while Settings is open; and that history saved under the old app name carries over.
 
 ## Layout
 
@@ -126,8 +138,10 @@ js/pitch.js       single-note pitch detection (YIN) for the tuner
 js/tuner.js       tuner readings: notes, cents, target string, tuned marks
 js/settings.js    persisted settings (localStorage)
 js/storage.js     localStorage keys, and moving data saved under the old app name
-tests/            in-browser test runner, synth and tests
-scripts/          GitHub Pages build, headless test runner for CI
-.github/          CI: tests, then deploy to GitHub Pages
+tests/            unit tests (Vitest), strum synthesizer
+e2e/              end-to-end tests (Playwright), fake microphone
+scripts/          GitHub Pages build
+.github/          CI: unit and end-to-end tests, then deploy to GitHub Pages
+devbox.json       development environment (Node, Python)
 serve.py          no-cache local server
 ```

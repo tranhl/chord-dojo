@@ -1,4 +1,4 @@
-import { test, assert, assertEqual } from './harness.js';
+import { expect, test } from 'vitest';
 import { CHORD_MAP } from '../js/chords.js';
 import { magnitudeSpectrum } from '../js/fft.js';
 import { bandLevelDb } from '../js/chroma.js';
@@ -38,21 +38,21 @@ const near = (found, at) => found.filter((t) => t >= at && t < at + 0.1);
 
 test('onsets: one per strum, from silence and over a ringing chord', () => {
   const found = onsets(record(4, [{ id: 'Am', at: 0.6 }, { id: 'Dm', at: 1.8 }, { id: 'C', at: 3.0, gain: 0.5 }]));
-  assertEqual(found.length, 3, `onsets at ${found.map((t) => t.toFixed(2)).join(', ')}`);
-  for (const at of [0.6, 1.8, 3.0]) assertEqual(near(found, at).length, 1, `no onset within 0.1 s of the strum at ${at} s`);
+  expect(found.length, `onsets at ${found.map((t) => t.toFixed(2)).join(', ')}`).toEqual(3);
+  for (const at of [0.6, 1.8, 3.0]) expect(near(found, at).length, `no onset within 0.1 s of the strum at ${at} s`).toEqual(1);
 });
 
 test('onsets: a chord ringing out is not a strum', () => {
-  assertEqual(onsets(record(3, [{ id: 'G', at: 0.4 }])).filter((t) => t > 0.55), []);
+  expect(onsets(record(3, [{ id: 'G', at: 0.4 }])).filter((t) => t > 0.55)).toEqual([]);
 });
 
 test('onsets: a soft strum over a loud chord, and not the hiss of a noisy room', () => {
   const found = onsets(record(3, [{ id: 'C', at: 0.4 }, { id: 'G', at: 1.6, gain: 0.3 }]));
-  assertEqual(near(found, 1.6).length, 1, `onsets at ${found.map((t) => t.toFixed(2)).join(', ')}`);
-  assertEqual(found.filter((t) => t > 0.55 && (t < 1.6 || t > 1.75)), [], 'a ringing chord set one off');
+  expect(near(found, 1.6).length, `onsets at ${found.map((t) => t.toFixed(2)).join(', ')}`).toEqual(1);
+  expect(found.filter((t) => t > 0.55 && (t < 1.6 || t > 1.75)), 'a ringing chord set one off').toEqual([]);
 
   const noisy = record(3, [{ id: 'Am', at: 0.4 }]);
   const rand = mulberry32(9);
   for (let i = 0; i < noisy.length; i++) noisy[i] += 0.006 * (2 * rand() - 1); // about −35 dB below the chord
-  assertEqual(onsets(noisy).filter((t) => t > 0.55), []);
+  expect(onsets(noisy).filter((t) => t > 0.55)).toEqual([]);
 });

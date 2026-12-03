@@ -14,11 +14,11 @@ VERSION="${2:-$(git rev-parse --short HEAD 2>/dev/null || date +%s)}"
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
-cp -R index.html tests.html css js tests "$OUT"/
+cp -R index.html css js "$OUT"/
 touch "$OUT/.nojekyll"
 
-# import './x.js'; import { a } from '../js/x.js'; src="js/main.js"; href="css/style.css"
+# import { a } from './x.js'; src="js/main.js"; href="css/style.css"
 find "$OUT" -name '*.js' -print0 | xargs -0 perl -pi -e "s#((?:from|import)\s+'\.{1,2}/[^']+\.js)'#\$1?v=$VERSION'#g"
-perl -pi -e "s#((?:src|href)=\"(?:js|css|tests)/[^\"]+\.(?:js|css))\"#\$1?v=$VERSION\"#g" "$OUT/index.html" "$OUT/tests.html"
+perl -pi -e "s#((?:src|href)=\"(?:js|css)/[^\"]+\.(?:js|css))\"#\$1?v=$VERSION\"#g" "$OUT/index.html"
 
 echo "Built $OUT (version $VERSION)"

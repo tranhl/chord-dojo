@@ -1,4 +1,5 @@
-import { test, assert, assertEqual } from './harness.js';
+// @vitest-environment happy-dom
+import { expect, test } from 'vitest';
 import { review } from '../js/spaced.js';
 import {
   sanitizeRun,
@@ -42,70 +43,70 @@ const sampleRun = (overrides = {}) => ({
   ...overrides,
 });
 
-test('history: runs are cleaned up when read back', () => {
-  assertEqual(sanitizeRun(null), null);
-  assertEqual(sanitizeRun({ chords: 'C' }), null);
-  assertEqual(sanitizeRun(sampleRun({ chords: ['C', 'H#'] })), null, 'unknown chord');
-  assertEqual(sanitizeRun(sampleRun({ chords: [] })), null, 'empty run');
+test('runs are cleaned up when read back', () => {
+  expect(sanitizeRun(null)).toEqual(null);
+  expect(sanitizeRun({ chords: 'C' })).toEqual(null);
+  expect(sanitizeRun(sampleRun({ chords: ['C', 'H#'] })), 'unknown chord').toEqual(null);
+  expect(sanitizeRun(sampleRun({ chords: [] })), 'empty run').toEqual(null);
   const run = sanitizeRun(sampleRun({ results: ['correct', 'maybe'], limit: 'fast', times: [1, -2, 'x'] }));
-  assertEqual(run.results, ['correct', null, null, null], 'bad or missing results become unscored');
-  assertEqual(run.times, [1, null, null, null], 'bad or missing times become null');
-  assertEqual(run.limit, 3, 'bad numbers fall back');
-  assertEqual(sanitizeRun(sampleRun({ mode: 'other' })).mode, 'challenge');
+  expect(run.results, 'bad or missing results become unscored').toEqual(['correct', null, null, null]);
+  expect(run.times, 'bad or missing times become null').toEqual([1, null, null, null]);
+  expect(run.limit, 'bad numbers fall back').toEqual(3);
+  expect(sanitizeRun(sampleRun({ mode: 'other' })).mode).toEqual('challenge');
 
   // Runs saved by the metronome version keep their tempo.
   const legacy = sanitizeRun({ ...sampleRun(), limit: undefined, times: undefined, bpm: 80, beats: 2 });
-  assertEqual([legacy.limit, legacy.bpm, legacy.beats, legacy.times], [null, 80, 2, [null, null, null, null]]);
+  expect([legacy.limit, legacy.bpm, legacy.beats, legacy.times]).toEqual([null, 80, 2, [null, null, null, null]]);
 });
 
-test('history: runs and chord progress are saved in this browser', async () => {
+test('runs and chord progress are saved in this browser', async () => {
   await withCleanStorage(() => {
-    assertEqual(loadRuns(), []);
+    expect(loadRuns()).toEqual([]);
     let runs = addRun([], sampleRun());
     runs = addRun(runs, sampleRun({ results: [null, null, null, null] }));
     runs = addRun(runs, { chords: ['nope'] });
-    assertEqual(runs.length, 2, 'invalid runs are skipped');
-    assertEqual(loadRuns(), runs, 'reloads what was saved');
+    expect(runs.length, 'invalid runs are skipped').toEqual(2);
+    expect(loadRuns(), 'reloads what was saved').toEqual(runs);
 
     const cards = { C: review(undefined, 'correct', 5), G: review(undefined, 'wrong', 9) };
     saveCards(cards);
-    assertEqual(loadCards(), cards);
+    expect(loadCards()).toEqual(cards);
 
     localStorage.setItem(KEYS[1], JSON.stringify({ C: { ease: 'x', reps: 2 }, Zz: {} }));
     const cleaned = loadCards();
-    assertEqual(Object.keys(cleaned), ['C'], 'unknown chords dropped');
-    assertEqual([cleaned.C.ease, cleaned.C.reps], [2.5, 2], 'bad fields fall back');
+    expect(Object.keys(cleaned), 'unknown chords dropped').toEqual(['C']);
+    expect([cleaned.C.ease, cleaned.C.reps], 'bad fields fall back').toEqual([2.5, 2]);
 
     localStorage.setItem(KEYS[0], '{not json');
-    assertEqual(loadRuns(), [], 'corrupt storage reads as empty');
+    expect(loadRuns(), 'corrupt storage reads as empty').toEqual([]);
 
     clearHistory();
-    assertEqual([loadRuns(), loadCards()], [[], {}]);
+    expect([loadRuns(), loadCards()]).toEqual([[], {}]);
   });
 });
 
-test('history: keeps the newest runs up to the cap', async () => {
+test('keeps the newest runs up to the cap', async () => {
   await withCleanStorage(() => {
     let runs = [];
     for (let i = 0; i < MAX_RUNS + 5; i++) runs = [...runs, sanitizeRun(sampleRun({ started: i }))];
     runs = addRun(runs.slice(0, MAX_RUNS), sampleRun({ started: 99999 }));
-    assertEqual(runs.length, MAX_RUNS);
-    assertEqual(runs[runs.length - 1].started, 99999);
-    assertEqual(runs[0].started, 1, 'oldest dropped first');
+    expect(runs.length).toEqual(MAX_RUNS);
+    expect(runs[runs.length - 1].started).toEqual(99999);
+    expect(runs[0].started, 'oldest dropped first').toEqual(1);
   });
 });
 
-test('history: run summaries and totals', () => {
+test('run summaries and totals', () => {
   const scored = sanitizeRun(sampleRun());
   // The two timed-out chords count at the 3 s limit: (1.5 + 3 + 2.5 + 3) / 4.
-  assertEqual(runSummary(scored), { played: 4, scored: 4, correct: 2, accuracy: 0.5, averageTime: 2.5, timedOut: 2 });
+  expect(runSummary(scored)).toEqual({ played: 4, scored: 4, correct: 2, accuracy: 0.5, averageTime: 2.5, timedOut: 2 });
   const unscored = sanitizeRun(sampleRun({ results: [], times: [], seconds: 30 }));
-  assertEqual([runSummary(unscored).accuracy, runSummary(unscored).averageTime], [null, null]);
+  expect([runSummary(unscored).accuracy, runSummary(unscored).averageTime]).toEqual([null, null]);
   const totals = historyTotals([scored, unscored]);
-  assertEqual(totals, { runs: 2, seconds: 94, chords: 8, recentAccuracy: 0.5 });
+  expect(totals).toEqual({ runs: 2, seconds: 94, chords: 8, recentAccuracy: 0.5 });
 });
 
-test('history: challenge chords that time out count as taking the whole limit', () => {
+test('challenge chords that time out count as taking the whole limit', () => {
   const challenge = sanitizeRun(
     sampleRun({
       chords: ['C', 'G', 'D', 'Em', 'Am'],
@@ -113,20 +114,20 @@ test('history: challenge chords that time out count as taking the whole limit', 
       times: [1.5, null, 3.4, null, null],
     }),
   );
-  assertEqual(changeTimes(challenge), [1.5, 3, 3.4, 3, 3], 'slow keeps its real time, misses count as 3 s');
+  expect(changeTimes(challenge), 'slow keeps its real time, misses count as 3 s').toEqual([1.5, 3, 3.4, 3, 3]);
 
   // Practice has no limit: skips and misses stay untimed.
   const practice = sanitizeRun(sampleRun({ mode: 'practice', results: ['correct', 'skipped', 'correct', 'wrong'] }));
-  assertEqual(changeTimes(practice), [1.5, null, 2.5, null]);
-  assertEqual([runSummary(practice).averageTime, runSummary(practice).timedOut], [2, 0]);
+  expect(changeTimes(practice)).toEqual([1.5, null, 2.5, null]);
+  expect([runSummary(practice).averageTime, runSummary(practice).timedOut]).toEqual([2, 0]);
 
   // Older metronome runs had no time limit to count misses at.
   const legacy = sanitizeRun({ ...sampleRun(), limit: undefined, bpm: 60, beats: 4 });
-  assertEqual(changeTimes(legacy), [1.5, null, 2.5, null]);
+  expect(changeTimes(legacy)).toEqual([1.5, null, 2.5, null]);
 
   // A run where nothing was played right still has an average: every chord took the limit.
   const allMissed = sanitizeRun(sampleRun({ results: ['wrong', 'silent', 'wrong', 'silent'], times: [null, null, null, null] }));
-  assertEqual(runSummary(allMissed).averageTime, 3);
+  expect(runSummary(allMissed).averageTime).toEqual(3);
 });
 
 test('history saved under the old app name moves to the new one', async () => {
@@ -139,14 +140,14 @@ test('history saved under the old app name moves to the new one', async () => {
       localStorage.removeItem(KEYS[0]);
       localStorage.setItem(OLD, current);
       migrateLegacyKeys();
-      assertEqual(localStorage.getItem(OLD), null, 'old key removed');
-      assertEqual(loadRuns().length, 1, 'run carried over');
+      expect(localStorage.getItem(OLD), 'old key removed').toEqual(null);
+      expect(loadRuns().length, 'run carried over').toEqual(1);
 
       // Newer data under the new name wins.
       localStorage.setItem(OLD, '[]');
       migrateLegacyKeys();
-      assertEqual(loadRuns().length, 1, 'newer data kept');
-      assertEqual(localStorage.getItem(OLD), null, 'old key removed');
+      expect(loadRuns().length, 'newer data kept').toEqual(1);
+      expect(localStorage.getItem(OLD), 'old key removed').toEqual(null);
     });
   } finally {
     if (savedOld === null) localStorage.removeItem(OLD);

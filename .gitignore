@@ -1,4 +1,7 @@
 .DS_Store
-_site/
 .claude/settings.local.json
+.devbox/
+_site/
 node_modules/
+playwright-report/
+test-results/

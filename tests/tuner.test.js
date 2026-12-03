@@ -1,4 +1,4 @@
-import { test, assert, assertEqual, note } from './harness.js';
+import { expect, test } from 'vitest';
 import { STRING_MIDI, STRING_NAMES } from '../js/chords.js';
 import { detectPitch } from '../js/pitch.js';
 import { Tuner, noteOf, midiToHz, hzToMidi, nearestString } from '../js/tuner.js';
@@ -16,9 +16,9 @@ test('pitch: pure tones read to within half a cent', () => {
   for (const sampleRate of [44100, 48000]) {
     for (const hz of [65.41, 82.41, 110, 146.83, 196, 246.94, 329.63, 440, 987.77]) {
       const found = detectPitch(sine(hz, { sampleRate, length: 8192 }), sampleRate);
-      assert(found, `${hz} Hz at ${sampleRate} Hz: nothing found`);
+      expect(found, `${hz} Hz at ${sampleRate} Hz: nothing found`).toBeTruthy();
       const off = centsOff(found.hz, hz);
-      assert(Math.abs(off) < 0.5, `${hz} Hz at ${sampleRate} Hz read ${off.toFixed(2)} cents off`);
+      expect(Math.abs(off) < 0.5, `${hz} Hz at ${sampleRate} Hz read ${off.toFixed(2)} cents off`).toBeTruthy();
     }
   }
 });
@@ -39,37 +39,37 @@ test('pitch: every open string reads within 1.5 cents, in tune or not, on a thin
       STRING_MIDI.forEach((midi, s) => {
         const expected = midiToHz(midi + (opts.cents ?? 0) / 100);
         const found = detectPitch(pluck(s, { sampleRate, ...opts }), sampleRate);
-        assert(found, `${STRING_NAMES[s]} string, ${label}, ${sampleRate} Hz: nothing found`);
+        expect(found, `${STRING_NAMES[s]} string, ${label}, ${sampleRate} Hz: nothing found`).toBeTruthy();
         const off = centsOff(found.hz, expected);
         worst = Math.max(worst, Math.abs(off));
-        assert(Math.abs(off) < 1.5, `${STRING_NAMES[s]} string, ${label}, ${sampleRate} Hz: ${off.toFixed(1)} cents off`);
+        expect(Math.abs(off) < 1.5, `${STRING_NAMES[s]} string, ${label}, ${sampleRate} Hz: ${off.toFixed(1)} cents off`).toBeTruthy();
       });
     }
   }
-  note(`worst reading ${worst.toFixed(2)} cents off`);
+  console.info(`worst reading ${worst.toFixed(2)} cents off`);
 });
 
 test('pitch: silence and noise have no pitch', () => {
-  assertEqual(detectPitch(new Float32Array(8192), 48000), null);
+  expect(detectPitch(new Float32Array(8192), 48000)).toEqual(null);
   const rand = mulberry32(5);
   const noise = Float32Array.from({ length: 8192 }, () => 0.1 * (2 * rand() - 1));
-  assertEqual(detectPitch(noise, 48000), null);
-  assertEqual(detectPitch(new Float32Array(512), 48000), null, 'too short');
+  expect(detectPitch(noise, 48000)).toEqual(null);
+  expect(detectPitch(new Float32Array(512), 48000), 'too short').toEqual(null);
 });
 
-test('tuner: notes, cents and the nearest string', () => {
-  assertEqual(noteOf(440), { midi: 69, name: 'A', octave: 4, cents: 0 });
+test('notes, cents and the nearest string', () => {
+  expect(noteOf(440)).toEqual({ midi: 69, name: 'A', octave: 4, cents: 0 });
   const e2 = noteOf(82.41);
-  assertEqual([e2.name, e2.octave, Math.round(e2.cents)], ['E', 2, 0]);
+  expect([e2.name, e2.octave, Math.round(e2.cents)]).toEqual(['E', 2, 0]);
   const flatA = noteOf(435);
-  assertEqual([flatA.name, Math.round(flatA.cents)], ['A', -20]);
-  assertEqual(Math.round(noteOf(432, 432).cents), 0, 'A4 = 432 Hz reference');
-  assertEqual(noteOf(midiToHz(61)).name, 'C♯');
-  assertEqual(STRING_MIDI.map((midi) => nearestString(midi + 0.4)), [0, 1, 2, 3, 4, 5]);
-  assertEqual(nearestString(hzToMidi(92)), 0, 'F♯2 is nearest the low E string');
+  expect([flatA.name, Math.round(flatA.cents)]).toEqual(['A', -20]);
+  expect(Math.round(noteOf(432, 432).cents), 'A4 = 432 Hz reference').toEqual(0);
+  expect(noteOf(midiToHz(61)).name).toEqual('C♯');
+  expect(STRING_MIDI.map((midi) => nearestString(midi + 0.4))).toEqual([0, 1, 2, 3, 4, 5]);
+  expect(nearestString(hzToMidi(92)), 'F♯2 is nearest the low E string').toEqual(0);
 });
 
-test('tuner: smooths readings, ignores glitches, marks strings tuned', () => {
+test('smooths readings, ignores glitches, marks strings tuned', () => {
   const tuner = new Tuner();
   const a2 = midiToHz(45);
   const at = (cents) => a2 * 2 ** (cents / 1200);
@@ -81,35 +81,35 @@ test('tuner: smooths readings, ignores glitches, marks strings tuned', () => {
   };
 
   let state = feed(at(-12), 0.3);
-  assertEqual([state.heard, state.target, state.note.name, Math.round(state.cents)], [true, 1, 'A', -12]);
-  assert(!state.inTune && !state.tuned.has(1));
+  expect([state.heard, state.target, state.note.name, Math.round(state.cents)]).toEqual([true, 1, 'A', -12]);
+  expect(!state.inTune && !state.tuned.has(1)).toBeTruthy();
 
   state = tuner.update(at(1200 - 12), (t += 0.04)); // one reading an octave up
-  assertEqual(Math.round(state.cents), -12, 'a single octave glitch is ignored');
+  expect(Math.round(state.cents), 'a single octave glitch is ignored').toEqual(-12);
 
   state = feed(at(2), 0.7);
-  assert(state.inTune && state.tuned.has(1), 'held in tune for half a second: marked tuned');
-  assert(Math.abs(state.cents - 2) < 0.01);
+  expect(state.inTune && state.tuned.has(1), 'held in tune for half a second: marked tuned').toBeTruthy();
+  expect(Math.abs(state.cents - 2) < 0.01).toBeTruthy();
 
   state = feed(at(30), 0.3);
-  assert(state.tuned.has(1), 'a moment off does not unmark it');
+  expect(state.tuned.has(1), 'a moment off does not unmark it').toBeTruthy();
   state = feed(at(30), 0.4);
-  assert(!state.tuned.has(1), 'drifting off for half a second unmarks it');
+  expect(!state.tuned.has(1), 'drifting off for half a second unmarks it').toBeTruthy();
 
   tuner.lock(0);
   state = feed(at(0), 0.2);
-  assertEqual([state.target, Math.round(state.cents)], [0, 500], 'locked to low E: A2 is 5 semitones sharp');
+  expect([state.target, Math.round(state.cents)], 'locked to low E: A2 is 5 semitones sharp').toEqual([0, 500]);
   tuner.lock(null);
 
   state = feed(null, 0.4);
-  assert(state.heard, 'short gaps keep the reading');
+  expect(state.heard, 'short gaps keep the reading').toBeTruthy();
   state = feed(null, 0.4);
-  assertEqual(state.heard, false, 'cleared after silence');
+  expect(state.heard, 'cleared after silence').toEqual(false);
 
   state = feed(midiToHz(64), 0.2);
-  assertEqual([state.target, state.note.octave], [5, 4], 'a new string after silence is picked up straight away');
+  expect([state.target, state.note.octave], 'a new string after silence is picked up straight away').toEqual([5, 4]);
   tuner.setA4(442);
   state = feed(442, 0.2);
-  assertEqual([state.target, state.tuned.size], [5, 0], 'new reference: tuned marks cleared');
-  assert(Math.abs(state.cents - 500) < 0.01, 'cents measured against the new reference');
+  expect([state.target, state.tuned.size], 'new reference: tuned marks cleared').toEqual([5, 0]);
+  expect(Math.abs(state.cents - 500) < 0.01, 'cents measured against the new reference').toBeTruthy();
 });

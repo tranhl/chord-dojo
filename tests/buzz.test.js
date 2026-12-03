@@ -1,4 +1,4 @@
-import { test, assert, note } from './harness.js';
+import { expect, test } from 'vitest';
 import { CHORD_MAP } from '../js/chords.js';
 import { BuzzAnalyser, BUZZ_SENSITIVITY, LEARNING_THRESHOLD_DB, buzzThreshold, median } from '../js/buzz.js';
 import { strum } from './synth.js';
@@ -39,10 +39,10 @@ function measure(chord, opts, extra = {}) {
 const playedStrings = (chord) => chord.frets.flatMap((f, s) => (f >= 0 ? [s] : []));
 
 test('thresholds: learning, your own baseline, and the floor', () => {
-  assert(buzzThreshold([], 'normal') === LEARNING_THRESHOLD_DB, 'learning threshold');
-  assert(buzzThreshold(Array(10).fill(-60), 'normal') === -50, 'baseline + margin');
-  assert(buzzThreshold(Array(10).fill(-90), 'normal') === BUZZ_SENSITIVITY.normal.floor, 'never below the floor');
-  assert(buzzThreshold(Array(10).fill(-60), 'picky') < buzzThreshold(Array(10).fill(-60), 'relaxed'), 'picky is lower');
+  expect(buzzThreshold([], 'normal') === LEARNING_THRESHOLD_DB, 'learning threshold').toBeTruthy();
+  expect(buzzThreshold(Array(10).fill(-60), 'normal') === -50, 'baseline + margin').toBeTruthy();
+  expect(buzzThreshold(Array(10).fill(-90), 'normal') === BUZZ_SENSITIVITY.normal.floor, 'never below the floor').toBeTruthy();
+  expect(buzzThreshold(Array(10).fill(-60), 'picky') < buzzThreshold(Array(10).fill(-60), 'relaxed'), 'picky is lower').toBeTruthy();
 });
 
 test('clean strums are not flagged, buzzing strings are', () => {
@@ -67,8 +67,8 @@ test('clean strums are not flagged, buzzing strings are', () => {
     const missedLight = light.filter((db) => db <= BUZZ_SENSITIVITY.picky.floor).length;
     if (missedLight > 1) problems.push(`${label}: ${missedLight}/8 light buzzes missed on Picky`);
   }
-  note(lines.join('\n'));
-  assert(problems.length === 0, problems.join('\n'));
+  console.info(lines.join('\n'));
+  expect(problems.length === 0, problems.join('\n')).toBeTruthy();
 });
 
 test('pick scrape and high clicks over four strums are not mistaken for buzz', () => {
@@ -84,6 +84,6 @@ test('pick scrape and high clicks over four strums are not mistaken for buzz', (
     for (let i = 0; i < 0.05 * SR; i++) x[start + i] += 0.3 * Math.exp(-i / (0.006 * SR)) * Math.sin((2 * Math.PI * 2000 * i) / SR);
   }
   const db = windowBuzz(x, analyserFor({ noiseDb: -90 }), 0.15, 4 * beat - 0.03);
-  note(`typical level with pick noise and clicks: ${db.toFixed(1)} dB`);
-  assert(db <= BUZZ_SENSITIVITY.picky.floor, `read as ${db.toFixed(1)} dB`);
+  console.info(`typical level with pick noise and clicks: ${db.toFixed(1)} dB`);
+  expect(db <= BUZZ_SENSITIVITY.picky.floor, `read as ${db.toFixed(1)} dB`).toBeTruthy();
 });
