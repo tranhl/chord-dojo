@@ -32,6 +32,7 @@ export const DEFAULTS = Object.freeze({
   buzzSensitivity: 'normal',
   buzzBaseline: [], // buzz levels of recent correctly played chords, to learn your clean sound
   a4: 440, // tuner reference
+  introDone: false, // seen (or skipped) the first-visit intro
   progression: PROGRESSIONS[0].id, // rhythm mode
   pattern: 'quarters',
   bpm: 70,
@@ -64,6 +65,8 @@ function sanitize(raw) {
     strictness: s.strictness in STRICTNESS ? s.strictness : DEFAULTS.strictness,
     tone: s.tone in TONES ? s.tone : DEFAULTS.tone,
     micDeviceId: typeof s.micDeviceId === 'string' ? s.micDeviceId : null,
+    // Settings saved before the intro existed mean the app has been used already.
+    introDone: typeof raw.introDone === 'boolean' ? raw.introDone : Object.keys(raw).length > 0,
     buzzSensitivity: s.buzzSensitivity in BUZZ_SENSITIVITY ? s.buzzSensitivity : DEFAULTS.buzzSensitivity,
     buzzBaseline: Array.isArray(s.buzzBaseline)
       ? s.buzzBaseline.filter(Number.isFinite).slice(-BASELINE_MAX_SAMPLES)

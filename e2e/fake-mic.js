@@ -11,7 +11,9 @@
     return { ctx, destination };
   };
 
+  let requests = 0;
   navigator.mediaDevices.getUserMedia = async () => {
+    requests++;
     const { ctx: context } = audio();
     // A new stream each time: the app stops the tracks of the one it had before.
     const stream = context.createMediaStreamDestination();
@@ -20,9 +22,19 @@
     return stream.stream;
   };
 
+  // As if the player had allowed the microphone before, so the app turns it on as it loads.
+  // A test can set window.fakeMicPermission = 'prompt' (in an init script) to see it wait.
+  const query = navigator.permissions.query.bind(navigator.permissions);
+  navigator.permissions.query = async (descriptor) =>
+    descriptor?.name === 'microphone' ? { state: window.fakeMicPermission ?? 'granted' } : query(descriptor);
+
   const prepared = [];
 
   window.fakeMic = {
+    /** How many times the app has asked for the microphone. */
+    get requests() {
+      return requests;
+    },
     /**
      * Synthesizes `frets` (low E to high e, -1 = muted) strummed, ready to play(), and
      * returns its id. With `until`, the strings are damped that many seconds after the

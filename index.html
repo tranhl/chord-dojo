@@ -288,6 +288,7 @@
         <p class="tuner-readout" id="tunerReadout"></p>
         <div class="tuner-mic" id="tunerMicOff">
           <p class="hint" id="tunerMicWaiting">Waiting for permission to use the microphone…</p>
+          <p class="hint" id="tunerMicOffNote" hidden>The tuner needs the microphone to hear your strings.</p>
           <p class="error" id="tunerMicError" role="alert" hidden></p>
           <button type="button" class="btn" id="tunerMicEnable" hidden>Try again</button>
         </div>
@@ -342,6 +343,7 @@
               in this browser tab and never leaves your device.
             </p>
             <p class="hint" id="micWaiting">Waiting for permission to use the microphone…</p>
+            <p class="hint" id="micOffNote" hidden>The microphone is off. It turns on when you press Start, or with the button below.</p>
             <p class="error" id="micError" role="alert" hidden></p>
             <button type="button" class="btn" id="micEnable" hidden>Try again</button>
           </div>
@@ -406,7 +408,120 @@
             </p>
           </div>
         </section>
+        <section class="modal-section">
+          <button type="button" class="link" id="replayIntro">Show the intro again</button>
+        </section>
       </div>
+    </dialog>
+
+    <!-- First visit: what the app does, and why it needs the microphone, before the browser asks. -->
+    <dialog class="intro" id="intro" aria-labelledby="introTitle">
+      <div class="intro-top">
+        <ol class="intro-dots" id="introDots" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
+        <span class="sr-only" id="introProgress"></span>
+        <button type="button" class="link" data-action="skip" id="introSkip">Skip intro</button>
+      </div>
+
+      <section class="intro-step" data-step="welcome">
+        <svg class="intro-art logo" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="var(--accent)" />
+          <g stroke="var(--accent-ink)" stroke-width="1.6">
+            <path d="M9 8h14M9 13h14M9 18h14M9 23h14" />
+            <path d="M9 8v15M14.6 8v15M20.2 8v15" stroke-width="1.2" />
+          </g>
+          <circle cx="14.6" cy="15.5" r="2.6" fill="var(--accent-ink)" />
+        </svg>
+        <h2 tabindex="-1">Welcome to Chord Dojo</h2>
+        <p class="intro-lead">Get faster and cleaner at changing between guitar chords. Chord Dojo listens as you play, checks every string and times every change.</p>
+        <ul class="intro-views">
+          <li><strong>Chords</strong> Play each chord as it comes up, against the clock or at your own pace.</li>
+          <li><strong>Rhythm</strong> Strum chord progressions in time with a metronome.</li>
+          <li><strong>Tuner</strong> Get in tune before you start.</li>
+        </ul>
+        <div class="intro-actions">
+          <button type="button" class="btn primary" data-action="next">Get started</button>
+        </div>
+      </section>
+
+      <section class="intro-step" data-step="how" hidden>
+        <h2 tabindex="-1">How it works</h2>
+        <ol class="intro-how">
+          <li><strong>A chord comes up</strong>, with a chart showing where your fingers go.</li>
+          <li><strong>Strum it.</strong> The app hears which strings ring, and whether any of them buzz.</li>
+          <li><strong>Right, and the next one comes straight up.</strong> If not, it tells you what to fix: a string that isn't sounding, a stray note, a buzz.</li>
+        </ol>
+        <p class="hint">Your times and streaks are saved in this browser, so you can watch yourself get faster.</p>
+        <div class="intro-actions">
+          <button type="button" class="btn ghost" data-action="back">Back</button>
+          <button type="button" class="btn primary" data-action="next">Next</button>
+        </div>
+      </section>
+
+      <section class="intro-step" data-step="mic" hidden>
+        <svg class="intro-art mic-art" viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="17" y="6" width="14" height="24" rx="7" />
+          <path d="M11 22a13 13 0 0 0 26 0M24 35v7M17 42h14" />
+        </svg>
+        <h2 tabindex="-1">Let it hear you</h2>
+        <p class="intro-lead">Chord Dojo needs your microphone to hear your guitar. The sound is analysed right here on your device: nothing is recorded, uploaded or kept.</p>
+        <ul class="intro-tips">
+          <li>Your phone's or laptop's built-in mic works well. Keep it near the guitar.</li>
+          <li>Bluetooth headsets usually miss the high sounds that reveal fret buzz.</li>
+        </ul>
+        <div class="intro-mic" id="introMic" aria-live="polite">
+          <div data-mic="off">
+            <button type="button" class="btn primary" data-action="mic">Turn on the microphone</button>
+            <p class="hint">Your browser will ask for permission.</p>
+          </div>
+          <div data-mic="pending" hidden>
+            <p><span class="intro-spinner" aria-hidden="true"></span>Waiting for your answer. Look for the prompt from your browser.</p>
+          </div>
+          <div data-mic="on" hidden>
+            <p class="intro-ok">✓ The microphone is on.</p>
+            <div class="meter" aria-hidden="true"><div class="meter-fill" id="introMeter"></div></div>
+            <p class="hint" id="introHeard">Give the guitar a strum to check it hears you.</p>
+          </div>
+          <div data-mic="failed" hidden>
+            <p class="error" id="introMicError"></p>
+            <button type="button" class="btn" data-action="mic" id="introMicRetry">Try again</button>
+          </div>
+        </div>
+        <div class="intro-actions">
+          <button type="button" class="btn ghost" data-action="back">Back</button>
+          <button type="button" class="btn" data-action="next" id="introMicLater">Not now</button>
+          <button type="button" class="btn primary" data-action="next" id="introMicNext" hidden>Next</button>
+        </div>
+      </section>
+
+      <section class="intro-step" data-step="guitar" hidden>
+        <h2 tabindex="-1">What are you playing?</h2>
+        <div class="intro-choices" role="group" aria-label="Your guitar's sound">
+          <button type="button" class="intro-choice" data-tone="clean" aria-pressed="true">
+            <strong>Acoustic, or a clean electric</strong>
+            <span>Every string is checked, and chords must ring free of fret buzz.</span>
+          </button>
+          <button type="button" class="intro-choice" data-tone="distorted" aria-pressed="false">
+            <strong>Electric with distortion</strong>
+            <span>Distortion adds notes of its own, so the app hears fewer mistakes and can't check for buzz. Turn the gain down for the most accurate judging.</span>
+          </button>
+        </div>
+        <p class="hint">You can change this later in Settings.</p>
+        <div class="intro-actions">
+          <button type="button" class="btn ghost" data-action="back">Back</button>
+          <button type="button" class="btn primary" data-action="next">Next</button>
+        </div>
+      </section>
+
+      <section class="intro-step" data-step="ready" hidden>
+        <h2 tabindex="-1">You're all set</h2>
+        <p class="intro-lead">Tune up first, so the app hears the chords you mean to play. Then pick the chords you want to work on and press Start.</p>
+        <p class="hint" id="introReadyMic" hidden></p>
+        <div class="intro-actions">
+          <button type="button" class="btn" data-action="tuner">Tune first</button>
+          <button type="button" class="btn primary" data-action="chords">Start practising</button>
+        </div>
+        <p class="hint intro-again">You can see this intro again from Settings.</p>
+      </section>
     </dialog>
   </body>
 </html>

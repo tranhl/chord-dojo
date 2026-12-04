@@ -2740,3 +2740,313 @@ select {
 .modal-section .sub-head {
   margin: 0;
 }
+
+/* ---------- First-visit intro ---------- */
+
+.intro {
+  width: min(540px, calc(100vw - 24px));
+  max-height: min(760px, calc(100dvh - 32px));
+  padding: 20px 28px 26px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  overflow-y: auto;
+}
+
+.intro[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.intro::backdrop {
+  background: rgba(6, 8, 11, 0.85);
+}
+
+.intro-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 20px;
+}
+
+.intro-top .link {
+  font-size: 13px;
+}
+
+.intro-dots {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.intro-dots li {
+  width: 22px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-3);
+  transition: background-color 150ms;
+}
+
+.intro-dots li.done {
+  background: var(--accent);
+}
+
+.intro-step {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+}
+
+.intro-step[hidden] {
+  display: none;
+}
+
+.intro-step h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--text);
+}
+
+.intro-step h2:focus {
+  outline: none;
+}
+
+.intro-step p {
+  margin: 0;
+}
+
+.intro-lead {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.intro-art {
+  width: 52px;
+  height: 52px;
+}
+
+.mic-art {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.intro-views,
+.intro-tips {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.intro-views li {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.intro-views strong {
+  display: block;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.intro-tips li {
+  position: relative;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.intro-tips li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 0.6em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.intro-how {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: how;
+}
+
+.intro-how li {
+  position: relative;
+  padding-left: 42px;
+  min-height: 28px;
+  color: var(--muted);
+  font-size: 15px;
+  counter-increment: how;
+}
+
+.intro-how li::before {
+  content: counter(how);
+  position: absolute;
+  left: 0;
+  top: -2px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.intro-how strong {
+  color: var(--text);
+}
+
+.intro-mic {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.intro-mic > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.intro-mic > div[hidden] {
+  display: none;
+}
+
+.intro-mic .meter {
+  align-self: stretch;
+  flex: none;
+  background: var(--surface-3);
+}
+
+.intro-ok {
+  color: var(--good);
+  font-weight: 600;
+}
+
+.intro-spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  border: 2px solid var(--faint);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  vertical-align: -1px;
+  animation: intro-spin 0.8s linear infinite;
+}
+
+@keyframes intro-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.intro-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.intro-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.intro-choice strong {
+  color: var(--text);
+  font-size: 15px;
+}
+
+.intro-choice:hover {
+  border-color: var(--border-strong);
+}
+
+.intro-choice[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.intro-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.intro-actions .btn {
+  padding: 10px 18px;
+}
+
+.intro-actions .btn.ghost {
+  margin-right: auto;
+  border-color: transparent;
+}
+
+.intro-actions .btn[hidden] {
+  display: none;
+}
+
+.intro-again {
+  text-align: right;
+}
+
+@media (max-width: 600px) {
+  /* A phone gets the whole screen, with the buttons at the bottom within thumb's reach. */
+  .intro {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 16px 20px max(20px, env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 0;
+  }
+
+  .intro-actions .btn:not(.ghost) {
+    flex: 1;
+  }
+
+  .intro-again {
+    text-align: center;
+  }
+}

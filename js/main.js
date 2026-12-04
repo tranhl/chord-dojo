@@ -21,6 +21,7 @@ import {
 } from './settings.js';
 import { BPM_STEP } from './rhythm.js';
 import { RhythmView } from './rhythm-view.js';
+import { Intro } from './intro.js';
 import { review, cardStatus, needsWork, averageTime } from './spaced.js';
 import {
   loadRuns,
@@ -76,17 +77,17 @@ const el = Object.fromEntries(
   [
     'stage', 'timer', 'runCount', 'lastVerdict', 'status', 'carousel', 'chordAnnounce', 'live', 'skipBtn', 'runSeg',
     'progress', 'startBtn', 'startLabel', 'modeSeg', 'timeLabel', 'timeDown', 'timeUp', 'settingsBtn',
-    'settingsDialog', 'settingsClose',
+    'settingsDialog', 'settingsClose', 'intro', 'replayIntro',
     'timeValue', 'showChart', 'showNext', 'score', 'scoreAccuracy', 'scoreCorrect',
     'scoreStreak', 'scoreBest', 'scoreTime', 'history', 'scoreEmpty', 'trouble', 'poolCount', 'presets',
-    'chordGroups', 'orderRow', 'orderSeg', 'orderHint', 'countIn', 'volume', 'micBadge', 'micOff', 'micEnable',
+    'chordGroups', 'orderRow', 'orderSeg', 'orderHint', 'countIn', 'volume', 'micBadge', 'micOff', 'micOffNote', 'micEnable',
     'micError', 'micOn', 'micDevice', 'meterFill', 'meterGate', 'strumDot', 'gate', 'gateValue', 'calibrate',
     'strictSeg', 'chromaBars', 'hearing', 'buzzOff', 'buzzControls', 'buzzFill', 'buzzMark',
     'buzzStatus', 'buzzSeg', 'relearnBuzz', 'historyActions', 'exportHistory', 'clearHistory',
     'historyEmpty', 'historyBody', 'totalRuns', 'totalTime', 'totalChords', 'recentAccuracy', 'trend', 'trendPlot',
     'trendTip', 'runList', 'chordProgressWrap', 'chordProgress', 'trainerView', 'tunerView', 'tabTrainer', 'tabTuner', 'viewBtn', 'viewName', 'viewMenu', 'viewMenuWrap',
     'tuner', 'tunerBadge', 'tunerName', 'tunerOctave', 'tunerHz', 'gaugeTicks', 'tunerNeedle', 'tunerReadout',
-    'tunerMicOff', 'tunerMicEnable', 'tunerMicError', 'tunerStrings', 'tunerAnnounce', 'a4Down', 'a4Up', 'a4Value',
+    'tunerMicOff', 'tunerMicOffNote', 'tunerMicEnable', 'tunerMicError', 'tunerStrings', 'tunerAnnounce', 'a4Down', 'a4Up', 'a4Value',
     'tunerMicOn', 'tunerDevice', 'tunerMeterFill', 'tunerMeterGate', 'timeField', 'stagePanel', 'micWaiting',
     'tunerMicWaiting', 'toneSeg', 'toneHint', 'toneAlert', 'toneAlertText', 'toneAlertAction',
     'toneAlertClose', 'tabRhythm', 'rhythmView', 'rhythmStage', 'rhythmWhere', 'rhythmLast', 'rhythmPlay', 'rhythmName',
@@ -120,7 +121,7 @@ let view = 'trainer'; // 'trainer' | 'rhythm' | 'tuner': the view on show
 let lastResult = null; // the run just finished or stopped, shown on the stage until the next one
 let idleNotice = ''; // the status line renderIdle() last set
 // The microphone is asked for once, as the app loads, and shared by the trainer and the tuner.
-let micState = 'pending'; // 'pending' | 'on' | 'failed'
+let micState = 'off'; // 'off' (not asked for yet) | 'pending' | 'on' | 'failed'
 let micErrorText = '';
 let micRequest = null; // the request in flight, if any
 const tuner = new Tuner(settings.a4);
@@ -136,9 +137,19 @@ const rhythm = new RhythmView({
   ensureAudio,
   // The microphone, once the browser's permission prompt (if still open) is answered; or null.
   getMic: async () => {
+    if (micState === 'off') requestMic(); // Start is the first time the microphone is needed
     if (!mic?.active && micRequest) await micRequest;
     return mic?.active ? mic : null;
   },
+});
+
+const intro = new Intro({
+  dialog: el.intro,
+  requestMic: () => requestMic(),
+  getTone: () => settings.tone,
+  setTone: (tone) => setTone(tone),
+  levelPercent: (db) => meterPercent(db),
+  finish: finishIntro,
 });
 
 // ---------- Audio ----------
@@ -174,6 +185,7 @@ async function start() {
     return;
   }
   ensureAudio();
+  if (micState === 'off') requestMic(); // Start is the first time the microphone is needed
   if (!mic?.active && micRequest) {
     // Still waiting for the browser's permission prompt.
     phase = 'starting';
@@ -566,7 +578,9 @@ function readyPanel() {
     make('p', 'ready-about', MODE_HINT[mode]),
     chips,
   );
-  if (micState === 'failed') {
+  if (micState === 'off') {
+    panel.append(make('p', 'ready-mic hint', 'Start turns on the microphone: allow it when your browser asks.'));
+  } else if (micState === 'failed') {
     // Nothing can be scored without the microphone: say why, and offer to ask again.
     const problem = make('div', 'ready-mic');
     problem.append(make('p', 'error', micErrorText || 'The trainer needs the microphone to hear you play.'));
@@ -964,6 +978,7 @@ function setMicState(state, error = '', canRetry = true) {
   // Browsers keep audio paused until the page is first clicked or a key is pressed.
   const paused = on && ctx?.state !== 'running';
   const badge = on ? (paused ? 'Paused' : 'Listening') : state === 'pending' ? 'Asking…' : 'Off';
+  intro.mic(state, error);
   for (const node of [el.micBadge, el.tunerBadge]) {
     node.textContent = badge;
     node.classList.toggle('on', on && !paused);
@@ -972,8 +987,12 @@ function setMicState(state, error = '', canRetry = true) {
     node.textContent = error;
     node.hidden = !error;
   }
-  for (const button of [el.micEnable, el.tunerMicEnable]) button.hidden = state !== 'failed' || !canRetry;
+  for (const button of [el.micEnable, el.tunerMicEnable]) {
+    button.hidden = !(state === 'off' || (state === 'failed' && canRetry));
+    button.textContent = state === 'off' ? 'Turn on the microphone' : 'Try again';
+  }
   el.settingsBtn.classList.toggle('alert', state === 'failed');
+  el.micOffNote.hidden = el.tunerMicOffNote.hidden = state !== 'off';
   el.settingsBtn.setAttribute('aria-label', state === 'failed' ? 'Settings: the microphone is off' : 'Settings');
   el.micWaiting.hidden = el.tunerMicWaiting.hidden = state !== 'pending';
   el.micOff.hidden = el.tunerMicOff.hidden = on;
@@ -1020,6 +1039,7 @@ async function refreshDevices() {
 
 function handleMicFrame(frame) {
   if (calibration) calibration.push(frame.levelDb);
+  if (intro.open) intro.frame(frame);
   if (view === 'tuner') {
     tunerFrame(frame);
     return;
@@ -1810,6 +1830,7 @@ function releaseWakeLock() {
 
 function handleKeydown(event) {
   if (event.metaKey || event.ctrlKey || event.altKey) return;
+  if (intro.open) return; // the intro's own buttons only
   const target = event.target;
   const tag = target.tagName;
   const isRange = tag === 'INPUT' && target.type === 'range';
@@ -1886,6 +1907,10 @@ function bindEvents() {
   el.micEnable.addEventListener('click', () => requestMic());
   el.settingsBtn.addEventListener('click', () => el.settingsDialog.showModal());
   el.settingsClose.addEventListener('click', () => el.settingsDialog.close());
+  el.replayIntro.addEventListener('click', () => {
+    el.settingsDialog.close();
+    intro.show();
+  });
   // A click on the backdrop (outside the dialog's box) closes it.
   el.settingsDialog.addEventListener('click', (event) => {
     if (event.target !== el.settingsDialog) return;
@@ -1996,11 +2021,34 @@ function init() {
   rhythm.init();
   bindEvents();
   setView(viewFromHash(), false);
-  setMicState('pending');
+  setMicState('off');
   new ResizeObserver(() => layoutCarousel()).observe(el.carousel);
   document.fonts?.ready.then(() => layoutCarousel());
   requestAnimationFrame(frame);
-  requestMic(); // the one time the app asks; both tabs share it
+  if (!settings.introDone) intro.show(); // it asks for the microphone when the player is ready
+  else startMicIfAllowed();
+}
+
+/**
+ * On later visits the microphone comes on by itself if the browser already allows it.
+ * If the browser would ask, it waits for Start (or the button in Settings or the tuner), so
+ * no permission prompt pops up as the page loads.
+ */
+async function startMicIfAllowed() {
+  try {
+    const permission = await navigator.permissions?.query({ name: 'microphone' });
+    if (permission?.state === 'prompt') return;
+  } catch {
+    // This browser can't say (Firefox): ask, as before.
+  }
+  requestMic();
+}
+
+function finishIntro(how) {
+  settings.introDone = true;
+  saveSettings(settings);
+  if (how === 'tuner') setView('tuner');
+  else if (how === 'chords') setView('trainer');
 }
 
 init();
