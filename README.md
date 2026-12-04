@@ -2,40 +2,44 @@
 
 A web app for getting faster at changing between open guitar chords. The app shows a chord and its chart and listens through the microphone. As soon as you play it, the next chord comes up. In **Challenge** mode each chord has a time limit; in **Practice** mode there's no limit and spaced repetition brings back the chords you find hard. You can hide the charts to practise from chord names only. A **Rhythm** view has you strum chord progressions to a metronome, and a **Tuner** view gets the guitar in tune first. Switch between Chords, Rhythm and Tuner from the menu at the top left.
 
-The app has no build step and no dependencies: plain HTML, CSS and JavaScript modules. Node is only used for the tests.
+The app is written in [Svelte](https://svelte.dev) and built with [Vite](https://vite.dev). The listening, judging and timing are plain JavaScript modules with no dependencies (`src/lib/`).
 
 ## Run it
 
+It needs Node 22.
+
 ```bash
-python3 serve.py
+npm ci
+npm run dev
 ```
 
-Then open <http://localhost:8765>. The app needs the microphone, and browsers only allow it on `localhost` or `https://`, so open the app through the server rather than as a file. `serve.py` is a small wrapper around Python's built-in server that turns caching off. `python3 -m http.server` also works.
+Then open <http://localhost:8765>. The app needs the microphone, and browsers only allow it on `localhost` or `https://`, so open the app through the server rather than as a file.
 
 ## Develop
 
-The tests need Node 22 and Python 3. Once, to install the test tools and the browser the end-to-end tests drive:
+Once, to install the browser the end-to-end tests drive:
 
 ```bash
-npm ci && npx playwright install chromium
+npx playwright install chromium
 ```
 
 Then:
 
 | Command | What it does |
 | --- | --- |
-| `npm run serve` | serve the app on <http://localhost:8765> |
+| `npm run dev` | serve the app on <http://localhost:8765>, reloading on every change |
 | `npm test` | unit tests (Vitest) |
 | `npm run test:watch` | unit tests, rerun on every change |
 | `npm run test:e2e` | end-to-end tests (Playwright, headless Chromium) |
 | `npm run build` | build the GitHub Pages site into `_site/` |
+| `npm run preview` | serve the built site on <http://localhost:8765> |
 
 ## Deploy (GitHub Pages)
 
 `.github/workflows/ci.yml` runs on every push and pull request:
 
 1. **unit** and **e2e** run side by side. Any failing test fails the build. Traces of failed end-to-end tests are kept as a build artifact for a week.
-2. **deploy** (pushes to `main` only, once both pass): `scripts/build-pages.sh` copies the app (`index.html`, `css/`, `js/`) into `_site/` and adds the commit to every module and stylesheet URL (`?v=<commit>`), then publishes it to GitHub Pages. Pages lets browsers cache files for 10 minutes, and without the version a visit just after a deploy could mix new modules with old ones.
+2. **deploy** (pushes to `main` only, once both pass): `npm run build` bundles the app into `_site/`, then publishes it to GitHub Pages. Vite puts a hash of each file's contents in the script and stylesheet names, so although Pages lets browsers cache files for 10 minutes, a visit just after a deploy never mixes new code with old.
 
 Pages serves over `https://`, so the microphone works there. In the repository's **Settings → Pages**, the source must be **GitHub Actions**.
 
@@ -67,8 +71,8 @@ Keyboard: `Space` start/stop (Chords and Rhythm), `↓` on the view menu to open
 
 ## How the listening works
 
-1. Every 40 ms the latest ~0.34 s of microphone audio goes through an FFT (`js/fft.js`).
-2. Spectral peaks between 70 Hz and 1.4 kHz are folded into a 12-note **chroma** vector. The guitar's tuning offset is estimated from the peaks first, so a guitar that is slightly sharp or flat still reads correctly (`js/chroma.js`). The sound cues sit above 1.4 kHz, so they are never counted as notes.
+1. Every 40 ms the latest ~0.34 s of microphone audio goes through an FFT (`src/lib/fft.js`).
+2. Spectral peaks between 70 Hz and 1.4 kHz are folded into a 12-note **chroma** vector. The guitar's tuning offset is estimated from the peaks first, so a guitar that is slightly sharp or flat still reads correctly (`src/lib/chroma.js`). The sound cues sit above 1.4 kHz, so they are never counted as notes.
 3. Each chord's template is built from its **exact voicing** plus the harmonics of each string. The chord on screen counts as played when it matches well and no other chord matches clearly better.
 4. **String by string.** Chroma folds octaves together, so a chord with a string left out or an extra string ringing can still match it. So the same peaks are also kept note by note (C2–C7), and the voicing is checked against them:
    - every string whose note no other string makes must be sounding (*Almost: the A string isn't sounding*);
@@ -76,8 +80,8 @@ Keyboard: `Space` start/stop (Chords and Rhythm), `↓` on the view menu to open
    - no note the chord can't make, harmonics included, may ring (*Almost: a stray F is ringing*). This catches a finger on the wrong fret and a different chord that shares the same notes.
 
    Some things can't be told from the sound. A string an octave above another string in the chord (G's top G over its bass G) can't be checked as missing: the lower string's harmonic is the same note. G and Gmaj7 differ only in G4 against F♯4 on the top string, and each is a harmonic of the other chord, so the two can be mistaken for each other. Leftover notes of the previous chord count as stray, so lift the old fingers as you change.
-5. **Spotting strums.** Each frame also compares the spectrum of the newest ~40 ms of audio with the 40 ms before it. When a large share of the newest sound is new (spectral flux), that is a strum (`OnsetDetector` in `js/listener.js`). This catches a soft strum over a chord that is still ringing, which a jump in level would miss.
-6. `js/attempt.js` listens for the chord on screen, and only for a fresh strum of it. The previous chord ringing on can sound a lot like the next one (Dm with a finger lifting off is nearly D), so matching frames only count once they are mostly made of a strum that came at least 0.2 s after the chord appeared. Strums in those first 0.2 s are ignored: nobody changes chord that fast, and it keeps the sound cue and fingers leaving the strings from counting. If a strum is missed, sound clearly louder than the previous chord also counts as fresh. The chord counts as played once it has matched for 3 frames in a row and for a quarter of a second after the strum: a strum takes a moment to reach the top strings, and a wrong note there isn't heard in the first frames. Until it is strummed, the live indicator shows *Listening…*.
+5. **Spotting strums.** Each frame also compares the spectrum of the newest ~40 ms of audio with the 40 ms before it. When a large share of the newest sound is new (spectral flux), that is a strum (`OnsetDetector` in `src/lib/listener.js`). This catches a soft strum over a chord that is still ringing, which a jump in level would miss.
+6. `src/lib/attempt.js` listens for the chord on screen, and only for a fresh strum of it. The previous chord ringing on can sound a lot like the next one (Dm with a finger lifting off is nearly D), so matching frames only count once they are mostly made of a strum that came at least 0.2 s after the chord appeared. Strums in those first 0.2 s are ignored: nobody changes chord that fast, and it keeps the sound cue and fingers leaving the strings from counting. If a strum is missed, sound clearly louder than the previous chord also counts as fresh. The chord counts as played once it has matched for 3 frames in a row and for a quarter of a second after the strum: a strum takes a moment to reach the top strings, and a wrong note there isn't heard in the first frames. Until it is strummed, the live indicator shows *Listening…*.
 7. **Timing the change.** The change is timed from the strum that started the matching frames. If no strum was picked up close enough, it is timed from when the chord began to fill the window. Recognition lags the strum by about a quarter of a second, so in Challenge mode the app keeps listening for 0.35 s after the clock reaches zero. A chord strummed in time still counts, and one strummed after it scores as *slow*.
 
 **Strictness** sets how close a match must be, and how loud a string must be to count as sounding or as ringing when it shouldn't. *Normal* rejects a missing string, an extra open string and a stray note. *Strict* tightens all three. *Lenient* doesn't check for missing strings and lets quieter extra and stray notes through.
@@ -86,19 +90,19 @@ Tip: press **Calibrate** (in Settings) while the room is quiet to set the noise 
 
 ### Rhythm timing
 
-Frames come every 40 ms, too coarse to time a strum, so on the frame that spots one (spectral flux up to 3 kHz) `locateOnset` in `js/listener.js` pins it down: it band-passes the last 0.1 s to the pick-attack band (1.5–6 kHz), measures the energy in 1 ms blocks, and finds the step up (the next 10 ms against the 20 ms before). The strum began at the first step nearly as big as the biggest, so a louder string later in the strum doesn't pull it late. On synthesized strums the median error is about 5 ms. The metronome clicks at 7 and 8.4 kHz, above the flux band, and are notched out before the step search. Expected strum times allow for the audio output and input latency the browser reports; if every strum leans the same way by a similar amount, that estimate may be off for your setup.
+Frames come every 40 ms, too coarse to time a strum, so on the frame that spots one (spectral flux up to 3 kHz) `locateOnset` in `src/lib/listener.js` pins it down: it band-passes the last 0.1 s to the pick-attack band (1.5–6 kHz), measures the energy in 1 ms blocks, and finds the step up (the next 10 ms against the 20 ms before). The strum began at the first step nearly as big as the biggest, so a louder string later in the strum doesn't pull it late. On synthesized strums the median error is about 5 ms. The metronome clicks at 7 and 8.4 kHz, above the flux band, and are notched out before the step search. Expected strum times allow for the audio output and input latency the browser reports; if every strum leans the same way by a similar amount, that estimate may be off for your setup.
 
 ### Distortion
 
-An overdriven amp is a nonlinearity: every pair of partials in the chord mixes into new ones at their sum and difference (intermodulation). That's why distorted thirds sound muddy, and why the stray-note check fails on a distorted chord played right. The research on this (neural distortion removal, instrument-agnostic transcription such as Basic Pitch) is too heavy for a browser, or untested on distortion. But the app always knows which chord should be playing, so `distortionNotes` in `js/chroma.js` predicts the notes distortion makes of that voicing (sums and differences of the first three harmonics of each note) and leaves them out of the stray and muted-string checks. `js/distortion.js` measures how distorted the guitar sounds: the share of the note spectrum outside the chord on frames where the chord is recognised, skipping frames loud enough to be a wrong note, over the last couple of seconds. Distortion also squashes the dynamics, so on a distorted tone a smaller rise counts as a strum.
+An overdriven amp is a nonlinearity: every pair of partials in the chord mixes into new ones at their sum and difference (intermodulation). That's why distorted thirds sound muddy, and why the stray-note check fails on a distorted chord played right. The research on this (neural distortion removal, instrument-agnostic transcription such as Basic Pitch) is too heavy for a browser, or untested on distortion. But the app always knows which chord should be playing, so `distortionNotes` in `src/lib/chroma.js` predicts the notes distortion makes of that voicing (sums and differences of the first three harmonics of each note) and leaves them out of the stray and muted-string checks. `src/lib/distortion.js` measures how distorted the guitar sounds: the share of the note spectrum outside the chord on frames where the chord is recognised, skipping frames loud enough to be a wrong note, over the last couple of seconds. Distortion also squashes the dynamics, so on a distorted tone a smaller rise counts as a strum.
 
 ### The tuner
 
-`js/pitch.js` finds the pitch with YIN (de Cheveigné & Kawahara): the shortest lag at which the waveform nearly repeats. It measures the period of the whole waveform, so a low string still reads at its true pitch on a mic that barely picks up its fundamental, and a strong second harmonic doesn't make it jump an octave. A real string is slightly stiff, so its upper harmonics run a little sharp; while they're loud, just after the pluck, they would pull the reading several cents sharp. So the first estimate is refined on a copy low-passed to the lowest two or three harmonics. Each reading uses about 60 ms of audio, 25 times a second. `js/tuner.js` averages the last fifth of a second, ignores one-off jumps, and picks the target string.
+`src/lib/pitch.js` finds the pitch with YIN (de Cheveigné & Kawahara): the shortest lag at which the waveform nearly repeats. It measures the period of the whole waveform, so a low string still reads at its true pitch on a mic that barely picks up its fundamental, and a strong second harmonic doesn't make it jump an octave. A real string is slightly stiff, so its upper harmonics run a little sharp; while they're loud, just after the pluck, they would pull the reading several cents sharp. So the first estimate is refined on a copy low-passed to the lowest two or three harmonics. Each reading uses about 60 ms of audio, 25 times a second. `src/lib/tuner.js` averages the last fifth of a second, ignores one-off jumps, and picks the target string.
 
 ### Buzz detection
 
-A buzzing string slaps against the fret wire and makes a broadband rasp. A clean chord has very little energy above a few kHz. `js/buzz.js` measures that rasp:
+A buzzing string slaps against the fret wire and makes a broadband rasp. A clean chord has very little energy above a few kHz. `src/lib/buzz.js` measures that rasp:
 
 1. Each frame looks at only the newest ~43 ms of audio, so the rasp in one moment isn't averaged away by a longer window.
 2. It takes the 25th-percentile power between 2.5 and 7 kHz. Using the percentile rather than the peak ignores clicks and single high harmonics. It subtracts the room's noise floor (learned while you're silent) and expresses the result in dB relative to the chord's fundamentals (70 Hz–1.4 kHz). The value therefore doesn't change with how hard you strum.
@@ -110,7 +114,7 @@ Buzz detection needs a mic that captures up to ~7 kHz. Bluetooth headset mics us
 
 ## Practice order (spaced repetition)
 
-`js/spaced.js` keeps a card per chord, in the style of SM-2 (the SuperMemo / Anki scheduler). The intervals are in seconds, so it works within a run as well as across days:
+`src/lib/spaced.js` keeps a card per chord, in the style of SM-2 (the SuperMemo / Anki scheduler). The intervals are in seconds, so it works within a run as well as across days:
 
 - **Played right:** the chord's interval grows. It is 30 s, then 2 min, then the last interval × the chord's *ease*. Ease starts at 2.5 and rises a little with each success.
 - **Missed** (wrong chord, nothing heard, skipped, slower than the time in Challenge mode, or buzzing): the interval drops to 10 s and the ease falls, so that chord also grows back more slowly. Slow and buzzing lower the ease less than a wrong chord.
@@ -118,7 +122,7 @@ Buzz detection needs a mic that captures up to ~7 kHz. Bluetooth headset mics us
 
 Challenge runs update the cards too, so Practice already knows your weak chords. Each card also keeps the chord's average change time.
 
-Runs (`chord-dojo:runs:v1`, newest 500 kept), chord cards (`…:chords:v1`) and settings (`…:settings:v1`) live in `localStorage`. They stay on this device and in this browser, and clearing the site's data deletes them, so use Export to keep a copy. Data saved before the app was renamed (under `open-chord-trainer:…`) moves to the new keys on the first visit (`js/storage.js`).
+Runs (`chord-dojo:runs:v1`, newest 500 kept), chord cards (`…:chords:v1`) and settings (`…:settings:v1`) live in `localStorage`. They stay on this device and in this browser, and clearing the site's data deletes them, so use Export to keep a copy. Data saved before the app was renamed (under `open-chord-trainer:…`) moves to the new keys on the first visit (`src/lib/storage.js`).
 
 ## Tests
 
@@ -128,33 +132,57 @@ Runs (`chord-dojo:runs:v1`, newest 500 kept), chord cards (`…:chords:v1`) and 
 
 ## Layout
 
+The app has three layers. `src/lib/` is the engine: listening, judging, timing and storage, in plain JavaScript with no DOM or Svelte, so the unit tests run it directly. `src/state/` holds what the app knows, one module per concern, as Svelte classes whose fields the views react to; nothing in it draws anything. `src/components/` draws it and turns clicks into calls on the state.
+
 ```
-index.html        app shell
-css/style.css     styles
-js/main.js        UI wiring, state, scoring
-js/chords.js      chord library (frets, fingers, notes)
-js/diagram.js     SVG chord charts
-js/cues.js        sound cues (right, miss, countdown)
-js/picker.js      shuffle / in-order / spaced-repetition chord selection
-js/spaced.js      spaced-repetition cards and picking
-js/history.js     saved runs and chord cards (localStorage)
-js/listener.js    microphone capture, per-frame analysis, strum onsets
-js/fft.js         radix-2 FFT
-js/chroma.js      chroma extraction, chord templates, matching
-js/buzz.js        fret-buzz measure and learned threshold
-js/attempt.js     listens for each chord, times the change
-js/rhythm.js      rhythm mode: patterns, progressions (presets and your own), strum timing and grading, bar-by-bar chord judging
-js/rhythm-view.js the Rhythm view
-js/intro.js       the first-visit intro
-js/metronome.js   metronome clicks, pitched out of the detectors' way
-js/distortion.js  how distorted the guitar sounds, for the tone warnings
-js/pitch.js       single-note pitch detection (YIN) for the tuner
-js/tuner.js       tuner readings: notes, cents, target string, tuned marks
-js/settings.js    persisted settings (localStorage)
-js/storage.js     localStorage keys, and moving data saved under the old app name
-tests/            unit tests (Vitest), strum synthesizer
-e2e/              end-to-end tests (Playwright), fake microphone
-scripts/          GitHub Pages build
-.github/          CI: unit and end-to-end tests, then deploy to GitHub Pages
-serve.py          no-cache local server
+index.html             app shell
+src/main.js            mounts the app, loads the styles
+src/App.svelte         the views, keyboard shortcuts, the player leaving and coming back
+src/components/        the views
+  trainer/             Chords: the stage, run options, chords to practise, score and history
+  rhythm/              Rhythm: the stage, results, progression and pattern editing
+  tuner/               Tuner
+  settings/            Settings: microphone, what it hears, buzz
+  TopBar.svelte        the view menu
+  IntroDialog.svelte   the first-visit intro
+  ToneAlert.svelte     the offer to switch tone, and the heavy-distortion warning
+src/state/             the app's state
+  settings.svelte.js   settings, saved as they change
+  mic.svelte.js        the microphone: asking for it, letting it go while the player is away, level, gate
+  frames.js            where each frame the microphone hears goes
+  trainer.svelte.js    a run in the Chords view, from Start to the saved result
+  live.svelte.js       what the microphone hears right now, against the chord on screen
+  score.svelte.js      the score of the run in progress
+  history.svelte.js    saved runs and chord cards
+  rhythm.svelte.js     a run in the Rhythm view
+  tuner.svelte.js      the tuner's reading
+  tone.svelte.js       how distorted the guitar sounds, for the tone warnings
+  intro.svelte.js      the intro's steps
+  navigation.svelte.js which view is showing, and the address
+  audio.svelte.js      the audio context and sound cues
+src/styles/            stylesheets, one per part of the page
+src/lib/               the engine
+  chords.js            chord library (frets, fingers, notes)
+  diagram.js           SVG chord charts
+  cues.js              sound cues (right, miss, countdown)
+  picker.js            shuffle / in-order / spaced-repetition chord selection
+  spaced.js            spaced-repetition cards and picking
+  history.js           saved runs and chord cards (localStorage)
+  run-report.js        how a run went, against the runs before it
+  format.js            times, dates and percentages for display
+  listener.js          microphone capture, per-frame analysis, strum onsets
+  fft.js               radix-2 FFT
+  chroma.js            chroma extraction, chord templates, matching
+  buzz.js              fret-buzz measure and learned threshold
+  attempt.js           listens for each chord, times the change
+  rhythm.js            rhythm mode: patterns, progressions (presets and your own), strum timing and grading, bar-by-bar chord judging
+  metronome.js         metronome clicks, pitched out of the detectors' way
+  distortion.js        how distorted the guitar sounds
+  pitch.js             single-note pitch detection (YIN) for the tuner
+  tuner.js             tuner readings: notes, cents, target string, tuned marks
+  settings.js          settings defaults, loading and saving (localStorage)
+  storage.js           localStorage keys, and moving data saved under the old app name
+tests/                 unit tests (Vitest), strum synthesizer
+e2e/                   end-to-end tests (Playwright), fake microphone
+.github/               CI: unit and end-to-end tests, then deploy to GitHub Pages
 ```

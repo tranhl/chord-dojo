@@ -1,4 +1,4 @@
-import { STRING_MIDI } from '../js/chords.js';
+import { STRING_MIDI } from '../src/lib/chords.js';
 
 export function mulberry32(seed) {
   return () => {

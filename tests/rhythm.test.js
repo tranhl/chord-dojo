@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest';
-import { CHORDS, CHORD_MAP } from '../js/chords.js';
-import { magnitudeSpectrum } from '../js/fft.js';
-import { analyseSpectrum, bandLevelDb, buildTemplates, STRICTNESS } from '../js/chroma.js';
-import { COARSE_ONSET, ONSET_THRESHOLD, OnsetDetector, STRONG_ONSET, locateOnset } from '../js/listener.js';
-import { CLICK, CLICK_ATTACK, CLICK_HZ, CLICK_LENGTH } from '../js/metronome.js';
+import { CHORDS, CHORD_MAP } from '../src/lib/chords.js';
+import { magnitudeSpectrum } from '../src/lib/fft.js';
+import { analyseSpectrum, bandLevelDb, buildTemplates, STRICTNESS } from '../src/lib/chroma.js';
+import { COARSE_ONSET, ONSET_THRESHOLD, OnsetDetector, STRONG_ONSET, locateOnset } from '../src/lib/listener.js';
+import { CLICK, CLICK_ATTACK, CLICK_HZ, CLICK_LENGTH } from '../src/lib/metronome.js';
 import {
   BarJudge,
   CUSTOM,
@@ -16,7 +16,7 @@ import {
   nextStrum,
   planRun,
   timingSummary,
-} from '../js/rhythm.js';
+} from '../src/lib/rhythm.js';
 import { amp, strum } from './synth.js';
 
 const SR = 48000;

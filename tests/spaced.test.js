@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { mulberry32 } from './synth.js';
-import { ChordPicker } from '../js/picker.js';
+import { ChordPicker } from '../src/lib/picker.js';
 import {
   review,
   overdue,
@@ -13,7 +13,7 @@ import {
   START_EASE,
   MIN_EASE,
   averageTime,
-} from '../js/spaced.js';
+} from '../src/lib/spaced.js';
 
 const near = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;
 

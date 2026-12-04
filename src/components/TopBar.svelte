@@ -1,0 +1,135 @@
+<!-- The top bar: the app's name, the menu that switches views, the keys, and the Settings button. -->
+<script>
+  import { flushSync } from 'svelte';
+  import { VIEWS, navigation } from '../state/navigation.svelte.js';
+  import { mic } from '../state/mic.svelte.js';
+  import Logo from './Logo.svelte';
+
+  let { onOpenSettings } = $props();
+
+  const ITEMS = {
+    trainer: { id: 'tabTrainer', name: 'Chords', hint: 'Fast changes against the clock' },
+    rhythm: { id: 'tabRhythm', name: 'Rhythm', hint: 'Strum progressions to a metronome' },
+    tuner: { id: 'tabTuner', name: 'Tuner', hint: 'Get the guitar in tune' },
+  };
+
+  let open = $state(false);
+  let wrap;
+  let button;
+  const items = $state({}); // each view's menu item
+
+  function openMenu(focus = navigation.view) {
+    flushSync(() => (open = true)); // the menu shows before focus moves into it
+    items[focus].focus();
+  }
+
+  function closeMenu(refocus = true) {
+    if (!open) return;
+    open = false;
+    if (refocus) button.focus();
+  }
+
+  function pick(view) {
+    closeMenu();
+    if (view !== navigation.view) navigation.show(view);
+  }
+
+  function onButtonKey(event) {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    event.stopPropagation(); // not the trainer's time keys
+    openMenu(event.key === 'ArrowUp' ? VIEWS.at(-1) : navigation.view);
+  }
+
+  function onMenuKey(event) {
+    event.stopPropagation(); // the views' own shortcuts don't apply in the menu
+    if (event.key === 'Tab') return closeMenu(); // and focus moves on from the button
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      return closeMenu();
+    }
+    const list = VIEWS.map((view) => items[view]);
+    const at = list.indexOf(document.activeElement);
+    const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: list.length - 1 }[event.key];
+    if (to === undefined) return; // Enter and Space click the item
+    event.preventDefault();
+    list[(to + list.length) % list.length].focus();
+  }
+
+  const failed = $derived(mic.state === 'failed');
+</script>
+
+<svelte:document
+  onpointerdown={(event) => {
+    if (!wrap.contains(event.target)) closeMenu(false);
+  }}
+/>
+
+<header class="topbar">
+  <div class="brand">
+    <Logo class="logo" />
+    <span>Chord Dojo</span>
+  </div>
+  <nav class="view-menu" id="viewMenuWrap" aria-label="View" bind:this={wrap}>
+    <button
+      type="button"
+      class="view-btn"
+      id="viewBtn"
+      aria-haspopup="menu"
+      aria-expanded={String(open)}
+      aria-controls="viewMenu"
+      bind:this={button}
+      onclick={() => (open ? closeMenu() : openMenu())}
+      onkeydown={onButtonKey}
+    >
+      <span id="viewName">{ITEMS[navigation.view].name}</span>
+      <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+    </button>
+    <!-- svelte-ignore a11y_interactive_supports_focus -->
+    <div
+      class="view-list"
+      id="viewMenu"
+      role="menu"
+      aria-labelledby="viewBtn"
+      hidden={!open}
+      onkeydown={onMenuKey}
+      onfocusout={(event) => {
+        if (!wrap.contains(event.relatedTarget)) closeMenu(false);
+      }}
+    >
+      {#each VIEWS as view (view)}
+        <button
+          type="button"
+          role="menuitemradio"
+          id={ITEMS[view].id}
+          data-view={view}
+          aria-checked={String(navigation.view === view)}
+          tabindex="-1"
+          bind:this={items[view]}
+          onclick={() => pick(view)}
+        >
+          <span class="view-item-name">{ITEMS[view].name}</span><span class="view-item-hint">{ITEMS[view].hint}</span>
+        </button>
+      {/each}
+    </div>
+  </nav>
+  <p class="keys">
+    <kbd>Space</kbd> start / stop <span class="sep"></span> <kbd>H</kbd> chart <span class="sep"></span>
+    <kbd>↑</kbd><kbd>↓</kbd> time <span class="sep"></span> <kbd>→</kbd> skip (practice)
+  </p>
+  <button
+    type="button"
+    class="btn icon ghost settings-btn"
+    class:alert={failed}
+    id="settingsBtn"
+    aria-label={failed ? 'Settings: the microphone is off' : 'Settings'}
+    aria-haspopup="dialog"
+    title="Settings"
+    onclick={onOpenSettings}
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.4" stroke-width="3.2" stroke-dasharray="3.3 3.3" />
+      <circle cx="12" cy="12" r="5.9" stroke-width="3.4" />
+    </svg>
+  </button>
+</header>

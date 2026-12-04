@@ -1,0 +1,119 @@
+/* The score card for the run in progress. */
+
+.score {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.score-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.score .score-stats {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.history:empty {
+  display: none;
+}
+
+.history li {
+  font-size: 13px;
+  font-weight: 650;
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+}
+
+.history .correct {
+  color: var(--good);
+  background: var(--good-soft);
+}
+
+.history .wrong {
+  color: var(--bad);
+  background: var(--bad-soft);
+}
+
+.history .buzz {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.history .slow {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.history .skipped,
+.history .silent {
+  color: var(--faint);
+  background: var(--surface-2);
+  text-decoration: line-through;
+}
+
+.trouble {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.trouble:empty {
+  display: none;
+}
+
+.trouble-item {
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+}
+
+.trouble-item strong {
+  color: var(--text);
+  margin-right: 4px;
+}
+
+@media (max-width: 600px) {
+  .score-stats {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+  .score .score-stats {
+      grid-template-columns: repeat(3, 1fr);
+    }
+}

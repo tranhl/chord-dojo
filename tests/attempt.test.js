@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest';
-import { CHORDS, CHORD_MAP } from '../js/chords.js';
-import { magnitudeSpectrum } from '../js/fft.js';
-import { analyseSpectrum, bandLevelDb, buildTemplates, judgeChroma, spectrumToChroma, STRICTNESS } from '../js/chroma.js';
-import { OnsetDetector } from '../js/listener.js';
-import { AttemptJudge, GRACE, SETTLE } from '../js/attempt.js';
+import { CHORDS, CHORD_MAP } from '../src/lib/chords.js';
+import { magnitudeSpectrum } from '../src/lib/fft.js';
+import { analyseSpectrum, bandLevelDb, buildTemplates, judgeChroma, spectrumToChroma, STRICTNESS } from '../src/lib/chroma.js';
+import { OnsetDetector } from '../src/lib/listener.js';
+import { AttemptJudge, GRACE, SETTLE } from '../src/lib/attempt.js';
 import { strum } from './synth.js';
 
 const SR = 48000;

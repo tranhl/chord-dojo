@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { expect, test } from 'vitest';
-import { review } from '../js/spaced.js';
+import { review } from '../src/lib/spaced.js';
 import {
   sanitizeRun,
   loadRuns,
@@ -12,8 +12,8 @@ import {
   changeTimes,
   historyTotals,
   MAX_RUNS,
-} from '../js/history.js';
-import { migrateLegacyKeys } from '../js/storage.js';
+} from '../src/lib/history.js';
+import { migrateLegacyKeys } from '../src/lib/storage.js';
 
 const KEYS = ['chord-dojo:runs:v1', 'chord-dojo:chords:v1'];
 

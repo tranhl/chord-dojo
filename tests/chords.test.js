@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { CHORDS, CHORD_MAP, PRESETS } from '../js/chords.js';
+import { CHORDS, CHORD_MAP, PRESETS } from '../src/lib/chords.js';
 
 const QUALITY_INTERVALS = {
   '': [0, 4, 7],

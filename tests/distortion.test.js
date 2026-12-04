@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { CHORDS } from '../js/chords.js';
-import { STRICTNESS, voicingChecks, withTone } from '../js/chroma.js';
-import { DistortionMeter } from '../js/distortion.js';
+import { CHORDS } from '../src/lib/chords.js';
+import { STRICTNESS, voicingChecks, withTone } from '../src/lib/chroma.js';
+import { DistortionMeter } from '../src/lib/distortion.js';
 import { heardOf, judgeFull, templates } from './strums.js';
 
 /**

@@ -27,7 +27,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `python3 serve.py ${PORT}`,
+    // Vite's dev server: the tests also load the app's own modules (and tests/synth.js) by path.
+    command: `npx vite --port ${PORT} --strictPort --bypass-lock`, // even while a dev server of its own runs
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
   },

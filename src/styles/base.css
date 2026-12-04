@@ -1,0 +1,71 @@
+/* Colours, resets and type shared by every view. */
+
+:root {
+  --bg: #0e1014;
+  --surface: #161920;
+  --surface-2: #1e222b;
+  --surface-3: #262b36;
+  --border: #2a2f3a;
+  --border-strong: #3a4150;
+  --text: #eceef3;
+  --muted: #9aa1b0;
+  --faint: #626a7b;
+  --accent: #f4b740;
+  --accent-soft: rgba(244, 183, 64, 0.14);
+  --accent-ink: #1a1408;
+  --good: #3fcf8e;
+  --good-soft: rgba(63, 207, 142, 0.14);
+  --bad: #ff6b6b;
+  --bad-soft: rgba(255, 107, 107, 0.14);
+  --info: #6aa8ff;
+  --radius: 14px;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+p {
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+}

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { STRING_MIDI, STRING_NAMES } from '../js/chords.js';
-import { detectPitch } from '../js/pitch.js';
-import { Tuner, noteOf, midiToHz, hzToMidi, nearestString } from '../js/tuner.js';
+import { STRING_MIDI, STRING_NAMES } from '../src/lib/chords.js';
+import { detectPitch } from '../src/lib/pitch.js';
+import { Tuner, noteOf, midiToHz, hzToMidi, nearestString } from '../src/lib/tuner.js';
 import { strum, sine, mulberry32 } from './synth.js';
 
 const centsOff = (hz, expected) => 1200 * Math.log2(hz / expected);

@@ -2,17 +2,21 @@
   "name": "chord-dojo",
   "private": true,
   "type": "module",
-  "description": "Practise fast, clean changes between open guitar chords. Dev tooling only: the app itself has no build step and no dependencies.",
+  "description": "Practise fast, clean changes between open guitar chords. A Svelte app, built with Vite.",
   "scripts": {
-    "serve": "python3 serve.py",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
-    "build": "scripts/build-pages.sh"
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "happy-dom": "^21.0.4",
+    "svelte": "^5.60.2",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2"
   }
 }

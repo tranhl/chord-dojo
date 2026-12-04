@@ -1,0 +1,518 @@
+/* The stage in the Chords view: the chord carousel, timer, live readout, and the ready and results panels. */
+
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 540px;
+  padding: 20px 22px 0;
+  overflow: hidden;
+}
+
+.stage-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 30px;
+}
+
+.stage-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.timer {
+  font-size: 22px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  min-width: 3.4em;
+}
+
+.timer:empty {
+  display: none;
+}
+
+.run-count {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.last-verdict {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.last-verdict:empty {
+  display: none;
+}
+
+.last-verdict.correct {
+  color: var(--good);
+  background: var(--good-soft);
+}
+
+.last-verdict.wrong {
+  color: var(--bad);
+  background: var(--bad-soft);
+}
+
+.last-verdict.buzz,
+.last-verdict.slow {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.last-verdict.silent,
+.last-verdict.skipped {
+  color: var(--muted);
+  background: var(--surface-2);
+}
+
+.status {
+  color: var(--muted);
+  min-height: 1.45em;
+  text-align: center;
+}
+
+/* Between runs: no chord, but what Start will do or how the last run went. */
+.stage.idle .carousel,
+.stage.idle .last-verdict {
+  display: none;
+}
+
+.stage.idle .stage-top,
+.stage.idle .status:empty,
+.stage.results .live {
+  display: none;
+}
+
+/* Results start at the top and use the stage's full width. */
+.stage.results .stage-panel {
+  justify-content: flex-start;
+  padding: 8px 4px 22px;
+}
+
+.stage-panel {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4px 0 20px;
+}
+
+.ready {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.ready-title {
+  font-size: 34px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.ready-about {
+  max-width: 440px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.ready-mic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  max-width: 440px;
+}
+
+.ready-setup {
+  color: var(--muted);
+}
+
+.ready-chords {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 520px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ready-chords li {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-weight: 650;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.results-head {
+  color: var(--muted);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.results-head strong {
+  color: var(--text);
+}
+
+.results-hero {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.hero-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 14px 8px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  text-align: center;
+}
+
+.hero-value {
+  font-size: 40px;
+  font-weight: 750;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.hero-delta {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.hero-delta.good {
+  color: var(--good);
+}
+
+.chord-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cb-row {
+  display: grid;
+  grid-template-columns: 4.2em minmax(0, 1fr) 3.4em 3.8em;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cb-name {
+  font-weight: 700;
+}
+
+.cb-track {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.cb-bar {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+}
+
+.cb-time,
+.cb-score {
+  text-align: right;
+  font-size: 13px;
+}
+
+.cb-score.good {
+  color: var(--good);
+}
+
+.cb-score.bad {
+  color: var(--bad);
+}
+
+.cb-score.slow {
+  color: var(--accent);
+}
+
+/* Registered so main.js reads them as resolved px and numbers. */
+@property --slide-gap {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 24px;
+}
+
+@property --peek-scale {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.8;
+}
+
+/*
+ * All slides share one grid cell, so the cell is as tall as the tallest one. Each slide is
+ * moved into place with a transform; main.js measures the slides and sets their --x.
+ */
+.carousel {
+  --slide-gap: 24px;
+  --slide-edge: 28px;
+  --slide-ms: 320ms;
+  --peek-scale: 0.8;
+  --peek-opacity: 0.5;
+  container-type: inline-size;
+  flex: 1;
+  align-self: stretch;
+  margin-inline: -22px;
+  display: grid;
+  grid-template: 1fr / 1fr;
+  place-items: center;
+  /* Fade slides out at the card's edges rather than cutting them off. */
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--slide-edge),
+    #000 calc(100% - var(--slide-edge)),
+    transparent
+  );
+  transition: opacity 150ms;
+}
+
+.slide {
+  grid-area: 1 / 1;
+  width: max-content;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transform: translateX(var(--x, 0px)) scale(var(--scale, 1));
+  transition:
+    transform var(--slide-ms) cubic-bezier(0.22, 0.8, 0.24, 1),
+    opacity var(--slide-ms) ease;
+}
+
+.slide:not([data-pos='current']) {
+  --scale: var(--peek-scale);
+}
+
+.slide[data-pos='next'] {
+  opacity: var(--peek-opacity);
+}
+
+.slide[data-pos='enter'],
+.slide[data-pos='gone'],
+.slide[data-pos='fade'],
+.slide.ghost {
+  opacity: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.chord-name {
+  font-size: clamp(72px, 10vw, 124px);
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 150ms;
+}
+
+.chord-name .q {
+  font-size: 0.5em;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  margin-left: 0.04em;
+  color: var(--muted);
+}
+
+.chord-chart {
+  width: min(250px, 58cqw);
+}
+
+.chord-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.stage.no-chart .chord-chart {
+  display: none;
+}
+
+.stage.no-chart .chord-name {
+  font-size: clamp(110px, 20vw, 240px);
+}
+
+/* Names alone are much larger, so they sit further apart and peek smaller. */
+.stage.no-chart .carousel {
+  --slide-gap: clamp(48px, 6vw, 88px);
+  --peek-scale: 0.55;
+}
+
+.stage.counting .carousel {
+  opacity: 0.6;
+}
+
+.stage-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+/* Start / Stop lives with the chord, and Skip beside it in Practice. */
+.stage-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.stage-actions .btn {
+  height: 46px;
+}
+
+.start kbd,
+.skip kbd {
+  margin-left: 2px;
+  font-size: 11px;
+}
+
+.start kbd {
+  color: inherit;
+  background: rgba(0, 0, 0, 0.12);
+  border-color: rgba(0, 0, 0, 0.18);
+}
+
+.live {
+  font-size: 15px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  transition: background-color 120ms, color 120ms, border-color 120ms;
+}
+
+.live.good {
+  color: var(--good);
+  background: var(--good-soft);
+  border-color: rgba(63, 207, 142, 0.4);
+}
+
+.live.warn {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: rgba(244, 183, 64, 0.5);
+}
+
+.live.bad {
+  color: var(--bad);
+  background: var(--bad-soft);
+  border-color: rgba(255, 107, 107, 0.4);
+}
+
+.progress {
+  align-self: stretch;
+  height: 4px;
+  margin: 0 -22px;
+  background: var(--surface-2);
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* Practice has no time limit, so no bar. */
+.stage.practice .progress {
+  display: none;
+}
+
+.stage.counting .progress-fill {
+  background: var(--info);
+}
+
+/* Challenge: the bar runs down and turns red near the end. */
+.progress-fill.low {
+  background: var(--bad);
+}
+
+/* Practice: the bar fills to the target time, and goes grey past it. */
+
+@media (max-width: 600px) {
+  .stage {
+      min-height: 460px;
+      padding: 16px 14px 0;
+    }
+
+  .progress,
+    .carousel {
+      margin-inline: -14px;
+    }
+
+  .stage-actions kbd {
+      display: none; /* no keyboard on a phone */
+    }
+
+  .ready-title {
+      font-size: 28px;
+    }
+
+  .hero-value {
+      font-size: 30px;
+    }
+
+  .cb-row {
+      grid-template-columns: 3.8em minmax(0, 1fr) 3.2em 3.6em;
+      gap: 8px;
+    }
+}

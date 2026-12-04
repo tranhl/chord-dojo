@@ -1,0 +1,192 @@
+/* The top bar: brand, view menu, shortcuts and the Settings button. */
+
+.topbar {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 16px 24px;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 650;
+  font-size: 17px;
+}
+
+.logo {
+  width: 28px;
+  height: 28px;
+}
+
+.keys {
+  justify-self: end;
+  color: var(--faint);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.keys .sep {
+  width: 8px;
+}
+
+kbd {
+  font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 3px 6px;
+}
+
+body[data-view='tuner'] .keys,
+body[data-view='rhythm'] .keys {
+  visibility: hidden; /* the Chords tab's shortcuts */
+}
+
+/* The view picker: a button naming the current view, opening a menu of all three. */
+.view-menu {
+  position: relative;
+}
+
+.view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px 6px 14px;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 100ms, border-color 100ms;
+}
+
+.view-btn:hover,
+.view-btn[aria-expanded='true'] {
+  border-color: var(--border-strong);
+  background: var(--surface-3);
+}
+
+.view-btn .chevron {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 120ms;
+}
+
+.view-btn[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+.view-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 290px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.view-list[hidden] {
+  display: none;
+}
+
+.view-list [role='menuitemradio'] {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  column-gap: 8px;
+  align-items: center;
+  text-align: left;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  padding: 7px 12px 7px 8px;
+  cursor: pointer;
+}
+
+.view-list [role='menuitemradio']::before {
+  content: '';
+  grid-row: 1 / span 2;
+  width: 6px;
+  height: 6px;
+  justify-self: center;
+  border-radius: 50%;
+}
+
+.view-list [role='menuitemradio'][aria-checked='true']::before {
+  background: var(--accent);
+}
+
+.view-list [role='menuitemradio']:hover,
+.view-list [role='menuitemradio']:focus-visible {
+  background: var(--surface-3);
+  outline: none;
+}
+
+.view-item-name {
+  font-weight: 600;
+}
+
+.view-item-hint {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .topbar {
+      padding: 12px 16px;
+    }
+
+  .keys {
+      display: none;
+    }
+
+  .topbar {
+      grid-template-columns: minmax(0, auto) auto 1fr; /* the shortcuts are hidden; Settings sits at the end */
+    }
+
+  .topbar {
+      gap: 12px;
+    }
+
+  .brand {
+      min-width: 0;
+      font-size: 15px;
+      gap: 8px;
+    }
+
+  .brand span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+  .logo {
+      flex: none;
+      width: 24px;
+      height: 24px;
+    }
+}

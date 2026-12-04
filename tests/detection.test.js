@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { CHORDS, CHORD_MAP } from '../js/chords.js';
-import { magnitudeSpectrum } from '../js/fft.js';
-import { bandLevelDb, judgeChroma, STRICTNESS } from '../js/chroma.js';
+import { CHORDS, CHORD_MAP } from '../src/lib/chords.js';
+import { magnitudeSpectrum } from '../src/lib/fft.js';
+import { bandLevelDb, judgeChroma, STRICTNESS } from '../src/lib/chroma.js';
 import { sine } from './synth.js';
 import { SR, VARIANTS, chromaOf, heardOf, judgeFull, templates } from './strums.js';
 

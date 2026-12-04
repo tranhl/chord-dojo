@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { ChordPicker } from '../js/picker.js';
+import { ChordPicker } from '../src/lib/picker.js';
 import { mulberry32 } from './synth.js';
 
 test('shuffle never repeats a chord back to back and covers the pool each round', () => {

@@ -58,9 +58,14 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - uses: actions/configure-pages@v6
       - name: Build site
-        run: scripts/build-pages.sh _site
+        run: npm run build
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

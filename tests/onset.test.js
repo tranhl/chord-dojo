@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
-import { CHORD_MAP } from '../js/chords.js';
-import { magnitudeSpectrum } from '../js/fft.js';
-import { bandLevelDb } from '../js/chroma.js';
-import { OnsetDetector } from '../js/listener.js';
+import { CHORD_MAP } from '../src/lib/chords.js';
+import { magnitudeSpectrum } from '../src/lib/fft.js';
+import { bandLevelDb } from '../src/lib/chroma.js';
+import { OnsetDetector } from '../src/lib/listener.js';
 import { strum, mulberry32 } from './synth.js';
 
 const SR = 48000;

@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "chord-dojo",
-      "runtimeExecutable": "python3",
-      "runtimeArgs": ["serve.py", "8765"],
+      "runtimeExecutable": "devbox",
+      "runtimeArgs": ["run", "--", "npx", "vite", "--port", "8765", "--strictPort"],
       "port": 8765,
       "autoPort": false
     }

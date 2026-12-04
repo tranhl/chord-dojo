@@ -1,0 +1,60 @@
+/* Chord charts. */
+
+.cd-string,
+.cd-fret {
+  stroke: #5b6375;
+  stroke-width: 1;
+}
+
+.cd-nut {
+  stroke: var(--text);
+  stroke-width: 4;
+}
+
+.cd-dot,
+.cd-barre {
+  fill: var(--text);
+}
+
+.cd-dot.root {
+  fill: var(--accent);
+}
+
+.cd-open {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.4;
+}
+
+.cd-open.root {
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+
+.cd-mute {
+  stroke: var(--faint);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.chord-diagram text {
+  font-family: inherit;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.cd-finger {
+  fill: var(--bg);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.cd-label {
+  fill: var(--faint);
+  font-size: 8px;
+}
+
+.cd-base {
+  fill: var(--muted);
+  font-size: 8px;
+}

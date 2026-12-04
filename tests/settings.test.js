@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { loadSettings } from '../js/settings.js';
+import { loadSettings } from '../src/lib/settings.js';
 
 const saved = (settings) => {
   vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(settings) });

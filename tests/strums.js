@@ -1,6 +1,6 @@
-import { CHORDS } from '../js/chords.js';
-import { magnitudeSpectrum } from '../js/fft.js';
-import { analyseSpectrum, buildTemplates, judgeChroma, spectrumToChroma, STRICTNESS } from '../js/chroma.js';
+import { CHORDS } from '../src/lib/chords.js';
+import { magnitudeSpectrum } from '../src/lib/fft.js';
+import { analyseSpectrum, buildTemplates, judgeChroma, spectrumToChroma, STRICTNESS } from '../src/lib/chroma.js';
 import { strum } from './synth.js';
 
 /** Shared by the chord-detection tests: synthesized strums under twelve playing conditions. */

@@ -1,0 +1,306 @@
+/* The Tuner view. */
+
+.tuner-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 20px 24px 48px;
+}
+
+.tuner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 22px 22px;
+}
+
+.tuner-top {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tuner-tuning {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tuner-note {
+  display: flex;
+  align-items: baseline;
+  margin-top: 6px;
+  line-height: 1;
+  font-weight: 750;
+}
+
+.tuner-name {
+  font-size: 112px;
+  letter-spacing: -0.03em;
+  transition: color 120ms;
+}
+
+.tuner-octave {
+  min-width: 0.6em;
+  margin-left: 4px;
+  font-size: 34px;
+  color: var(--muted);
+}
+
+.tuner.idle .tuner-name {
+  color: var(--faint);
+}
+
+.tuner-name.empty {
+  font-weight: 300;
+}
+
+.tuner.in-tune .tuner-name {
+  color: var(--good);
+}
+
+.tuner-hz {
+  font-size: 14px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.gauge {
+  position: relative;
+  align-self: stretch;
+  height: 64px;
+  margin-top: 12px;
+}
+
+.gauge-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 45%;
+  width: 10%;
+  border-radius: 6px;
+  background: var(--good-soft);
+}
+
+.gauge-ticks .tick {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 12px;
+  background: var(--border-strong);
+}
+
+.gauge-ticks .tick.major {
+  width: 2px;
+  height: 22px;
+  margin-left: -1px;
+  background: var(--muted);
+}
+
+/* Spans the gauge, so translating it by a percentage moves the needle across the scale. */
+.gauge-needle {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc((var(--pos, 0.5) - 0.5) * 100%));
+  transition: transform 90ms linear;
+}
+
+.gauge-needle span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.gauge-needle.pinned span {
+  opacity: 0.55; /* off the scale */
+}
+
+.tuner.in-tune .gauge-needle span {
+  background: var(--good);
+}
+
+.tuner.idle .gauge-needle span {
+  background: var(--faint);
+  opacity: 0.5;
+}
+
+.gauge-scale {
+  position: relative;
+  align-self: stretch;
+  height: 16px;
+  font-size: 12px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.gauge-scale span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.gauge-scale span:nth-child(1) {
+  left: 0;
+  transform: none;
+}
+
+.gauge-scale span:nth-child(2) {
+  left: 25%;
+}
+
+.gauge-scale span:nth-child(3) {
+  left: 50%;
+}
+
+.gauge-scale span:nth-child(4) {
+  left: 75%;
+}
+
+.gauge-scale span:nth-child(5) {
+  right: 0;
+  transform: none;
+}
+
+.tuner-readout {
+  min-height: 1.5em;
+  margin-top: 8px;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.tuner.idle .tuner-readout {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.tuner.in-tune .tuner-readout {
+  color: var(--good);
+}
+
+.tuner-mic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.strings {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: 1.4fr repeat(6, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.string {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 100ms, border-color 100ms;
+}
+
+.string:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-3);
+}
+
+.string-name {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.string.auto .string-name {
+  font-size: 15px;
+}
+
+.string-note {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.string.target {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.string[aria-pressed='true'] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+.string[aria-pressed='true'] .string-note {
+  color: inherit;
+  opacity: 0.7;
+}
+
+.string.tuned::after {
+  content: '✓';
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--good);
+}
+
+.tuner-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tuner-mic-on {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (max-width: 600px) {
+  .tuner-view {
+      padding: 14px 12px 32px;
+      gap: 12px;
+    }
+
+  .tuner {
+      padding: 16px 14px 18px;
+    }
+
+  .tuner-name {
+      font-size: 88px;
+    }
+
+  .strings {
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+  .string.auto {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      gap: 8px;
+      padding: 8px;
+    }
+}

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { CHORD_MAP } from '../js/chords.js';
-import { BuzzAnalyser, BUZZ_SENSITIVITY, LEARNING_THRESHOLD_DB, buzzThreshold, median } from '../js/buzz.js';
+import { CHORD_MAP } from '../src/lib/chords.js';
+import { BuzzAnalyser, BUZZ_SENSITIVITY, LEARNING_THRESHOLD_DB, buzzThreshold, median } from '../src/lib/buzz.js';
 import { strum } from './synth.js';
 
 const SR = 48000;

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { CHORDS } from '../js/chords.js';
-import { describeStrings } from '../js/chroma.js';
+import { CHORDS } from '../src/lib/chords.js';
+import { describeStrings } from '../src/lib/chroma.js';
 import { VARIANTS, heardOf, judgeFull, templates } from './strums.js';
 
 test('a chord with a string left out is rejected', () => {
