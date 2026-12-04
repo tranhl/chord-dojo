@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { CHORDS } from '../src/lib/chords.js';
-import { STRICTNESS, voicingChecks, withTone } from '../src/lib/chroma.js';
+import { CHORDS, STRING_MIDI } from '../src/lib/chords.js';
+import { describeStrings, STRICTNESS, voicingChecks, withTone } from '../src/lib/chroma.js';
 import { DistortionMeter } from '../src/lib/distortion.js';
 import { heardOf, judgeFull, templates } from './strums.js';
 
@@ -84,6 +84,57 @@ test('the distortion meter tells clean, distorted and heavy apart, and a wrong n
   const topOff = (chord) => chord.frets.map((f, s) => (s === chord.frets.findLastIndex((x) => x >= 0) ? f + 1 : f));
   expect([null, 'clean']).toContain(reading(topOff, 0));
   expect(new DistortionMeter().reading, 'nothing heard yet').toBe(null);
+});
+
+test('a string a fret off never reads as distortion, even when distortion of the chord would make its note', () => {
+  // Played clean, the top or bass string a fret off, where that note is one distortion of the
+  // chord would make (see distortionNotes): what the meter reads through each wrong strum,
+  // between strums played right. Like the app, only frames in which the chord is heard count.
+  // A strum as the app hears it, a frame every 40 ms for 1.6 s from the moment it lands:
+  // [seconds in, frames that moment stands for].
+  const strum = [
+    [0.05, 3],
+    [0.15, 2],
+    [0.3, 6],
+    [0.6, 9],
+    [1, 20],
+  ];
+  const warned = {};
+  for (const [label, tone] of [
+    ['clean', {}],
+    ['acoustic body', { body: 1 }],
+  ]) {
+    const meter = new DistortionMeter();
+    const seen = new Set();
+    const wrong = [];
+    for (const chord of CHORDS) {
+      const voicing = voicingOf(chord.id);
+      const sounding = chord.frets.flatMap((f, s) => (f >= 0 ? [s] : []));
+      const right = heardOf(chord.frets, { seed: 7, offset: 0.8, ...tone });
+      for (const string of [sounding[0], sounding[sounding.length - 1]]) {
+        for (const step of [1, -1]) {
+          const fret = chord.frets[string] + step;
+          const note = STRING_MIDI[string] + fret;
+          if (fret < 0 || !voicing.foreign.includes(note) || voicing.distorted.foreign.includes(note)) continue;
+          wrong.push(`${chord.name}, ${describeStrings([string])} ${step > 0 ? 'up' : 'down'} a fret`);
+          for (let i = 0; i < 5; i++) meter.add(right.notes, voicing);
+          const frets = chord.frets.map((f, s) => (s === string ? fret : f));
+          for (const [offset, frames] of strum) {
+            const heard = heardOf(frets, { seed: 7, offset, ...tone });
+            if (!judgeFull(heard, chord.id).chordOk) continue;
+            for (let i = 0; i < frames; i++) {
+              meter.add(heard.notes, voicing);
+              seen.add(meter.reading);
+            }
+          }
+        }
+      }
+    }
+    expect(wrong.length, label).toBeGreaterThan(30);
+    // The strums played right still count: it reads clean in the end.
+    warned[label] = { warned: [...seen].filter((r) => r === 'distorted' || r === 'heavy'), last: meter.reading };
+  }
+  expect(warned).toEqual({ clean: { warned: [], last: 'clean' }, 'acoustic body': { warned: [], last: 'clean' } });
 });
 
 test('an acoustic played clean never reads as distorted: not its body thumping as each strum lands, nor an open string ringing along', () => {
