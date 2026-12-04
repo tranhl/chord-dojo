@@ -47,6 +47,12 @@
         <kbd>Space</kbd> start / stop <span class="sep"></span> <kbd>H</kbd> chart <span class="sep"></span>
         <kbd>↑</kbd><kbd>↓</kbd> time <span class="sep"></span> <kbd>→</kbd> skip (practice)
       </p>
+      <button type="button" class="btn icon ghost settings-btn" id="settingsBtn" aria-label="Settings" aria-haspopup="dialog" title="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.4" stroke-width="3.2" stroke-dasharray="3.3 3.3" />
+          <circle cx="12" cy="12" r="5.9" stroke-width="3.4" />
+        </svg>
+      </button>
     </header>
 
     <div class="tone-alert" id="toneAlert" role="status" hidden>
@@ -111,14 +117,6 @@
               <label class="toggle" title="Chord chart (H)"><input type="checkbox" id="showChart" /><span>Chart</span></label>
               <label class="toggle" title="The next chord, waiting to the right"><input type="checkbox" id="showNext" /><span>Next</span></label>
             </div>
-          </div>
-          <div class="control-actions">
-            <button type="button" class="btn icon settings-btn" id="settingsBtn" aria-label="Settings" aria-haspopup="dialog" title="Settings">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="8.4" stroke-width="3.2" stroke-dasharray="3.3 3.3" />
-                <circle cx="12" cy="12" r="5.9" stroke-width="3.4" />
-              </svg>
-            </button>
           </div>
         </section>
 
@@ -323,7 +321,7 @@
         </div>
         <p class="hint">
           Play one string at a time and let it ring. The tuner picks the nearest string; choose one yourself to tune a
-          string that is far off. The noise gate is in the trainer's Settings (⚙).
+          string that is far off. The noise gate is in Settings (⚙, top right).
         </p>
       </section>
     </main>

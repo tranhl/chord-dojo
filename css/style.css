@@ -63,7 +63,7 @@ p {
 
 .topbar {
   display: grid;
-  grid-template-columns: auto auto 1fr;
+  grid-template-columns: auto auto 1fr auto;
   align-items: center;
   gap: 16px 24px;
   padding: 14px 24px;
@@ -943,14 +943,6 @@ select {
   font-size: 16px;
 }
 
-/* Settings and Start stay together at the end of the bar. */
-.control-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-left: auto;
-}
-
 .start {
   flex: none;
   min-width: 150px;
@@ -1022,8 +1014,11 @@ select {
 
 .settings-btn {
   position: relative;
-  width: 46px;
-  height: 46px;
+  width: 40px;
+  height: 40px;
+  margin: -4px -6px -4px 0;
+  justify-self: end;
+  border-color: transparent;
   color: var(--muted);
 }
 
@@ -1048,7 +1043,7 @@ select {
   height: 8px;
   border-radius: 50%;
   background: var(--bad);
-  box-shadow: 0 0 0 2px var(--surface-2);
+  box-shadow: 0 0 0 2px var(--bg);
 }
 
 .start svg {
@@ -2600,10 +2595,6 @@ select {
     flex: 1;
   }
 
-  .control-actions {
-    align-self: flex-end;
-  }
-
   .ready-title {
     font-size: 28px;
   }
@@ -2620,8 +2611,7 @@ select {
 
 @media (max-width: 600px) {
   .topbar {
-    grid-template-columns: minmax(0, auto) auto;
-    justify-content: start;
+    grid-template-columns: minmax(0, auto) auto 1fr; /* the shortcuts are hidden; Settings sits at the end */
   }
 
   .topbar {

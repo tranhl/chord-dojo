@@ -48,8 +48,8 @@ Pages serves over `https://`, so the microphone works there. In the repository's
 - **30 open chords** with finger numbers and highlighted root notes: major, minor, 7, m7, maj7, sus2/sus4 and add9. There are presets (Beginner 8, CAGED, G·C·D·Em, 7ths, All).
 - **Runs**: 8, 16, 24 or 32 chords per run, or endless. No chord is shown until you press Start: between runs the stage shows what the next run will be. A run stops by itself after its last chord, and the stage shows how it went at a glance: accuracy, average change time (and whether it beat your last run), best streak, and a bar for each chord's change time, slowest first, with ✓ / ◷ slow / ✗ marks. The stage shows how far through a run you are. An optional 3-second countdown gives you time to get your hand in place for the first chord; strum it once the countdown ends.
 - **Start / Stop** sits on the stage, under the chord (or `Space`). What the run will be, and what the mode means, is shown there before you start.
-- **Controls**: one bar under the stage holds the mode, the time per chord (Challenge only), the chords per run, what to show (chart, next chord) and **Settings** (⚙).
-- **Settings** (⚙): the microphone: input, level meter, noise gate, strictness, hard mode, and what the mic is hearing. A red dot on the button means the microphone is off.
+- **Controls**: one bar under the stage holds the mode, the time per chord (Challenge only), the chords per run and what to show (chart, next chord).
+- **Settings** (⚙, top right, in every view): the microphone: input, level meter, noise gate, strictness, hard mode, and what the mic is hearing. A red dot on the button means the microphone is off.
 - **Next chord in view**: the next chord waits, faded, to the right of the current one. At each change the chords slide along like a carousel. **Show → Next** turns it off.
 - **Hide the chart** (`H`, or **Show → Chart**) to practise from chord names only.
 - **Sound cues**: a short tone for a right chord and a lower one for a miss, with ticks for the countdown. They're pitched outside the range the mic listens to, so they can play through speakers.

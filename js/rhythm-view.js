@@ -110,7 +110,7 @@ export class RhythmView {
     const mic = await this.getMic();
     this.starting = false;
     if (!mic) {
-      this.setStatus('Rhythm mode needs the microphone to hear you play. Open Settings (⚙) on the Chords tab to try again.');
+      this.setStatus('Rhythm mode needs the microphone to hear you play. Open Settings (⚙, top right) to try again.');
       return;
     }
     const { settings } = this;
