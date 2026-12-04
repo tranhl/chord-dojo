@@ -16,6 +16,7 @@ import './styles/history.css';
 import './styles/tone.css';
 import './styles/rhythm.css';
 import './styles/tuner.css';
+import './styles/learn.css';
 import './styles/settings.css';
 import './styles/intro.css';
 

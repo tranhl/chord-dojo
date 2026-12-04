@@ -48,11 +48,35 @@ kbd {
 }
 
 body[data-view='tuner'] .keys,
-body[data-view='rhythm'] .keys {
+body[data-view='rhythm'] .keys,
+body[data-view='learn'] .keys {
   visibility: hidden; /* the Chords tab's shortcuts */
 }
 
-/* The view picker: a button naming the current view, opening a menu of all three. */
+/* In a lesson: the way back to the Learn path. */
+.crumb {
+  justify-self: start;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.crumb:hover {
+  color: var(--accent);
+}
+
+.crumb span {
+  color: var(--faint);
+}
+
+/* The view picker: a button naming the current view, opening a menu of the others. */
 .view-menu {
   position: relative;
 }
@@ -185,6 +209,11 @@ body[data-view='rhythm'] .keys {
 
   .keys {
       display: none;
+    }
+
+  .crumb {
+      grid-column: 1 / -1;
+      grid-row: 2;
     }
 
   .topbar {

@@ -2,6 +2,7 @@
  * Every frame the microphone hears (see MicListener), and where it goes: calibration and the
  * intro always; then the view on show.
  */
+import { basics, BASICS } from './basics.svelte.js';
 import { intro } from './intro.svelte.js';
 import { live } from './live.svelte.js';
 import { mic } from './mic.svelte.js';
@@ -19,6 +20,10 @@ export function routeFrame(frame) {
     return;
   }
   mic.showLevel(frame);
+  if (navigation.view === 'learn') {
+    if (navigation.lesson === BASICS) basics.frame(frame);
+    return;
+  }
   const rhythmView = navigation.view === 'rhythm';
   tone.frame(frame, rhythmView ? rhythm.chordAt(frame) : trainer.phase === 'playing' ? trainer.chordId : null);
   if (rhythmView) {

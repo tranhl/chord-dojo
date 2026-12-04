@@ -2,6 +2,7 @@
 <script>
   import { flushSync } from 'svelte';
   import { VIEWS, navigation } from '../state/navigation.svelte.js';
+  import { BASICS } from '../state/basics.svelte.js';
   import { mic } from '../state/mic.svelte.js';
   import Logo from './Logo.svelte';
 
@@ -10,6 +11,7 @@
   const ITEMS = {
     trainer: { id: 'tabTrainer', name: 'Chords', hint: 'Fast changes against the clock' },
     rhythm: { id: 'tabRhythm', name: 'Rhythm', hint: 'Strum progressions to a metronome' },
+    learn: { id: 'tabLearn', name: 'Learn', hint: 'Barre chords, one idea at a time' },
   };
 
   let open = $state(false);
@@ -30,7 +32,8 @@
 
   function pick(view) {
     closeMenu();
-    if (view !== navigation.view) navigation.show(view); // from the tuner, even the menu's own view
+    // From the tuner, even the menu's own view; from a lesson, Learn goes back to the path.
+    if (view !== navigation.view || navigation.lesson) navigation.show(view);
   }
 
   function onButtonKey(event) {
@@ -57,6 +60,9 @@
 
   const failed = $derived(mic.state === 'failed');
   const tuning = $derived(navigation.view === 'tuner');
+  // In a lesson, the way back to the Learn path stands where the Chords view's keys do.
+  const LESSON_NAMES = { [BASICS]: '0 How they work' };
+  const lesson = $derived(navigation.view === 'learn' && navigation.lesson ? LESSON_NAMES[navigation.lesson] : null);
 </script>
 
 <svelte:document
@@ -113,10 +119,14 @@
       {/each}
     </div>
   </nav>
-  <p class="keys">
-    <kbd>Space</kbd> start / stop <span class="sep"></span> <kbd>H</kbd> chart <span class="sep"></span>
-    <kbd>↑</kbd><kbd>↓</kbd> time <span class="sep"></span> <kbd>→</kbd> skip (practice)
-  </p>
+  {#if lesson}
+    <a class="crumb" id="lessonCrumb" href="#learn">Barre chords <span aria-hidden="true">/</span> {lesson}</a>
+  {:else}
+    <p class="keys">
+      <kbd>Space</kbd> start / stop <span class="sep"></span> <kbd>H</kbd> chart <span class="sep"></span>
+      <kbd>↑</kbd><kbd>↓</kbd> time <span class="sep"></span> <kbd>→</kbd> skip (practice)
+    </p>
+  {/if}
   <div class="top-actions">
     <button
       type="button"

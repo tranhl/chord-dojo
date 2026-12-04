@@ -1,5 +1,5 @@
 <!--
-  The page: the top bar, the three views, Settings and the intro; and what happens page-wide
+  The page: the top bar, the views, Settings and the intro; and what happens page-wide
   (keyboard shortcuts, starting the audio, letting the microphone go while the player is away).
 -->
 <script>
@@ -20,6 +20,7 @@
   import IntroDialog from './components/IntroDialog.svelte';
   import ToneAlert from './components/ToneAlert.svelte';
   import TopBar from './components/TopBar.svelte';
+  import LearnView from './components/learn/LearnView.svelte';
   import RhythmView from './components/rhythm/RhythmView.svelte';
   import SettingsDialog from './components/settings/SettingsDialog.svelte';
   import TrainerView from './components/trainer/TrainerView.svelte';
@@ -145,6 +146,7 @@
 <ToneAlert />
 <TrainerView />
 <RhythmView />
+<LearnView />
 <TunerView />
 <SettingsDialog />
 <IntroDialog />

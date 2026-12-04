@@ -67,6 +67,7 @@
     <ul class="intro-views">
       <li><strong>Chords</strong> Play each chord as it comes up, against the clock or at your own pace.</li>
       <li><strong>Rhythm</strong> Strum chord progressions in time with a metronome.</li>
+      <li><strong>Learn</strong> Barre chords, one idea at a time, with the app listening along.</li>
       <li><strong>Tuner</strong> Get in tune before you start.</li>
     </ul>
     <div class="intro-actions">

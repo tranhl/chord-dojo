@@ -14,7 +14,7 @@
     },
   };
 
-  const key = $derived(navigation.view === 'tuner' ? null : tone.alert);
+  const key = $derived(navigation.view === 'tuner' || navigation.view === 'learn' ? null : tone.alert); // no chord to judge distortion by there
   const alert = $derived(key ? ALERTS[key] : null);
 </script>
 

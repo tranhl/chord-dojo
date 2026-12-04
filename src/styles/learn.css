@@ -1,0 +1,742 @@
+/* The Learn view: the path, and lesson 0 with its listening bar. */
+
+.learn-view {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 36px 24px 64px;
+}
+
+.learn-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kicker,
+.field-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.field-label {
+  font-size: 11px;
+}
+
+.learn-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+.learn-title.small {
+  font-size: 56px;
+}
+
+.learn-lede {
+  margin: 0;
+  max-width: 700px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.interactive-tag {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px;
+  border: 2px solid var(--good);
+  color: var(--good);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.interactive-tag span {
+  width: 8px;
+  height: 8px;
+  background: var(--good);
+}
+
+/* A heavy check mark (Check.svelte). */
+.check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: square;
+}
+
+/* The path. */
+.step-no {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--border);
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.step-no.done {
+  border-color: var(--good);
+  color: var(--good);
+}
+
+.start-here {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+  padding: 20px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+}
+
+.start-here.featured {
+  border-color: var(--text);
+  box-shadow: var(--lift-accent);
+}
+
+.start-here.featured .step-no {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.start-text {
+  flex: 1 1 420px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.start-here h2,
+.lesson-card h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.start-text p,
+.lesson-card p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.slide-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+}
+
+.slide-chips span {
+  padding: 2px 8px;
+  border: 2px solid var(--border);
+}
+
+.slide-chips span.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.lesson-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.lesson-status.good {
+  color: var(--good);
+}
+
+.lesson-status .check {
+  width: 16px;
+  height: 16px;
+}
+
+.lesson-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.lesson-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+}
+
+.lesson-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lesson-meta {
+  margin-top: auto;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+/* Lesson 0. */
+.lesson-part {
+  scroll-margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 28px;
+  padding: 24px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+}
+
+/* The part on screen: the hero's bone frame and yellow shadow. */
+.lesson-part.current {
+  border-color: var(--text);
+  box-shadow: var(--lift-accent);
+}
+
+.part-2,
+.part-3 {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.part-2 .part-text,
+.part-3 .part-text {
+  flex: none;
+}
+
+.part-text {
+  flex: 1 1 380px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 760px;
+}
+
+.part-text h2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.part-text p {
+  margin: 0;
+}
+
+.part-no {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: inline-grid;
+  place-items: center;
+  margin-right: 10px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.play-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.play-row .spacer {
+  flex: 1;
+}
+
+.play-prompt {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 2px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.fingers {
+  display: inline-flex;
+  gap: 4px;
+}
+
+/* A finger, drawn as the chart draws it: a bone dot, yellow where it holds the root. */
+.finger {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.finger.root {
+  background: var(--accent);
+}
+
+.finger.small {
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+}
+
+.heard-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px 0 10px;
+  background: var(--good);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.heard-badge.large {
+  height: 44px;
+  font-size: 14px;
+}
+
+.part-charts {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.part-charts figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.part-charts figcaption {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.chart-arrow {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+/* Part 2: the shape, moved along the neck. */
+.shape-slide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 32px;
+}
+
+.slide-shape {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.slide-name {
+  flex: 0 0 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.slide-chord {
+  font-family: var(--font-display);
+  font-size: 96px;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+
+.slide-where {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.slide-where > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+}
+
+.slide-frets {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fret-picker {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.fret-picker button {
+  height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  border: 2px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.fret-picker button:hover {
+  border-color: var(--text);
+}
+
+.fret-picker button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.fp-note {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.fp-fret {
+  font-size: 10px;
+  opacity: 0.75;
+}
+
+.slide-frets .hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* The E shape's chart (ShapeChart.svelte). */
+.shape-chart {
+  flex: none;
+  overflow: visible;
+}
+
+.shape-chart.small {
+  width: 168px;
+}
+
+.shape-chart.large {
+  width: 270px;
+}
+
+.sc-string,
+.sc-fret {
+  stroke: var(--faint);
+  stroke-width: 1.2;
+}
+
+.sc-string {
+  stroke: var(--muted);
+}
+
+.sc-nut {
+  stroke: var(--text);
+  stroke-width: 5;
+}
+
+.sc-bar,
+.sc-dot {
+  fill: var(--text);
+}
+
+.sc-dot.root {
+  fill: var(--accent);
+}
+
+.sc-open {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.6;
+}
+
+.sc-open.root {
+  stroke: var(--accent);
+}
+
+.shape-chart text {
+  font-family: var(--font-ui);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.sc-finger {
+  fill: var(--bg);
+  font-size: 8.5px;
+  font-weight: 800;
+}
+
+.sc-name,
+.sc-base {
+  fill: var(--muted);
+  font-size: 8px;
+}
+
+.sc-base {
+  font-weight: 700;
+}
+
+/* The listening bar, floating at the foot of the lesson. */
+.lesson-bar {
+  position: sticky;
+  bottom: 20px;
+  z-index: 5;
+  align-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  max-width: 100%;
+  padding: 10px 12px 10px 16px;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  box-shadow: 6px 6px 0 var(--border);
+}
+
+.lesson-bar.listening {
+  border-color: var(--good);
+  box-shadow: 6px 6px 0 var(--good);
+}
+
+.lb-status {
+  flex: 0 1 auto;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.lb-mic {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+}
+
+.lb-state {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.listening .lb-mic {
+  stroke: var(--good);
+}
+
+.listening .lb-state {
+  color: var(--good);
+}
+
+.lb-level {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 18px;
+}
+
+.lb-level span {
+  width: 4px;
+  background: var(--border);
+}
+
+.lb-level span.lit {
+  background: var(--good);
+}
+
+.lb-heard {
+  max-width: 46ch;
+  font-size: 13px;
+}
+
+.lb-parts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 16px;
+  border-left: 2px solid var(--border);
+}
+
+.lb-parts button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lb-parts button:hover:not(:disabled) {
+  border-color: var(--text);
+}
+
+.lb-parts button:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+.lb-parts button.played {
+  border-color: var(--good);
+  color: var(--good);
+}
+
+.lb-parts button[aria-current='step'] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+@media (max-width: 900px) {
+  .lesson-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .learn-view {
+    padding: 24px 16px 48px;
+  }
+
+  .learn-title,
+  .learn-title.small {
+    font-size: 40px;
+  }
+
+  .lesson-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lesson-part {
+    padding: 18px;
+  }
+
+  .part-charts {
+    gap: 10px;
+  }
+
+  .shape-chart.small {
+    width: 130px;
+  }
+
+  .shape-chart.large {
+    width: 160px;
+  }
+
+  .slide-shape {
+    gap: 14px;
+  }
+
+  .slide-name {
+    flex: 0 1 auto;
+  }
+
+  .slide-chord {
+    font-size: 72px;
+  }
+
+  .fret-picker {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  /* The bar keeps to two short rows: what is heard, then the parts. */
+  .lesson-bar {
+    gap: 10px;
+    padding: 8px 10px;
+  }
+
+  .lb-state {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .lb-status {
+    gap: 10px;
+  }
+
+  .lb-parts {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .lb-parts button {
+    width: 34px;
+    height: 34px;
+  }
+}
