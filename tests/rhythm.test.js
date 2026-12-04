@@ -13,10 +13,14 @@ import {
   currentProgression,
   gradeStrum,
   matchStrums,
+  maxBpm,
   nextStrum,
+  patternText,
   planRun,
+  regrid,
   timingSummary,
 } from '../src/lib/rhythm.js';
+import { counts, slotLabel } from '../src/components/rhythm/text.js';
 import { amp, strum } from './synth.js';
 
 const SR = 48000;
@@ -222,4 +226,105 @@ test("the settings' pattern and progression: a preset, or the player's own", () 
     [4, 'D'],
     [7, 'U'],
   ]);
+});
+
+/** A pattern written as text, one character a slot: 'D·DU'. */
+const slotsOf = (text) => [...text].map((c) => (c === '·' ? null : c));
+
+test('a pattern in sixteenths is laid out a quarter of a beat a slot', () => {
+  const every = currentPattern({ pattern: CUSTOM, customPattern: slotsOf('DDDDDDDDDDDDDDDD') });
+  const plan = planRun({ progression: progression('pop'), pattern: every, bpm: 60, repeats: 1 });
+  expect(plan.slot).toBe(0.25);
+  expect(plan.strums.length).toBe(4 * 16);
+  // Bar 2: every slot, 1 e & a 2 e & a …, a quarter of a second apart from its downbeat at 4 s.
+  expect(plan.strums.filter((s) => s.bar === 1).map((s) => [s.slot, s.at])).toEqual(
+    Array.from({ length: 16 }, (_, i) => [i, 4 + i * 0.25]),
+  );
+
+  const funk = currentPattern({ pattern: CUSTOM, customPattern: slotsOf('DU·U·UD·D··U·UDU') });
+  expect(funk.label).toBe('Custom (DU·U·UD·D··U·UDU)');
+  const strums = planRun({ progression: progression('pop'), pattern: funk, bpm: 60 }).strums.filter((s) => s.bar === 0);
+  expect(strums.map((s) => [s.slot, s.at, s.dir])).toEqual([
+    [0, 0, 'D'],
+    [1, 0.25, 'U'],
+    [3, 0.75, 'U'],
+    [5, 1.25, 'U'],
+    [6, 1.5, 'D'],
+    [8, 2, 'D'],
+    [11, 2.75, 'U'],
+    [13, 3.25, 'U'],
+    [14, 3.5, 'D'],
+    [15, 3.75, 'U'],
+  ]);
+});
+
+test('sixteenths go half as fast as eighths, and a pattern moves between the two', () => {
+  expect(maxBpm(pattern('eighths'))).toBe(140);
+  expect(maxBpm({ slots: slotsOf('D···············') })).toBe(70);
+  // At their fastest, sixteenths are as far apart as eighths at theirs.
+  const sixteenth = planRun({ progression: progression('pop'), pattern: { slots: Array(16).fill('D') }, bpm: 70 }).slot;
+  expect(sixteenth).toBeCloseTo(planRun({ progression: progression('pop'), pattern: pattern('eighths'), bpm: 140 }).slot, 10);
+
+  const folk = pattern('folk').slots;
+  expect(patternText(regrid(folk, 16))).toBe('D···D·U···U·D·U·');
+  expect(regrid(regrid(folk, 16), 8)).toEqual(folk);
+  expect(patternText(regrid(slotsOf('DUUDDUUDDUUDDUUD'), 8))).toBe('DUDUDUDU'); // the e and a dropped
+});
+
+test('slots are counted 1 & 2 & in eighths, 1 e & a in sixteenths', () => {
+  expect(counts(8).map((c) => c.count).join(' ')).toBe('1 & 2 & 3 & 4 &');
+  expect(counts(16).map((c) => c.count).join(' ')).toBe('1 e & a 2 e & a 3 e & a 4 e & a');
+  expect(counts(16).filter((c) => c.beat).map((c) => c.count)).toEqual(['1', '2', '3', '4']);
+  expect(counts(16).slice(4, 8).map((c, i) => slotLabel(c, [null, 'D', 'U', 'D'][i]))).toEqual([
+    '2: rest',
+    '2 e: down',
+    '2 and: up',
+    '2 a: down',
+  ]);
+  expect(slotLabel(counts(8)[3], 'U')).toBe('2 and: up');
+});
+
+test('strums a sixteenth apart are each judged on their own slot', () => {
+  // At 70 bpm sixteenths are 0.21 s apart, so a strum is within MATCH_WINDOW of its
+  // neighbours' slots too: it still goes to the slot it is nearest.
+  const plan = planRun({ progression: progression('pop'), pattern: { slots: slotsOf('DUDUDUDUDUDUDUDU') }, bpm: 70 });
+  const bar = plan.strums.filter((s) => s.bar === 0);
+  const played = [0.02, -0.04, 0.05, -0.01]; // on 1, e, & and a of each beat: early is −
+  const heard = bar.filter((s) => s.slot !== 6).map((s) => s.at + (s.slot === 11 ? 0.09 : played[s.slot % 4]));
+  const { strums, extras } = matchStrums(bar, heard);
+  expect(extras).toEqual([]);
+  const judged = strums.map((s) => `${counts(16)[s.slot].spoken} ${gradeStrum(s.offset)}`);
+  expect(judged).toEqual([
+    ...['1 tight', '1 e close', '1 and close', '1 a tight'],
+    ...['2 tight', '2 e close', '2 and missed', '2 a tight'],
+    ...['3 tight', '3 e close', '3 and close', '3 a late'],
+    ...['4 tight', '4 e close', '4 and close', '4 a tight'],
+  ]);
+});
+
+test('sixteenths at their fastest: strums on the e and a are heard, a slot apart included', () => {
+  // G then C at 70 bpm, in a pattern with strums on every e and a, some a sixteenth after
+  // the one before (the bar's last into the next bar's first too). Every strum is the whole
+  // chord (as the end-to-end tests' microphone plays them), ringing until the next.
+  // Strums this close (0.21 s, as eighths at 140 bpm) of a chord still ringing are hard
+  // to tell apart, so the odd one is missed; every one heard is timed to its own slot.
+  const pattern16 = currentPattern({ pattern: CUSTOM, customPattern: slotsOf('DU·U·UD·D··U·UDU') });
+  const bpm = maxBpm(pattern16);
+  const plan = planRun({ progression: currentProgression({ progression: CUSTOM, customProgression: ['G', 'C'] }), pattern: pattern16, bpm });
+  const start = 0.5;
+  const events = plan.strums.map((s, i) => ({
+    frets: CHORD_MAP.get(plan.bars[s.bar].chordId).frets,
+    at: start + s.at,
+    until: start + (plan.strums[i + 1]?.at ?? plan.length),
+    level: s.dir === 'U' ? 0.8 : 1,
+    seed: 70 + i,
+  }));
+  const audio = record(events, start + plan.length + 0.3);
+  const { strums, extras } = matchStrums(plan.strums, heardStrums(audio).map((t) => t - start));
+  const heard = strums.filter((s) => s.offset !== null);
+  console.info(`sixteenths at ${bpm} bpm: ${heard.length} of ${strums.length} heard`);
+  expect(extras, 'strums heard that were not played').toEqual([]);
+  expect(heard.filter((s) => s.slot % 2).length, 'strums on an e or a heard').toBeGreaterThanOrEqual(8);
+  expect(heard.length, 'strums heard').toBeGreaterThanOrEqual(strums.length * 0.9);
+  expect(heard.map((s) => gradeStrum(s.offset)).filter((g) => g !== 'tight' && g !== 'close'), 'off the beat').toEqual([]);
 });

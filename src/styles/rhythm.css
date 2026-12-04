@@ -109,6 +109,13 @@
   list-style: none;
 }
 
+/* Sixteenths: a slot each, narrower; on a phone, two rows of eight (half a bar each). */
+.lane.sixteenths {
+  grid-template-columns: repeat(16, 1fr);
+  gap: 4px;
+  max-width: 760px;
+}
+
 .lane .slot {
   display: flex;
   flex-direction: column;
@@ -127,6 +134,10 @@
 
 .lane .strum .arrow {
   color: var(--text);
+}
+
+.lane.sixteenths .arrow {
+  font-size: 24px;
 }
 
 .lane .count {
@@ -250,11 +261,14 @@
   font-weight: 800;
 }
 
+/* At most eight to a row: a busy bar of sixteenths takes two. */
 .bar-strums {
   grid-area: strums;
+  justify-self: end;
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
-  justify-content: flex-end;
+  max-width: calc(8 * 9px + 7 * 4px);
 }
 
 .bar-verdict {
@@ -375,6 +389,15 @@
   gap: 6px;
 }
 
+.strum-edit.sixteenths {
+  grid-template-columns: repeat(16, minmax(0, 44px));
+  gap: 4px;
+}
+
+.strum-hint {
+  margin: 8px 0 0;
+}
+
 .strum-slot {
   display: flex;
   flex-direction: column;
@@ -447,5 +470,15 @@
 
   .lane .arrow {
     font-size: 22px;
+  }
+
+  .lane.sixteenths {
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px 3px;
+  }
+
+  .strum-edit.sixteenths {
+    grid-template-columns: repeat(8, minmax(0, 52px));
+    gap: 6px;
   }
 }

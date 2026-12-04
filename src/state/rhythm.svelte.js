@@ -20,8 +20,10 @@ import {
   currentProgression,
   gradeStrum,
   matchStrums,
+  maxBpm,
   nextStrum,
   planRun,
+  regrid,
   timingSummary,
 } from '../lib/rhythm.js';
 import { ensureAudio } from './audio.svelte.js';
@@ -54,6 +56,11 @@ class Rhythm {
     return currentPattern(settings);
   }
 
+  /** The fastest the pattern can be played: sixteenths only half as fast as eighths. */
+  get maxBpm() {
+    return maxBpm(this.pattern);
+  }
+
   /** Changes a setting between runs: 'progression', 'pattern', 'bpm' or 'repeats'. */
   set(key, value) {
     if (this.running) return;
@@ -61,6 +68,9 @@ class Rhythm {
     // Picking Custom before making one starts it from what was showing.
     if (key === 'progression' && value === CUSTOM) changes.customProgression = settings.customProgression ?? [...this.progression.chords];
     if (key === 'pattern' && value === CUSTOM) changes.customPattern = settings.customPattern ?? [...this.pattern.slots];
+    // A pattern in sixteenths slows the tempo to what it can be played at.
+    const bpm = Math.min(changes.bpm ?? settings.bpm, maxBpm(currentPattern({ ...settings, ...changes })));
+    if (bpm !== settings.bpm) changes.bpm = bpm;
     updateSettings(changes);
     this.result = null;
     this.progress = 0;
@@ -82,6 +92,13 @@ class Rhythm {
     const slots = [...this.pattern.slots];
     slots[index] = nextStrum(slots[index]);
     settings.customPattern = slots;
+    this.set('pattern', CUSTOM);
+  }
+
+  /** Writes the pattern in eighths or sixteenths (8 or 16 slots a bar), its strums kept where they fall. */
+  setGrid(size) {
+    if (this.running || this.pattern.slots.length === size) return;
+    settings.customPattern = regrid(this.pattern.slots, size);
     this.set('pattern', CUSTOM);
   }
 

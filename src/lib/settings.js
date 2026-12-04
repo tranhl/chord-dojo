@@ -1,7 +1,7 @@
 import { CHORD_MAP, PRESETS } from './chords.js';
 import { STRICTNESS, TONES } from './chroma.js';
 import { BUZZ_SENSITIVITY, BASELINE_MAX_SAMPLES } from './buzz.js';
-import { BPM_MAX, BPM_MIN, BPM_STEP, CUSTOM, MAX_BARS, PATTERNS, PROGRESSIONS, SLOTS_PER_BAR } from './rhythm.js';
+import { BPM_MAX, BPM_MIN, BPM_STEP, CUSTOM, GRIDS, MAX_BARS, PATTERNS, PROGRESSIONS, currentPattern, maxBpm } from './rhythm.js';
 import { storageKey } from './storage.js';
 
 const STORAGE_KEY = storageKey('settings:v1');
@@ -36,15 +36,16 @@ export const DEFAULTS = Object.freeze({
   progression: PROGRESSIONS[0].id, // rhythm mode: a preset's id, or 'custom'
   pattern: 'quarters',
   customProgression: null, // the player's own: chord ids, one a bar
-  customPattern: null, // the player's own: 8 slots of 'D' | 'U' | null
+  customPattern: null, // the player's own: 8 or 16 slots (eighths or sixteenths) of 'D' | 'U' | null
   bpm: 70,
   repeats: 2, // times through the progression
 });
 
 export const REPEAT_OPTIONS = [1, 2, 4];
 
-export function clampBpm(value) {
-  return Math.min(BPM_MAX, Math.max(BPM_MIN, Math.round(value / BPM_STEP) * BPM_STEP));
+/** A tempo the stepper can show: in steps, from BPM_MIN to `max` (the pattern's, see maxBpm). */
+export function clampBpm(value, max = BPM_MAX) {
+  return Math.min(max, Math.max(BPM_MIN, Math.round(value / BPM_STEP) * BPM_STEP));
 }
 
 export function clampTime(value) {
@@ -53,6 +54,8 @@ export function clampTime(value) {
 
 function sanitize(raw) {
   const s = { ...DEFAULTS, ...raw };
+  const pattern = s.pattern === CUSTOM || PATTERNS.some((p) => p.id === s.pattern) ? s.pattern : DEFAULTS.pattern;
+  const customPattern = sanitizePattern(s.customPattern);
   return {
     mode: MODES.includes(s.mode) ? s.mode : DEFAULTS.mode,
     timeLimit: Number.isFinite(s.timeLimit) ? clampTime(s.timeLimit) : DEFAULTS.timeLimit,
@@ -76,10 +79,10 @@ function sanitize(raw) {
     a4: Number.isFinite(s.a4) ? Math.min(A4_MAX, Math.max(A4_MIN, Math.round(s.a4))) : DEFAULTS.a4,
     progression:
       s.progression === CUSTOM || PROGRESSIONS.some((p) => p.id === s.progression) ? s.progression : DEFAULTS.progression,
-    pattern: s.pattern === CUSTOM || PATTERNS.some((p) => p.id === s.pattern) ? s.pattern : DEFAULTS.pattern,
+    pattern,
     customProgression: sanitizeProgression(s.customProgression),
-    customPattern: sanitizePattern(s.customPattern),
-    bpm: Number.isFinite(s.bpm) ? clampBpm(s.bpm) : DEFAULTS.bpm,
+    customPattern,
+    bpm: Number.isFinite(s.bpm) ? clampBpm(s.bpm, maxBpm(currentPattern({ pattern, customPattern }))) : DEFAULTS.bpm,
     repeats: REPEAT_OPTIONS.includes(s.repeats) ? s.repeats : DEFAULTS.repeats,
   };
 }
@@ -91,7 +94,7 @@ function sanitizeProgression(chords) {
 }
 
 function sanitizePattern(slots) {
-  if (!Array.isArray(slots) || slots.length !== SLOTS_PER_BAR) return null;
+  if (!Array.isArray(slots) || !GRIDS.includes(slots.length)) return null;
   return slots.map((dir) => (dir === 'D' || dir === 'U' ? dir : null));
 }
 

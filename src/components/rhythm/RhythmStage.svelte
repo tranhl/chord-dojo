@@ -5,14 +5,16 @@
 <script>
   import { CHORD_MAP } from '../../lib/chords.js';
   import { chordDiagramSVG } from '../../lib/diagram.js';
+  import { SIXTEENTHS } from '../../lib/rhythm.js';
   import { rhythm } from '../../state/rhythm.svelte.js';
   import { settings } from '../../state/settings.svelte.js';
   import RhythmResults from './RhythmResults.svelte';
-  import { ARROWS, COUNTS, barText, slotLabel } from './text.js';
+  import { ARROWS, barText, counts, slotLabel } from './text.js';
 
   const position = $derived(rhythm.running ? rhythm.position : null);
   const done = $derived(!rhythm.running && rhythm.result !== null);
   const pattern = $derived(rhythm.pattern);
+  const labels = $derived(counts(pattern.slots.length));
 
   // The chord for the bar on show (before a run: the first), and the one after it.
   const bars = $derived.by(() => {
@@ -37,7 +39,7 @@
   const slotClass = (i) => {
     const slot = position?.slots[i];
     const strum = slot ? slot.strum : Boolean(pattern.slots[i]);
-    return ['slot', i % 2 ? 'off' : 'on', strum ? 'strum' : '', slot?.now ? 'now' : '', slot?.grade ?? ''].join(' ').trim();
+    return ['slot', labels[i].beat ? 'on' : 'off', strum ? 'strum' : '', slot?.now ? 'now' : '', slot?.grade ?? ''].join(' ').trim();
   };
 </script>
 
@@ -64,10 +66,10 @@
       </div>
       <span class="rhythm-next" id="rhythmNext">{next ? `then ${next.name}` : ''}</span>
     </div>
-    <ol class="lane" id="rhythmLane" aria-label="Strumming pattern, one bar">
-      {#each COUNTS as count, i (i)}
-        <li class={slotClass(i)} aria-label={slotLabel(i, pattern.slots[i])}>
-          <span class="arrow">{ARROWS[pattern.slots[i]] ?? '·'}</span><span class="count">{count}</span>
+    <ol class="lane" class:sixteenths={pattern.slots.length === SIXTEENTHS} id="rhythmLane" aria-label="Strumming pattern, one bar">
+      {#each labels as label, i (i)}
+        <li class={slotClass(i)} aria-label={slotLabel(label, pattern.slots[i])}>
+          <span class="arrow">{ARROWS[pattern.slots[i]] ?? '·'}</span><span class="count">{label.count}</span>
         </li>
       {/each}
     </ol>

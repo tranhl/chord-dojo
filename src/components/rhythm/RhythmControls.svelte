@@ -41,7 +41,7 @@
         id="bpmDown"
         aria-label="Slower"
         disabled={rhythm.running}
-        onclick={() => rhythm.set('bpm', clampBpm(settings.bpm - BPM_STEP))}>−</button
+        onclick={() => rhythm.set('bpm', clampBpm(settings.bpm - BPM_STEP, rhythm.maxBpm))}>−</button
       >
       <output class="time-value" id="bpmValue" aria-labelledby="bpmLabel">{settings.bpm} bpm</output>
       <button
@@ -50,7 +50,7 @@
         id="bpmUp"
         aria-label="Faster"
         disabled={rhythm.running}
-        onclick={() => rhythm.set('bpm', clampBpm(settings.bpm + BPM_STEP))}>+</button
+        onclick={() => rhythm.set('bpm', clampBpm(settings.bpm + BPM_STEP, rhythm.maxBpm))}>+</button
       >
     </div>
   </div>

@@ -2,15 +2,21 @@
 <script>
   import { tick } from 'svelte';
   import { CATEGORIES, CHORDS } from '../../lib/chords.js';
-  import { MAX_BARS } from '../../lib/rhythm.js';
+  import { EIGHTHS, MAX_BARS, SIXTEENTHS } from '../../lib/rhythm.js';
   import { rhythm } from '../../state/rhythm.svelte.js';
-  import { ARROWS, COUNTS, slotLabel } from './text.js';
+  import Segmented from '../Segmented.svelte';
+  import { ARROWS, counts, slotLabel } from './text.js';
 
   const GROUPS = CATEGORIES.map((category) => ({ ...category, chords: CHORDS.filter((c) => c.category === category.id) }));
+  const GRID_OPTIONS = [
+    { value: EIGHTHS, label: 'Eighths' },
+    { value: SIXTEENTHS, label: 'Sixteenths' },
+  ];
 
   let list;
   const chords = $derived(rhythm.progression.chords);
   const slots = $derived(rhythm.pattern.slots);
+  const sixteenths = $derived(slots.length === SIXTEENTHS);
 
   /** Keeps focus in the list after a bar comes or goes. */
   async function focusBar(index) {
@@ -74,22 +80,33 @@
   <div class="build-part">
     <div class="group-head">
       <span class="group-title" id="strumEditLabel">Strums</span>
-      <span class="hint">Tap a slot: down, up or rest</span>
+      <Segmented
+        id="gridSeg"
+        aria-label="Slots a bar"
+        options={GRID_OPTIONS}
+        value={slots.length}
+        disabled={rhythm.running}
+        onpick={(size) => rhythm.setGrid(size)}
+      />
     </div>
-    <div class="strum-edit" id="strumEdit" role="group" aria-labelledby="strumEditLabel">
-      {#each COUNTS as count, i (i)}
+    <div class="strum-edit" class:sixteenths id="strumEdit" role="group" aria-labelledby="strumEditLabel">
+      {#each counts(slots.length) as count, i (i)}
         <button
           type="button"
-          class="strum-slot {i % 2 ? 'off' : 'on'}"
+          class="strum-slot {count.beat ? 'on' : 'off'}"
           class:strum={Boolean(slots[i])}
           data-slot={i}
-          aria-label={slotLabel(i, slots[i])}
+          aria-label={slotLabel(count, slots[i])}
           disabled={rhythm.running}
           onclick={() => rhythm.editStrum(i)}
         >
-          <span class="arrow">{ARROWS[slots[i]] ?? '·'}</span><span class="count">{count}</span>
+          <span class="arrow">{ARROWS[slots[i]] ?? '·'}</span><span class="count">{count.count}</span>
         </button>
       {/each}
     </div>
+    <p class="hint strum-hint" id="strumHint">
+      Tap a slot: down, up or rest.{#if sixteenths}{' '}Sixteenths go up to {rhythm.maxBpm} bpm: any faster, and strums a
+        slot apart come too close together for the app to hear them as two.{/if}
+    </p>
   </div>
 </section>

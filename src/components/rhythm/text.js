@@ -1,16 +1,32 @@
 /** The Rhythm view's words: what went wrong in a bar, and which way the timing leaned. */
 import { describeStrings } from '../../lib/chroma.js';
 import { CHORD_MAP, PITCH_NAMES } from '../../lib/chords.js';
+import { BEATS_PER_BAR } from '../../lib/rhythm.js';
 
-export const COUNTS = ['1', '&', '2', '&', '3', '&', '4', '&'];
+const BETWEEN = { 2: ['&'], 4: ['e', '&', 'a'] }; // what's counted between the beats, in eighths and sixteenths
+const SPOKEN = { '&': 'and' };
+
+/**
+ * A bar's count, slot by slot, for a pattern of `size` slots: 1 & 2 & … or 1 e & a 2 e & a ….
+ * @returns [{ count, beat (whether the slot is on a beat), spoken (for screen readers: '2 and') }]
+ */
+export function counts(size) {
+  const perBeat = size / BEATS_PER_BAR;
+  return Array.from({ length: size }, (_, i) => {
+    const beat = String(Math.floor(i / perBeat) + 1);
+    const count = i % perBeat ? BETWEEN[perBeat][(i % perBeat) - 1] : beat;
+    return { count, beat: count === beat, spoken: count === beat ? beat : `${beat} ${SPOKEN[count] ?? count}` };
+  });
+}
+
 export const ARROWS = { D: '↓', U: '↑' };
 export const DIRECTIONS = { D: 'down', U: 'up' };
 
 /** A time offset in ms, without its sign. */
 export const ms = (seconds) => `${Math.round(Math.abs(seconds) * 1000)} ms`;
 
-/** A slot's name for screen readers: "and: up". */
-export const slotLabel = (i, dir) => `${COUNTS[i] === '&' ? 'and' : COUNTS[i]}: ${DIRECTIONS[dir] ?? 'rest'}`;
+/** A slot's name for screen readers: "2 and: up". @param count one of counts() */
+export const slotLabel = (count, dir) => `${count.spoken}: ${DIRECTIONS[dir] ?? 'rest'}`;
 
 /** What went wrong in a bar, in words. */
 export function barText({ result, detail }) {

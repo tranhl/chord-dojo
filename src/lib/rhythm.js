@@ -5,7 +5,8 @@ import { judgeChroma } from './chroma.js';
  * Rhythm mode: strum a chord progression to a metronome, in a strumming pattern. Each
  * strum is timed against the beat, and each bar's chord is checked string by string.
  *
- * Bars are 4/4, split into 8 eighth-note slots. A pattern says which slots are strummed,
+ * Bars are 4/4, split into slots: 8 eighth notes (1 & 2 & …), or for a pattern of the
+ * player's own, 16 sixteenths (1 e & a 2 e & a …). A pattern says which slots are strummed,
  * and which way: 'D' (down) or 'U' (up). The app can't hear which way you strum, only
  * when, so the arrows are a guide.
  */
@@ -61,11 +62,33 @@ export function currentProgression({ progression, customProgression }) {
   return { id: CUSTOM, label, chords };
 }
 
-export const SLOTS_PER_BAR = 8;
 export const BEATS_PER_BAR = 4;
+/** Slots a bar: eighths or sixteenths. Presets are in eighths. */
+export const EIGHTHS = 8;
+export const SIXTEENTHS = 16;
+export const GRIDS = [EIGHTHS, SIXTEENTHS];
 export const BPM_MIN = 40;
 export const BPM_MAX = 140; // eighths at 140 bpm are 0.21 s apart, just over the strum detector's hold-off
 export const BPM_STEP = 5;
+
+/**
+ * The fastest tempo a pattern can be played at: one where neighbouring slots are no closer
+ * than eighths at BPM_MAX. Any closer, and a strum over the one before, still ringing, is
+ * hard to hear as new. Sixteenths top out at half of it.
+ */
+export function maxBpm({ slots }) {
+  return Math.floor((BPM_MAX * EIGHTHS) / slots.length / BPM_STEP) * BPM_STEP;
+}
+
+/**
+ * The same pattern on a grid of `size` slots, every strum where it falls in the bar:
+ * eighths to sixteenths leaves the e and a of each beat a rest, and sixteenths to eighths
+ * drops the strums on them.
+ */
+export function regrid(slots, size) {
+  const step = slots.length / size;
+  return Array.from({ length: size }, (_, i) => (Number.isInteger(i * step) ? slots[i * step] : null));
+}
 
 /** How far a strum may be from its slot and still count as that slot's strum. */
 export const MATCH_WINDOW = 0.15;
@@ -79,8 +102,8 @@ export const CLOSE = 0.06;
  */
 export function planRun({ progression, pattern, bpm, repeats = 1 }) {
   const beat = 60 / bpm;
-  const slot = (beat * BEATS_PER_BAR) / SLOTS_PER_BAR;
   const barLength = beat * BEATS_PER_BAR;
+  const slot = barLength / pattern.slots.length;
   const chords = Array.from({ length: repeats }, () => progression.chords).flat();
   const bars = chords.map((chordId, index) => ({ index, chordId, start: index * barLength, end: (index + 1) * barLength }));
   const strums = [];

@@ -145,6 +145,92 @@ test('rhythm: a progression and strumming pattern of your own', async ({ page })
   expect(saved).toMatchObject({ progression: 'custom', customProgression: ['G', 'C'], pattern: 'custom' });
 });
 
+test('rhythm: a strumming pattern in sixteenths', async ({ page }) => {
+  await page.addInitScript(seed, { progression: 'custom', customProgression: ['G', 'C'], pattern: 'whole', bpm: 100, repeats: 1 });
+  await openRhythm(page);
+  const slots = page.locator('#strumEdit button');
+  const lane = page.locator('#rhythmLane li');
+  const grid = page.locator('#gridSeg');
+  await expect(grid.getByRole('button', { name: 'Eighths' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(slots).toHaveCount(8);
+
+  // Sixteenths: the preset's strum stays on 1, and the tempo comes down to what sixteenths
+  // can be played at.
+  await grid.getByRole('button', { name: 'Sixteenths' }).click();
+  await expect(grid.getByRole('button', { name: 'Sixteenths' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(slots).toHaveCount(16);
+  await expect(lane).toHaveCount(16);
+  await expect(page.locator('#strumEdit .count')).toHaveText([...'1e&a2e&a3e&a4e&a']);
+  await expect(page.locator('#rhythmPattern')).toHaveValue('custom');
+  await expect(page.locator('#bpmValue')).toHaveText('70 bpm');
+  await expect(page.locator('#strumHint')).toContainText('up to 70 bpm');
+  await page.locator('#bpmUp').click();
+  await expect(page.locator('#bpmValue')).toHaveText('70 bpm');
+
+  // Strums on the e and a: up on the a of 1, down on the e of 2, down on 3, up on the a of
+  // 3, down on the e of 4.
+  for (const [slot, taps] of [[3, 2], [5, 1], [8, 1], [11, 2], [13, 1]]) {
+    for (let n = 0; n < taps; n++) await slots.nth(slot).click();
+  }
+  await expect(slots.nth(0)).toHaveAccessibleName('1: down');
+  await expect(slots.nth(3)).toHaveAccessibleName('1 a: up');
+  await expect(slots.nth(5)).toHaveAccessibleName('2 e: down');
+  await expect(slots.nth(6)).toHaveAccessibleName('2 and: rest');
+  await expect(page.locator('#rhythmLane .strum')).toHaveCount(6);
+
+  const shapes = await page.evaluate(async () => {
+    const { CHORD_MAP } = await import('/src/lib/chords.js');
+    return ['G', 'C'].map((id) => CHORD_MAP.get(id).frets);
+  });
+  await prepareRun(page, shapes);
+  await page.locator('#rhythmStart').click();
+  await expect(grid.getByRole('button', { name: 'Eighths' })).toBeDisabled();
+  await playRun(page);
+
+  const results = page.locator('#rhythmResults');
+  await expect(results).toBeVisible({ timeout: 15_000 });
+  await expect(results).toContainText('Custom (D··U·D··D··U·D··) · 70 bpm');
+  await expect(results).toContainText('12 of 12 heard');
+  await expect(results).toContainText('2/2');
+  await expect(results.locator('.bar-results li').first().locator('.dot')).toHaveCount(6);
+  await expect(results.locator('.bar-results .dot.missed')).toHaveCount(0);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('chord-dojo:settings:v1')));
+  expect(saved).toMatchObject({ pattern: 'custom', bpm: 70, customPattern: [...'D··U·D··D··U·D··'].map((c) => (c === '·' ? null : c)) });
+
+  // Back to eighths: the strums on the e and a go, those on 1 and 3 stay.
+  await grid.getByRole('button', { name: 'Eighths' }).click();
+  await expect(lane).toHaveCount(8);
+  await expect(page.locator('#rhythmLane .strum')).toHaveCount(2);
+  await expect(page.locator('#strumHint')).not.toContainText('Sixteenths');
+});
+
+test('rhythm: a pattern of your own saved in eighths loads as it was', async ({ page }) => {
+  const customPattern = ['D', null, null, 'U', 'D', null, null, 'U'];
+  await page.addInitScript(seed, { progression: 'pop', pattern: 'custom', customPattern, bpm: 120 });
+  await page.goto('/#rhythm');
+  await expect(page.locator('#rhythmPattern')).toHaveValue('custom');
+  await expect(page.locator('#gridSeg [aria-pressed="true"]')).toHaveText('Eighths');
+  await expect(page.locator('#bpmValue')).toHaveText('120 bpm');
+  await expect(page.locator('#rhythmLane li')).toHaveCount(8);
+  await expect(page.locator('#rhythmLane .strum')).toHaveCount(4);
+  await expect(page.locator('#strumEdit .count')).toHaveText([...'1&2&3&4&']);
+  await expect(page.locator('#strumEdit button').nth(3)).toHaveAccessibleName('2 and: up');
+});
+
+test('rhythm: sixteenths fit a phone, in two rows of eight', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.addInitScript(seed, { pattern: 'custom', customPattern: Array(16).fill('D'), bpm: 60 });
+  await page.goto('/#rhythm');
+  await expect(page.locator('#rhythmLane li')).toHaveCount(16);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth), 'page width').toBeLessThanOrEqual(375);
+  for (const slots of ['#rhythmLane li', '#strumEdit button']) {
+    const tops = await page.locator(slots).evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(new Set(tops.slice(0, 8)).size, `${slots}: beats 1 and 2 in a row`).toBe(1);
+    expect(new Set(tops.slice(8)).size, `${slots}: beats 3 and 4 in a row`).toBe(1);
+    expect(tops[8], `${slots}: beats 3 and 4 below`).toBeGreaterThan(tops[0]);
+  }
+});
+
 test('rhythm: a pattern of only rests asks for a strum instead of starting', async ({ page }) => {
   await page.addInitScript(seed, { progression: 'pop', pattern: 'whole' });
   await openRhythm(page);
