@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures.js';
 
-const DRIVE = { drive: 10, cabHz: 4500 }; // high gain (see tests/synth.js)
+const DRIVE = { drive: 10, cabHz: 4500 }; // high gain (see src/common/audio/testing/synth.js)
 
 test('a distorted guitar on the clean tone is noticed, and one click switches the tone', async ({ page, app }) => {
   await page.addInitScript(() =>

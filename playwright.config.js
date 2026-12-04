@@ -27,7 +27,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    // Vite's dev server: the tests also load the app's own modules (and tests/synth.js) by path.
+    // Vite's dev server: the tests also load the app's own modules (and src/common/audio/testing/synth.js) by path.
     command: `npx vite --port ${PORT} --strictPort --bypass-lock`, // even while a dev server of its own runs
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,

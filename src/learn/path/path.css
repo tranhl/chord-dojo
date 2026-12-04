@@ -1,0 +1,177 @@
+/* The Learn path: a card per lesson, with its status, progress and the button to open it. */
+
+.step-no {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--border);
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.step-no.done {
+  border-color: var(--good);
+  color: var(--good);
+}
+
+.start-here {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+  padding: 20px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+}
+
+.start-here.featured {
+  border-color: var(--text);
+  box-shadow: var(--lift-accent);
+}
+
+.start-here.featured .step-no {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.start-text {
+  flex: 1 1 420px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.start-here h2,
+.lesson-card h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.start-text p,
+.lesson-card p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.slide-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+}
+
+.slide-chips span {
+  padding: 2px 8px;
+  border: 2px solid var(--border);
+}
+
+.slide-chips span.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.lesson-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.lesson-status.good {
+  color: var(--good);
+}
+
+.lesson-status .check {
+  width: 16px;
+  height: 16px;
+}
+
+.lesson-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.lesson-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+}
+
+.lesson-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lesson-meta {
+  margin-top: auto;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+/* Lesson 1 on the path: its progress, and the button at the foot of the card. */
+.lesson-card.featured {
+  border-color: var(--text);
+  box-shadow: var(--lift-accent);
+}
+
+.lesson-card.featured .step-no {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.lesson-status.now {
+  color: var(--accent);
+}
+
+.lesson-progress {
+  margin-top: auto;
+  height: 8px;
+  background: var(--surface-3);
+}
+
+.lesson-progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.lesson-progress ~ .lesson-meta {
+  margin-top: 0;
+}
+
+.lesson-open {
+  align-self: flex-start;
+}
+
+@media (max-width: 900px) {
+  .lesson-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .lesson-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

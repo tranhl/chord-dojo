@@ -7,7 +7,7 @@ import { test, expect } from './fixtures.js';
  */
 async function prepareRun(page, shapes) {
   await page.evaluate(async (frets) => {
-    const { planRun, currentPattern, currentProgression } = await import('/src/lib/rhythm.js');
+    const { planRun, currentPattern, currentProgression } = await import('/src/rhythm/rhythm.js');
     const settings = JSON.parse(localStorage.getItem('chord-dojo:settings:v1'));
     const plan = planRun({
       progression: currentProgression(settings),
@@ -54,7 +54,7 @@ test('rhythm: a progression strummed in time scores every strum and every bar', 
   await page.addInitScript(seed, { progression: 'pop', pattern: 'quarters', bpm: 120, repeats: 1 });
   await openRhythm(page);
   const shapes = await page.evaluate(async () => {
-    const { CHORD_MAP } = await import('/src/lib/chords.js');
+    const { CHORD_MAP } = await import('/src/common/chords/chords.js');
     return ['G', 'D', 'Em', 'C'].map((id) => CHORD_MAP.get(id).frets);
   });
   await prepareRun(page, shapes);
@@ -74,7 +74,7 @@ test('rhythm: a bar with a wrong note is called out', async ({ page }) => {
   await page.addInitScript(seed, { progression: 'pop', pattern: 'whole', bpm: 120, repeats: 1 });
   await openRhythm(page);
   const shapes = await page.evaluate(async () => {
-    const { CHORD_MAP } = await import('/src/lib/chords.js');
+    const { CHORD_MAP } = await import('/src/common/chords/chords.js');
     return [...['G', 'D', 'Em'].map((id) => CHORD_MAP.get(id).frets), [-1, 3, 2, 0, 1, 1]]; // C with an F on top
   });
   await prepareRun(page, shapes);
@@ -125,7 +125,7 @@ test('rhythm: a progression and strumming pattern of your own', async ({ page })
   await expect(page.locator('#rhythmLane .strum')).toHaveCount(2);
 
   const shapes = await page.evaluate(async () => {
-    const { CHORD_MAP } = await import('/src/lib/chords.js');
+    const { CHORD_MAP } = await import('/src/common/chords/chords.js');
     return ['G', 'C'].map((id) => CHORD_MAP.get(id).frets);
   });
   await prepareRun(page, shapes);
@@ -179,7 +179,7 @@ test('rhythm: a strumming pattern in sixteenths', async ({ page }) => {
   await expect(page.locator('#rhythmLane .strum')).toHaveCount(6);
 
   const shapes = await page.evaluate(async () => {
-    const { CHORD_MAP } = await import('/src/lib/chords.js');
+    const { CHORD_MAP } = await import('/src/common/chords/chords.js');
     return ['G', 'C'].map((id) => CHORD_MAP.get(id).frets);
   });
   await prepareRun(page, shapes);

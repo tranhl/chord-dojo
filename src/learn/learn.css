@@ -1,0 +1,92 @@
+/* The Learn view: its head, title and type, and the check mark (Check.svelte). */
+
+.learn-view {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 36px 24px 64px;
+}
+
+.learn-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kicker,
+.field-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.field-label {
+  font-size: 11px;
+}
+
+.learn-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+.learn-title.small {
+  font-size: 56px;
+}
+
+.learn-lede {
+  margin: 0;
+  max-width: 700px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.interactive-tag {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px;
+  border: 2px solid var(--good);
+  color: var(--good);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.interactive-tag span {
+  width: 8px;
+  height: 8px;
+  background: var(--good);
+}
+
+/* A heavy check mark (Check.svelte). */
+.check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: square;
+}
+
+@media (max-width: 600px) {
+  .learn-view {
+    padding: 24px 16px 48px;
+  }
+
+  .learn-title,
+  .learn-title.small {
+    font-size: 40px;
+  }
+}

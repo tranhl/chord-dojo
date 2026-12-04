@@ -31,7 +31,7 @@ export const test = base.extend({
       /** The chord on screen: { id, name, frets }, or null. */
       async chord() {
         return page.evaluate(async () => {
-          const { CHORDS } = await import('/src/lib/chords.js');
+          const { CHORDS } = await import('/src/common/chords/chords.js');
           const name = document.getElementById('chordAnnounce').textContent;
           const chord = CHORDS.find((c) => c.name === name);
           return chord ? { id: chord.id, name: chord.name, frets: chord.frets } : null;

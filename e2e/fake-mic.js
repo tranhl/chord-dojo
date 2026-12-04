@@ -1,6 +1,6 @@
 // Runs in the page before the app (see page.addInitScript in fixtures.js). It stands in for
 // the microphone: getUserMedia returns a stream fed from our own AudioContext, and
-// window.fakeMic.strum() plays a synthesized strum (tests/synth.js) into it.
+// window.fakeMic.strum() plays a synthesized strum (src/common/audio/testing/synth.js) into it.
 (() => {
   const SAMPLE_RATE = 48000;
   let ctx = null;
@@ -45,11 +45,11 @@
      * Synthesizes `frets` (low E to high e, -1 = muted) strummed, ready to play(), and
      * returns its id. With `until`, the strings are damped that many seconds after the
      * strum, as fretting fingers lifting for the next chord do. Other options as in
-     * tests/synth.js. Synthesizing takes a while (longer on a slow machine), so a test that
+     * src/common/audio/testing/synth.js. Synthesizing takes a while (longer on a slow machine), so a test that
      * needs strums on time prepares them first.
      */
     async prepare(frets, { until, ...options } = {}) {
-      const { strum } = await import('/tests/synth.js');
+      const { strum } = await import('/src/common/audio/testing/synth.js');
       const { ctx: context } = audio();
       const samples = strum(frets, { sampleRate: SAMPLE_RATE, offset: 0.002, length: SAMPLE_RATE * 2, seed: 7, ...options });
       const buffer = context.createBuffer(1, samples.length, SAMPLE_RATE);

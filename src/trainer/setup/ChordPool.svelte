@@ -1,0 +1,49 @@
+<!-- The Chords card: which chords to practise, picked one by one, by group or from a preset. -->
+<script>
+  import { CATEGORIES, CHORDS } from '../../common/chords/chords.js';
+  import { PRESETS } from './presets.js';
+  import { setPool } from './run-setup.js';
+  import { settings } from '../../settings/settings.svelte.js';
+
+  const GROUPS = CATEGORIES.map((category) => ({ ...category, chords: CHORDS.filter((c) => c.category === category.id) }));
+  const picked = (id) => settings.pool.includes(id);
+
+  function toggleGroup(group) {
+    const ids = group.chords.map((c) => c.id);
+    const allOn = ids.every(picked);
+    setPool(allOn ? settings.pool.filter((id) => !ids.includes(id)) : [...settings.pool, ...ids]);
+  }
+
+  const toggleChord = (id) => setPool(picked(id) ? settings.pool.filter((x) => x !== id) : [...settings.pool, id]);
+</script>
+
+<section class="card" aria-labelledby="chordsHeading">
+  <div class="card-head">
+    <h2 id="chordsHeading">Chords</h2>
+    <span class="hint" id="poolCount">{settings.pool.length} selected</span>
+  </div>
+  <div class="presets" id="presets" role="group" aria-label="Presets">
+    {#each PRESETS as preset (preset.label)}
+      <button type="button" class="chip preset" onclick={() => setPool(preset.chords)}>{preset.label}</button>
+    {/each}
+  </div>
+  <div class="chord-groups" id="chordGroups">
+    {#each GROUPS as group (group.id)}
+      <div class="chord-group">
+        <div class="group-head">
+          <span class="group-title">{group.label}</span>
+          <button type="button" class="link" data-group={group.id} onclick={() => toggleGroup(group)}
+            >{group.chords.every((c) => picked(c.id)) ? 'Clear' : 'All'}</button
+          >
+        </div>
+        <div class="chips" role="group" aria-label="{group.label} chords">
+          {#each group.chords as chord (chord.id)}
+            <button type="button" class="chip" data-id={chord.id} aria-pressed={String(picked(chord.id))} onclick={() => toggleChord(chord.id)}
+              >{chord.name}</button
+            >
+          {/each}
+        </div>
+      </div>
+    {/each}
+  </div>
+</section>

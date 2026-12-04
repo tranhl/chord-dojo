@@ -1,0 +1,32 @@
+/* Cards, the hero frame of each view's main card, and the hint and error text in them. */
+
+.card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  padding: 18px;
+}
+
+/* Each view's main card is the hero: a bone frame with a hard yellow shadow. */
+.stage.card,
+.rhythm-stage.card,
+.tuner.card {
+  border-color: var(--text);
+  box-shadow: var(--lift-accent);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.error {
+  color: var(--bad);
+  font-size: 13px;
+}

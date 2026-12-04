@@ -1,0 +1,507 @@
+/* Lesson 0, barre chords: its three parts, and the E shape's chart (ShapeChart.svelte). */
+
+.lesson-part {
+  scroll-margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 28px;
+  padding: 24px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+}
+
+/* The part on screen: the hero's bone frame and yellow shadow. */
+.lesson-part.current {
+  border-color: var(--text);
+  box-shadow: var(--lift-accent);
+}
+
+.part-2,
+.part-3 {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.part-2 .part-text,
+.part-3 .part-text {
+  flex: none;
+}
+
+.part-text {
+  flex: 1 1 380px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 760px;
+}
+
+.part-text h2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.part-text p {
+  margin: 0;
+}
+
+.part-no {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: inline-grid;
+  place-items: center;
+  margin-right: 10px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.play-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.play-row .spacer {
+  flex: 1;
+}
+
+.play-prompt {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.fingers {
+  display: inline-flex;
+  gap: 4px;
+}
+
+/* A finger, drawn as the chart draws it: a bone dot, yellow where it holds the root. */
+.finger {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.finger.root {
+  background: var(--accent);
+}
+
+.finger.small {
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+}
+
+.heard-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px 0 10px;
+  background: var(--good);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* The chart to play, tagged, with its caption under it. */
+.play-chart {
+  flex: 0 0 auto;
+  align-self: center;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.play-chart figcaption {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.chart-tag {
+  padding: 2px 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.play-note {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Part 2: the shape, moved along the neck. */
+/* Part 2: the shape where it is now, its name, and the frets to move it to. */
+.shape-slide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 32px;
+}
+
+.slide-name {
+  flex: 0 0 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.slide-chord {
+  font-family: var(--font-display);
+  font-size: 96px;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+
+.slide-where {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.slide-where > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+}
+
+.slide-frets {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fret-picker {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.fret-picker button {
+  height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  border: 2px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.fret-picker button:hover {
+  border-color: var(--text);
+}
+
+.fret-picker button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.fp-note {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.fp-fret {
+  font-size: 10px;
+  opacity: 0.75;
+}
+
+.slide-frets .hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Part 3: the shape at two frets with the notes it plays, then the sum of the two questions. */
+.root-examples,
+.root-sum-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.root-charts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 48px;
+}
+
+.root-example {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.root-example figcaption,
+.sum-term {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.root-name {
+  font-family: var(--font-display);
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+
+.root-where,
+.sum-q {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.root-sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.sum-term {
+  min-width: 0;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 2px solid var(--border);
+}
+
+.sum-q {
+  color: var(--text);
+}
+
+.sum-q .part-no {
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+}
+
+.sum-term .shape-chart {
+  width: 110px;
+  align-self: center;
+}
+
+/* The shape is the same anywhere: its fret is the second question. */
+.sum-term .sc-base {
+  display: none;
+}
+
+.sum-a {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sum-op {
+  align-self: center;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* The low E string, its root's fret lit. */
+.root-strip {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 24px));
+  gap: 2px;
+}
+
+.root-strip span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 0;
+  border: 2px solid var(--border);
+  color: var(--faint);
+  font-size: 10px;
+}
+
+.root-strip b {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.root-strip .root {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.root-strip .root b {
+  color: var(--accent-ink);
+}
+
+.sum-chord {
+  min-width: 120px;
+  border-color: var(--accent);
+  box-shadow: var(--lift-accent);
+}
+
+/* Clear of the sum's shadow, and set apart as the lesson's end. */
+.root-sum-wrap + .play-row {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 2px solid var(--border);
+}
+
+/* The E shape's chart (ShapeChart.svelte). */
+.shape-chart {
+  flex: none;
+  width: 168px;
+  overflow: visible;
+}
+
+.sc-string,
+.sc-fret {
+  stroke: var(--faint);
+  stroke-width: 1.2;
+}
+
+.sc-string {
+  stroke: var(--muted);
+}
+
+.sc-nut {
+  stroke: var(--text);
+  stroke-width: 5;
+}
+
+.sc-bar,
+.sc-dot {
+  fill: var(--text);
+}
+
+.sc-dot.root {
+  fill: var(--accent);
+}
+
+.sc-open {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.6;
+}
+
+.sc-open.root {
+  stroke: var(--accent);
+}
+
+.shape-chart text {
+  font-family: var(--font-ui);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.sc-finger {
+  fill: var(--bg);
+  font-size: 8.5px;
+  font-weight: 800;
+}
+
+.sc-name,
+.sc-base {
+  fill: var(--muted);
+  font-size: 8px;
+}
+
+.sc-name.note {
+  fill: var(--text);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.sc-name.root {
+  fill: var(--accent);
+}
+
+.sc-base {
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .lesson-part {
+    padding: 18px;
+  }
+
+  .shape-chart {
+    width: 130px;
+  }
+
+  .slide-name {
+    flex: 0 1 auto;
+  }
+
+  .slide-chord {
+    font-size: 72px;
+  }
+
+  .fret-picker {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .root-name {
+    font-size: 56px;
+  }
+
+  /* The sum reads down the page. */
+  .root-sum {
+    flex-direction: column;
+  }
+
+  .sum-op {
+    line-height: 1;
+  }
+}

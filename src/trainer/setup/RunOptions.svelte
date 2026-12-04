@@ -1,0 +1,48 @@
+<!-- The run options under the stage: Challenge or Practice, time per chord, chords per run, and what the stage shows. -->
+<script>
+  import { RUN_OPTIONS, TIME_STEP } from '../../settings/settings.js';
+  import { formatSeconds } from '../../common/format.js';
+  import { setMode, setRunLength, setShowChart, setShowNext, setTimeLimit } from './run-setup.js';
+  import { settings } from '../../settings/settings.svelte.js';
+  import Segmented from '../../common/Segmented.svelte';
+
+  const MODES = [
+    { value: 'challenge', label: 'Challenge' },
+    { value: 'practice', label: 'Practice' },
+  ];
+  const LENGTHS = RUN_OPTIONS.map((n) => ({ value: n, label: n ? String(n) : '∞', ariaLabel: n ? undefined : 'Endless' }));
+</script>
+
+<section class="controls card" aria-label="Run settings">
+  <div class="control" id="modeControl">
+    <span class="field-label" id="modeLabel">Mode</span>
+    <Segmented class="mode-seg" id="modeSeg" aria-labelledby="modeLabel" options={MODES} value={settings.mode} onpick={setMode} />
+  </div>
+  <div class="control" id="timeField" hidden={settings.mode === 'practice'}>
+    <span class="field-label" id="timeLabel">Time per chord</span>
+    <div class="stepper">
+      <button type="button" class="btn icon" id="timeDown" aria-label="Less time" onclick={() => setTimeLimit(settings.timeLimit - TIME_STEP)}>−</button>
+      <output class="time-value" id="timeValue" aria-labelledby="timeLabel">{formatSeconds(settings.timeLimit)}</output>
+      <button type="button" class="btn icon" id="timeUp" aria-label="More time" onclick={() => setTimeLimit(settings.timeLimit + TIME_STEP)}>+</button>
+    </div>
+  </div>
+  <div class="control">
+    <span class="field-label" id="runLabel">Chords per run</span>
+    <Segmented id="runSeg" aria-labelledby="runLabel" options={LENGTHS} value={settings.runLength} onpick={setRunLength} />
+  </div>
+  <div class="control">
+    <span class="field-label" id="showLabel">Show</span>
+    <div class="toggles" role="group" aria-labelledby="showLabel">
+      <label class="toggle" title="Chord chart (H)"
+        ><input type="checkbox" id="showChart" checked={settings.showChart} onchange={(e) => setShowChart(e.currentTarget.checked)} /><span
+          >Chart</span
+        ></label
+      >
+      <label class="toggle" title="The next chord, waiting to the right"
+        ><input type="checkbox" id="showNext" checked={settings.showNext} onchange={(e) => setShowNext(e.currentTarget.checked)} /><span
+          >Next</span
+        ></label
+      >
+    </div>
+  </div>
+</section>
