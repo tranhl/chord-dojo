@@ -1,12 +1,12 @@
 <!-- The score for the run in progress: accuracy, streaks, average change time, the latest chords and the ones that need work. -->
-<script>
-  import { CHORD_MAP } from '../../common/chords/chords.js';
-  import { formatSeconds } from '../../common/format.js';
-  import { trainer } from '../trainer.svelte.js';
-  import { verdictText } from '../stage/verdict.js';
+<script lang="ts">
+  import { chordOf } from '../../common/chords/chords.ts';
+  import { formatSeconds } from '../../common/format.ts';
+  import { trainer } from '../trainer.svelte.ts';
+  import { verdictText } from '../stage/verdict.ts';
 
   const score = trainer.score;
-  const name = (id) => CHORD_MAP.get(id).name;
+  const name = (id: string) => chordOf(id).name;
 </script>
 
 <section class="score card" id="score" aria-labelledby="scoreHeading">

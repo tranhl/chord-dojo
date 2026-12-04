@@ -3,16 +3,17 @@
   (asked for only when the player says so, not as the page loads), and which tone their guitar
   has. It can be seen again from Settings.
 -->
-<script>
+<script lang="ts">
   import { tick } from 'svelte';
-  import { INTRO_STEPS, intro } from './intro.svelte.js';
-  import { mic } from '../common/audio/mic.svelte.js';
-  import { settings } from '../settings/settings.svelte.js';
-  import { tone } from '../tone/tone.svelte.js';
+  import { INTRO_STEPS, intro } from './intro.svelte.ts';
+  import { mic } from '../common/audio/mic.svelte.ts';
+  import { settings } from '../settings/settings.svelte.ts';
+  import { tone } from '../tone/tone.svelte.ts';
   import Logo from '../common/Logo.svelte';
+  import type { IntroStep } from './intro.types.ts';
 
-  let dialog;
-  const steps = $state({}); // each step's section
+  let dialog: HTMLDialogElement;
+  const steps = $state<Partial<Record<IntroStep, HTMLElement>>>({}); // each step's section
   const step = $derived(INTRO_STEPS[intro.step]);
   const last = INTRO_STEPS.length - 1;
 
@@ -28,18 +29,19 @@
     tick().then(() => steps[name]?.querySelector('h2')?.focus());
   });
 
-  function onclick(event) {
-    const choice = event.target.closest('[data-tone]')?.dataset.tone;
-    if (choice) return tone.set(choice);
-    const action = event.target.closest('[data-action]')?.dataset.action;
+  function onclick(event: MouseEvent) {
+    if (!(event.target instanceof Element)) return;
+    const choice = event.target.closest<HTMLElement>('[data-tone]')?.dataset.tone;
+    if (choice === 'clean' || choice === 'distorted') return tone.set(choice);
+    const action = event.target.closest<HTMLElement>('[data-action]')?.dataset.action;
     if (action === 'next') intro.go(intro.step + 1);
     else if (action === 'back') intro.go(intro.step - 1);
     else if (action === 'mic') mic.request();
-    else if (action) intro.close(action);
+    else if (action === 'skip' || action === 'tuner' || action === 'chords') intro.close(action);
   }
 
   // Escape skips the rest.
-  function oncancel(event) {
+  function oncancel(event: Event) {
     event.preventDefault();
     intro.close('skip');
   }
@@ -142,11 +144,11 @@
   <section class="intro-step" data-step="guitar" hidden={step !== 'guitar'} bind:this={steps.guitar}>
     <h2 tabindex="-1">What are you playing?</h2>
     <div class="intro-choices" role="group" aria-label="Your guitar's sound">
-      <button type="button" class="intro-choice" data-tone="clean" aria-pressed={String(settings.tone === 'clean')}>
+      <button type="button" class="intro-choice" data-tone="clean" aria-pressed={settings.tone === 'clean' ? 'true' : 'false'}>
         <strong>Acoustic, or a clean electric</strong>
         <span>Every string is checked, and chords must ring free of fret buzz.</span>
       </button>
-      <button type="button" class="intro-choice" data-tone="distorted" aria-pressed={String(settings.tone === 'distorted')}>
+      <button type="button" class="intro-choice" data-tone="distorted" aria-pressed={settings.tone === 'distorted' ? 'true' : 'false'}>
         <strong>Electric with distortion</strong>
         <span
           >Distortion adds notes of its own, so the app hears fewer mistakes and can't check for buzz. Turn the gain down for the most accurate

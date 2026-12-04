@@ -1,0 +1,11 @@
+{
+  // What runs in Node: the configs and the end-to-end tests. Their page.evaluate callbacks run
+  // in the page, and load the app's modules by URL (/src/…), so the DOM and src/ are in view too,
+  // with the browser APIs the app adds types for.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "paths": { "/src/*": ["./src/*"] }
+  },
+  "include": ["e2e/**/*.ts", "*.config.ts", "src/common/audio/audio.types.ts"]
+}

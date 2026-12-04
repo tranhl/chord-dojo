@@ -1,0 +1,145 @@
+import type { Page } from '@playwright/test';
+import { test, expect } from './fixtures.ts';
+
+const OPEN_E = [0, 2, 2, 1, 0, 0];
+const eShape = (fret: number) => OPEN_E.map((d) => d + fret);
+const strum = (page: Page, frets: number[]) => page.evaluate((f) => window.fakeMic.strum(f), frets);
+
+test('learn: lesson 0 hears the open E, follows the shape up the neck, and is done at the end of part 3', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#viewBtn').click();
+  await page.locator('#tabLearn').click();
+  await expect(page).toHaveURL(/#learn$/);
+  await expect(page.locator('#startHereOpen')).toHaveText('Start');
+
+  await page.locator('#startHereOpen').click();
+  await expect(page).toHaveURL(/#learn\/barre-basics$/);
+  await expect(page.locator('#lessonCrumb')).toContainText('How they work');
+  await expect(page.locator('#lessonListening')).toHaveText('Listening');
+  await expect(page.locator('#lessonHeard')).toHaveText('Play something.');
+
+  // Part 1: the open E. A barre played first is for part 2, and the lesson says so.
+  await strum(page, eShape(1));
+  await expect(page.locator('#part1Barre')).toBeVisible();
+  await expect(page.locator('#part1Heard')).toBeHidden();
+  await page.waitForTimeout(600);
+  await strum(page, OPEN_E);
+  await expect(page.locator('#part1Heard')).toBeVisible();
+  await expect(page.locator('#lessonHeard')).toHaveText('Heard E · open E');
+  await expect(page.getByRole('button', { name: /^Part 1/ })).toHaveClass(/played/);
+
+  // Part 2: the chart follows the shape, and the frets can be picked by hand.
+  await page.waitForTimeout(600);
+  await strum(page, eShape(5));
+  await expect(page.locator('#slideChord')).toHaveText('A');
+  await expect(page.locator('#slideCaption')).toHaveText('A, barre on fret 5');
+  await expect(page.getByRole('img', { name: /^A major, the E shape .* fret 5\. Play this/ })).toBeVisible();
+  await expect(page.locator('#lessonHeard')).toHaveText('Heard A · E shape, fret 5');
+  await page.getByRole('button', { name: 'Fret 3: G' }).click();
+  await expect(page.locator('#slideChord')).toHaveText('G');
+  await expect(page.locator('#slideWhere')).toContainText('on fret 3');
+  await expect(page.locator('#slideCaption')).toHaveText('G, barre on fret 3');
+
+  // Part 3 asks for nothing more: its sum follows the shape, and its button ends the lesson.
+  await page.getByRole('button', { name: /^Part 3/ }).click();
+  await expect(page.getByRole('button', { name: 'Part 3, you are here' })).toBeVisible();
+  await expect(page.locator('#rootChord')).toHaveText('G');
+  await expect(page.locator('#rootWhere')).toHaveText('Low E string, fret 3: G');
+  await expect(page.getByRole('img', { name: /^A major: the E shape at fret 5/ })).toBeVisible();
+  await page.waitForTimeout(600);
+  await strum(page, eShape(5));
+  await expect(page.locator('#rootChord')).toHaveText('A');
+  await expect(page.locator('#rootWhere')).toHaveText('Low E string, fret 5: A');
+
+  // Done: the path says so, and keeps saying so.
+  await page.locator('#lessonDone').click();
+  await expect(page).toHaveURL(/#learn$/);
+  await expect(page.locator('#startHereDone')).toBeVisible();
+  await expect(page.locator('#startHereOpen')).toHaveText('Revisit');
+  await page.reload();
+  await expect(page.locator('#startHereDone')).toBeVisible();
+});
+
+test('learn: the tuner opens over a lesson and closes back to it, where the player was, and the lesson leads back to the path', async ({ page }) => {
+  await page.goto('/#learn/barre-basics');
+  await expect(page.locator('#lessonListening')).toHaveText('Listening');
+  await strum(page, OPEN_E);
+  await expect(page.locator('#part1Heard')).toBeVisible();
+
+  await page.locator('#tunerBtn').click();
+  await expect(page.locator('#tunerView')).toBeVisible();
+  await expect(page.locator('#viewBtn')).toHaveText('Learn');
+  await page.locator('#tunerBtn').click();
+  await expect(page).toHaveURL(/#learn\/barre-basics$/);
+  await expect(page.locator('#part1Heard'), 'the lesson carries on').toBeVisible();
+
+  // The crumb leads back to the path, and so does the link at the top of the lesson.
+  await page.locator('#lessonCrumb').click();
+  await expect(page).toHaveURL(/#learn$/);
+  await expect(page.locator('#startHere')).toBeVisible();
+  await page.locator('#startHereOpen').click();
+  await page.getByRole('link', { name: 'All lessons' }).click();
+  await expect(page).toHaveURL(/#learn$/);
+  await expect(page.locator('#startHere')).toBeVisible();
+});
+
+// The A string's natural notes, by fret.
+const A_FRETS: Record<string, number> = { A: 0, B: 2, C: 3, D: 5, E: 7, F: 8, G: 10 };
+const pluckA = (page: Page, fret: number) => strum(page, [-1, fret, -1, -1, -1, -1]);
+
+test('learn: lesson 1 asks for a note on a string, says where a wrong one is, and counts the right one', async ({ page }) => {
+  await page.goto('/#learn');
+  await expect(page.locator('#twoStringsOpen')).toHaveText('Start');
+  await page.locator('#twoStringsOpen').click();
+  await expect(page).toHaveURL(/#learn\/two-strings$/);
+  await expect(page.locator('#lessonCrumb')).toContainText('Notes on two strings');
+  await expect(page.locator('#lessonListening')).toHaveText('Listening');
+  await expect(page.locator('#drillSolid')).toContainText('0 of 24 notes solid');
+
+  // The A string's naturals, with time to spare.
+  await page.locator('#drillStrings button[data-value="A"]').click();
+  for (let i = 0; i < 8; i++) await page.getByRole('button', { name: 'More time' }).click();
+  await expect(page.locator('#drillTime')).toHaveText('8.0 s');
+
+  await page.locator('#drillStart').click();
+  await expect(page.locator('#drillWhere')).toHaveText('on the A string');
+  await expect(page.locator('#drillCount')).toHaveText('1 / 20');
+  await expect(page.getByRole('button', { name: 'More time' }), 'options wait for the run to end').toBeDisabled();
+  const name = (await page.locator('#drillNote').textContent()) ?? '';
+  const fret = A_FRETS[name];
+
+  // A fret too high: the lesson says so, and the note stays up.
+  await pluckA(page, fret + 1);
+  await expect(page.locator('#drillFeedback')).toContainText(`that's fret ${fret + 1}. Go one fret lower.`);
+  await expect(page.locator('#drillCount')).toHaveText('1 / 20');
+
+  await page.waitForTimeout(900);
+  await pluckA(page, fret);
+  await expect(page.locator('#drillLast')).toContainText(`${name} ·`);
+  await expect(page.locator('#drillCount')).toHaveText('2 / 20');
+  await expect(page.locator('#drillFeedback')).toBeHidden();
+
+  // Stopped, the run says how it went (the note left unfound doesn't count), and the path
+  // shows the lesson under way.
+  await page.locator('#drillStart').click();
+  await expect(page.locator('#drillSummary')).toHaveText('1 of 1');
+  await page.getByRole('link', { name: 'All lessons' }).click();
+  await expect(page.locator('#twoStringsCard')).toContainText('In progress');
+  await expect(page.locator('#twoStringsOpen')).toHaveText('Continue');
+});
+
+test('learn: in lesson 1 a note not found in time shows where it was, then the next comes up', async ({ page }) => {
+  await page.goto('/#learn/two-strings');
+  await expect(page.locator('#lessonListening')).toHaveText('Listening');
+  for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Less time' }).click();
+  await expect(page.locator('#drillTime')).toHaveText('2.0 s');
+  await page.getByRole('heading', { name: 'Notes on two strings' }).click(); // off the buttons, which Space would press
+  await page.keyboard.press('Space');
+  const name = (await page.locator('#drillNote').textContent()) ?? '';
+  await expect(page.locator('#drillLast')).toContainText(`${name}: time's up`, { timeout: 4000 });
+  await expect(page.locator('#drillFeedback')).toContainText(`${name} on the`);
+  await expect(page.locator('.fb-mark.answer').first()).toHaveText(name);
+  await expect(page.locator('#drillCount')).toHaveText('2 / 20', { timeout: 4000 });
+  await page.keyboard.press('Space');
+  await expect(page.locator('#drillSummary')).toHaveText('0 of 1');
+});

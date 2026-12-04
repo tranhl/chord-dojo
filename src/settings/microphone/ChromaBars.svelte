@@ -1,15 +1,15 @@
 <!-- A bar per note, showing how much of each the microphone hears; the notes of the chord on screen are highlighted. -->
-<script>
-  import { CHORD_MAP, PITCH_NAMES } from '../../common/chords/chords.js';
-  import { live } from '../../trainer/live.svelte.js';
-  import { trainer } from '../../trainer/trainer.svelte.js';
+<script lang="ts">
+  import { chordOf, PITCH_NAMES } from '../../common/chords/chords.ts';
+  import { live } from '../../trainer/live.svelte.ts';
+  import { trainer } from '../../trainer/trainer.svelte.ts';
 
-  const tones = $derived(new Set(trainer.chordId ? CHORD_MAP.get(trainer.chordId).notes.map((midi) => midi % 12) : []));
+  const tones = $derived(new Set(trainer.chordId ? chordOf(trainer.chordId).notes.map((midi) => midi % 12) : []));
   const heights = $derived.by(() => {
     const bars = live.bars;
     if (bars === undefined) return []; // not listened yet
     const max = bars ? Math.max(...bars) : 0;
-    return PITCH_NAMES.map((_, i) => (max ? (bars[i] / max).toFixed(3) : '0'));
+    return PITCH_NAMES.map((_, i) => (bars && max ? (bars[i] / max).toFixed(3) : '0'));
   });
 </script>
 

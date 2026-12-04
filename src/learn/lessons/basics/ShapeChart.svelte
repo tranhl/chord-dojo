@@ -4,25 +4,31 @@
   with the fret named above, where the open strings' circles would be. With `notes`, each string
   is labelled with the note it plays rather than its name, the root's in yellow.
 -->
-<script>
-  import { E_SHAPE, eShape, ROOT_STRINGS, shapeNoteNames } from './barre.js';
-  import { STRING_NAMES } from '../../../common/chords/chords.js';
+<script lang="ts">
+  import { E_SHAPE, eShape, ROOT_STRINGS, shapeNoteNames } from './barre.ts';
+  import { STRING_NAMES } from '../../../common/chords/chords.ts';
 
-  let { fret, label, notes = false } = $props();
+  interface Props {
+    fret: number;
+    label: string;
+    notes?: boolean;
+  }
+
+  let { fret, label, notes = false }: Props = $props();
 
   const GAP = 20; // between strings
   const ROW = 26; // a fret
   const TOP = 22;
   const ROWS = 4;
   const SIDE = 14;
-  const x = (string) => SIDE + string * GAP;
+  const x = (string: number) => SIDE + string * GAP;
   const bottom = TOP + ROWS * ROW;
   const width = 5 * GAP + 2 * SIDE;
 
   const shape = $derived(eShape(fret));
   const names = $derived(notes ? shapeNoteNames(fret) : STRING_NAMES);
   const base = $derived(Math.max(1, fret)); // the chart's top fret
-  const y = (at) => TOP + (at - base + 0.5) * ROW;
+  const y = (at: number) => TOP + (at - base + 0.5) * ROW;
   // A dot on every fretted string, but under the bar only the ends: the root on the low E, and the high e.
   const dots = $derived(
     shape.frets.flatMap((at, s) =>

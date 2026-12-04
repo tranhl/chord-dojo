@@ -1,17 +1,18 @@
 <!--
   Lesson 0, how barre chords work: three short parts, each asking the player to play
-  something, with the app listening along (see basics.svelte.js).
+  something, with the app listening along (see basics.svelte.ts).
 -->
-<script>
+<script lang="ts">
   import { onMount } from 'svelte';
-  import { LOW_E_NOTES } from './barre.js';
-  import { describeStrings } from '../../../common/audio/chroma.js';
-  import { basics } from './basics.svelte.js';
+  import { LOW_E_NOTES } from './barre.ts';
+  import { describeStrings } from '../../../common/audio/chroma.ts';
+  import { basics } from './basics.svelte.ts';
   import Check from '../../Check.svelte';
   import LessonBar from '../LessonBar.svelte';
   import ShapeChart from './ShapeChart.svelte';
+  import type { Heard } from './basics.types.ts';
 
-  const parts = []; // each part's section
+  const parts: (HTMLElement | null)[] = []; // each part's section
 
   /** The part on screen: the last one whose top has passed 40% of the window, or at the page's end, the last. */
   function findPart() {
@@ -24,7 +25,7 @@
     basics.part = at;
   }
 
-  function go(part) {
+  function go(part: number) {
     parts[part - 1]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -35,7 +36,7 @@
 
   const name = $derived(LOW_E_NOTES[basics.fret]);
   // A barre played in part 1, before the open E it asks for.
-  const barreTooSoon = $derived(basics.part === 1 && basics.heard?.placed && basics.heard.fret > 0);
+  const barreTooSoon = $derived(basics.part === 1 && basics.heard !== null && 'fret' in basics.heard && basics.heard.placed && basics.heard.fret > 0);
   // Under part 2's chord: where the shape is. A line with `finger` shows the index finger's dot.
   const where = $derived(
     basics.fret === 0
@@ -45,9 +46,9 @@
         : [{ text: 'E shape' }, { finger: true, text: `on fret ${basics.fret}` }],
   );
   /** What the listening bar says was heard. */
-  function said(heard) {
+  function said(heard: Heard | null) {
     if (!heard) return 'Play something.';
-    if (heard.chord) return `Heard ${heard.chord}`;
+    if ('chord' in heard) return `Heard ${heard.chord}`;
     const chord = LOW_E_NOTES[heard.fret];
     if (!heard.placed) return `Heard ${chord}, but not the E shape`;
     const where = heard.fret === 0 ? 'open E' : `E shape, fret ${heard.fret}`;
@@ -131,7 +132,7 @@
       <span class="field-label">Move the shape · the low E string</span>
       <div class="fret-picker" id="fretPicker">
         {#each LOW_E_NOTES as note, n (n)}
-          <button type="button" aria-pressed={String(n === basics.fret)} aria-label="Fret {n}: {note}" onclick={() => basics.pick(n)}>
+          <button type="button" aria-pressed={n === basics.fret ? 'true' : 'false'} aria-label="Fret {n}: {note}" onclick={() => basics.pick(n)}>
             <span class="fp-note">{note}</span><span class="fp-fret">{n}</span>
           </button>
         {/each}

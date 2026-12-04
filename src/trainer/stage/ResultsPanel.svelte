@@ -1,9 +1,10 @@
 <!-- How a Chords run went (see reportRun): accuracy, pace, best streak, and each chord's average change. -->
-<script>
-  import { CHORD_MAP } from '../../common/chords/chords.js';
-  import { formatSeconds, percent, runSetup } from '../../common/format.js';
+<script lang="ts">
+  import { chordOf } from '../../common/chords/chords.ts';
+  import { formatSeconds, percent, runSetup } from '../../common/format.ts';
+  import type { ChordBreakdown, RunReport } from '../run-report.types.ts';
 
-  let { report } = $props();
+  let { report }: { report: RunReport } = $props();
   const { record, complete, summary, best, previousTime, chords: rows } = $derived(report);
 
   const delta = $derived.by(() => {
@@ -17,11 +18,11 @@
   const challenge = $derived(record.mode === 'challenge' && record.limit);
   const scale = $derived.by(() => {
     const slowest = Math.max(0, ...rows.map((r) => r.average ?? 0));
-    return challenge ? Math.max(record.limit, slowest) : Math.max(1, slowest);
+    return challenge ? Math.max(challenge, slowest) : Math.max(1, slowest);
   });
-  const status = (row) => (row.missed ? 'bad' : row.slow ? 'slow' : 'good');
+  const status = (row: ChordBreakdown) => (row.missed ? 'bad' : row.slow ? 'slow' : 'good');
   const MARK = { bad: '✗', slow: '◷', good: '✓' };
-  const detail = (row) =>
+  const detail = (row: ChordBreakdown) =>
     [`${row.correct} of ${row.attempts} right`, row.slow && `${row.slow} too slow`, row.missed && `${row.missed} missed`]
       .filter(Boolean)
       .join(', ');
@@ -37,19 +38,19 @@
     </div>
     <div class="hero-stat">
       <span class="hero-value">{summary.averageTime === null ? '–' : formatSeconds(summary.averageTime)}</span><span class="hero-label"
-        >{summary.timedOut ? `average change · misses count as ${formatSeconds(record.limit)}` : 'average change'}</span
+        >{summary.timedOut && challenge ? `average change · misses count as ${formatSeconds(challenge)}` : 'average change'}</span
       >{#if delta}<span class="hero-delta" class:good={delta.good}>{delta.text}</span>{/if}
     </div>
     <div class="hero-stat"><span class="hero-value">{best}</span><span class="hero-label">best streak</span></div>
   </div>
   <div class="results-chords">
     <h3 class="sub-head">
-      {challenge ? `By chord · average change out of ${formatSeconds(record.limit)}` : 'By chord · average change'}
+      {challenge ? `By chord · average change out of ${formatSeconds(challenge)}` : 'By chord · average change'}
     </h3>
     <ol class="chord-bars">
       {#each rows as row (row.id)}
         <li class="cb-row">
-          <span class="cb-name">{CHORD_MAP.get(row.id).name}</span><span class="cb-track"
+          <span class="cb-name">{chordOf(row.id).name}</span><span class="cb-track"
             ><span class="cb-bar" style:width="{row.average === null ? 0 : Math.max(2, (100 * row.average) / scale).toFixed(1)}%"></span></span
           ><span class="cb-time">{row.average === null ? '–' : formatSeconds(row.average)}</span><span
             class="cb-score {status(row)}"

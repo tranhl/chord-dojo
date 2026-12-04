@@ -5,15 +5,24 @@
   the string a note is asked for on. With `map`, every note is named in its place, those in
   `solid` filled.
 -->
-<script>
-  import { DOTS, STRINGS, TARGETS, TOP_FRET } from './two-strings.js';
+<script lang="ts">
+  import { DOTS, STRINGS, TARGETS, TOP_FRET } from './two-strings.ts';
+  import type { Mark, StringId } from './two-strings.types.ts';
 
-  let { marks = [], asked = null, map = false, solid = new Set() } = $props();
+  interface Props {
+    marks?: Mark[];
+    asked?: StringId | null;
+    map?: boolean;
+    /** The ids of the notes that are solid. */
+    solid?: Set<string>;
+  }
+
+  let { marks = [], asked = null, map = false, solid = new Set() }: Props = $props();
 
   const FRETS = Array.from({ length: TOP_FRET + 1 }, (_, n) => n);
-  const ROWS = ['A', 'E'];
-  const noteAt = (string, fret) => TARGETS.find((t) => t.string === string && t.fret === fret % 12);
-  const markAt = (string, fret) => marks.find((m) => m.string === string && m.fret === fret);
+  const ROWS: StringId[] = ['A', 'E'];
+  const noteAt = (string: StringId, fret: number) => TARGETS.find((t) => t.string === string && t.fret === fret % 12);
+  const markAt = (string: StringId, fret: number) => marks.find((m) => m.string === string && m.fret === fret);
 
   const KIND = { wrong: 'played', right: 'found', answer: 'is' };
   const label = $derived(

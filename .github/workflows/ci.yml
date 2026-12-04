@@ -11,6 +11,19 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  types:
+    name: Types (svelte-check, tsc)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
   unit:
     name: Unit tests (Vitest)
     runs-on: ubuntu-latest
@@ -46,7 +59,7 @@ jobs:
           retention-days: 7
 
   deploy:
-    needs: [unit, e2e]
+    needs: [types, unit, e2e]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

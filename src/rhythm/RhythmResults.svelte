@@ -1,10 +1,15 @@
 <!-- How a Rhythm run went: strums on the beat, clean bars, the timing's lean, and each bar. -->
-<script>
-  import { CHORD_MAP } from '../common/chords/chords.js';
-  import { gradeStrum } from './rhythm.js';
-  import { barText, leanText, ms } from './text.js';
+<script lang="ts">
+  import { chordOf } from '../common/chords/chords.ts';
+  import { gradeStrum } from './rhythm.ts';
+  import { barText, leanText, ms } from './text.ts';
+  import type { MatchedStrum, RunResult } from './rhythm.types.ts';
 
-  let { result } = $props();
+  interface Props {
+    result: RunResult;
+  }
+
+  let { result }: Props = $props();
   const { complete, progression, pattern, bpm, summary, verdicts, strums } = $derived(result);
   const clean = $derived(verdicts.filter((v) => v.result === 'clean').length);
   const lean = $derived(leanText(summary.lean));
@@ -13,7 +18,7 @@
       .filter(Boolean)
       .join(', '),
   );
-  const dot = (strum) => {
+  const dot = (strum: MatchedStrum) => {
     const grade = gradeStrum(strum.offset);
     return { grade, title: strum.offset === null ? 'missed' : `${grade}: ${ms(strum.offset)} ${strum.offset < 0 ? 'early' : 'late'}` };
   };
@@ -37,7 +42,7 @@
 <ol class="bar-results">
   {#each verdicts as verdict, i (i)}
     <li class={verdict.result === 'clean' ? 'clean' : 'issue'}>
-      <span class="bar-num">{i + 1}</span><span class="bar-chord">{CHORD_MAP.get(verdict.chordId).name}</span><span class="bar-strums"
+      <span class="bar-num">{i + 1}</span><span class="bar-chord">{chordOf(verdict.chordId).name}</span><span class="bar-strums"
         >{#each strums[i] as strum, j (j)}{@const d = dot(strum)}<span class="dot {d.grade}" title={d.title}></span>{/each}</span
       ><span class="bar-verdict">{barText(verdict)}</span>
     </li>

@@ -1,10 +1,10 @@
 <!-- Between runs, before the first: what Start will do, and anything stopping it (no chords, no microphone). -->
-<script>
-  import { GRACE } from '../attempt.js';
-  import { CHORDS } from '../../common/chords/chords.js';
-  import { formatClock, formatSeconds } from '../../common/format.js';
-  import { mic } from '../../common/audio/mic.svelte.js';
-  import { buzzDetectionOn, settings } from '../../settings/settings.svelte.js';
+<script lang="ts">
+  import { GRACE } from '../attempt.ts';
+  import { CHORDS } from '../../common/chords/chords.ts';
+  import { formatClock, formatSeconds } from '../../common/format.ts';
+  import { mic } from '../../common/audio/mic.svelte.ts';
+  import { buzzDetectionOn, settings } from '../../settings/settings.svelte.ts';
 
   const MODE_HINT = {
     challenge: 'Play each chord before time runs out. Get it right and the next one comes straight away.',

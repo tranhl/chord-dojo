@@ -2,10 +2,18 @@
   Why the microphone is off, and the button to turn it on (or try again). Shown in Settings and
   in the Tuner alike; `prefix` names their elements (micOff, tunerMicOff, ...).
 -->
-<script>
-  import { mic } from '../../common/audio/mic.svelte.js';
+<script lang="ts">
+  import { mic } from '../../common/audio/mic.svelte.ts';
+  import type { Snippet } from 'svelte';
 
-  let { prefix, offNote, class: className, children } = $props();
+  interface Props {
+    prefix: string;
+    offNote: string;
+    class?: string;
+    children?: Snippet;
+  }
+
+  let { prefix, offNote, class: className, children }: Props = $props();
 </script>
 
 <div class={className} id="{prefix}Off" hidden={mic.state === 'on'}>

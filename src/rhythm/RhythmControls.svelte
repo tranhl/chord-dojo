@@ -1,9 +1,9 @@
 <!-- What a Rhythm run plays: the progression, the strumming pattern, the tempo and how many times through. -->
-<script>
-  import { BPM_STEP, CUSTOM, PATTERNS, PROGRESSIONS } from './rhythm.js';
-  import { REPEAT_OPTIONS, clampBpm } from '../settings/settings.js';
-  import { rhythm } from './rhythm.svelte.js';
-  import { settings } from '../settings/settings.svelte.js';
+<script lang="ts">
+  import { BPM_STEP, CUSTOM, PATTERNS, PROGRESSIONS } from './rhythm.ts';
+  import { REPEAT_OPTIONS, clampBpm } from '../settings/settings.ts';
+  import { rhythm } from './rhythm.svelte.ts';
+  import { settings } from '../settings/settings.svelte.ts';
   import Segmented from '../common/Segmented.svelte';
 
   const custom = { id: CUSTOM, label: 'Custom' };

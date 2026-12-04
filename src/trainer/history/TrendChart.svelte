@@ -1,19 +1,20 @@
 <!-- Column chart of the average change time in recent runs; hover or focus a column for its details. -->
-<script>
+<script lang="ts">
   import { tick } from 'svelte';
-  import { formatSeconds, formatWhen, runSetup } from '../../common/format.js';
-  import { runSummary } from './history.js';
+  import { formatSeconds, formatWhen, runSetup } from '../../common/format.ts';
+  import { runSummary } from './history.ts';
+  import type { RunRecord } from './history.types.ts';
 
-  let { runs } = $props();
+  let { runs }: { runs: RunRecord[] } = $props();
 
   const TREND_RUNS = 30;
 
   const timed = $derived(runs.filter((r) => runSummary(r).averageTime !== null).slice(-TREND_RUNS));
-  const top = $derived(timed.length < 2 ? 2 : Math.max(2, Math.ceil(Math.max(...timed.map((r) => runSummary(r).averageTime))))); // whole seconds, at least 2
+  const top = $derived(timed.length < 2 ? 2 : Math.max(2, Math.ceil(Math.max(...timed.map((r) => runSummary(r).averageTime ?? 0))))); // whole seconds, at least 2
   const columns = $derived(
     timed.map((record) => {
       const summary = runSummary(record);
-      const value = summary.averageTime;
+      const value = summary.averageTime ?? 0; // every run here has one (see timed)
       return {
         record,
         value,
@@ -23,11 +24,11 @@
     }),
   );
 
-  let figure;
-  let tipEl;
-  let tip = $state(null); // { value, detail, left, top } for the column hovered or focused
+  let figure: HTMLElement;
+  let tipEl: HTMLDivElement;
+  let tip = $state<{ value: string; detail: string; left: number; top: number } | null>(null); // for the column hovered or focused
 
-  async function showTip(event, column) {
+  async function showTip(event: { currentTarget: HTMLElement }, column: { value: number; detail: string; height: number }) {
     const col = event.currentTarget;
     tip = { value: formatSeconds(column.value), detail: column.detail, left: 0, top: 0 };
     // Place it once it has its size: just above the column, inside the figure.

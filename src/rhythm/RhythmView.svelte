@@ -2,8 +2,8 @@
   The Rhythm view: pick a progression, a strumming pattern and a tempo, then play along with
   the metronome. Every strum is timed against its slot, and every bar's chord is checked.
 -->
-<script>
-  import { navigation } from '../app/navigation.svelte.js';
+<script lang="ts">
+  import { navigation } from '../app/navigation.svelte.ts';
   import RhythmBuild from './RhythmBuild.svelte';
   import RhythmControls from './RhythmControls.svelte';
   import RhythmStage from './RhythmStage.svelte';

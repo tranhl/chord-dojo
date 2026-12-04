@@ -1,23 +1,24 @@
 <!--
-  Lesson 1, the notes on two strings: a timed drill (see two-strings.svelte.js). Between
+  Lesson 1, the notes on two strings: a timed drill (see two-strings.svelte.ts). Between
   runs the fretboard is a map of every note, the solid ones filled.
 -->
-<script>
+<script lang="ts">
   import { onMount } from 'svelte';
-  import { formatSeconds } from '../../../common/format.js';
-  import { RUN_LENGTH, SOLID_RUN, SOLID_SECONDS, STRINGS, TARGETS, TIME_PER_NOTE } from './two-strings.js';
-  import { twoStrings as drill } from './two-strings.svelte.js';
+  import { formatSeconds } from '../../../common/format.ts';
+  import { RUN_LENGTH, SOLID_RUN, SOLID_SECONDS, STRINGS, TARGETS, TIME_PER_NOTE } from './two-strings.ts';
+  import { twoStrings as drill } from './two-strings.svelte.ts';
   import Segmented from '../../../common/Segmented.svelte';
   import Check from '../../Check.svelte';
   import Fretboard from './Fretboard.svelte';
   import LessonBar from '../LessonBar.svelte';
+  import type { NotesOption, StringsOption } from './two-strings.types.ts';
 
-  const STRING_OPTIONS = [
+  const STRING_OPTIONS: { value: StringsOption; label: string }[] = [
     { value: 'E', label: 'Low E' },
     { value: 'A', label: 'A' },
     { value: 'both', label: 'Both' },
   ];
-  const NOTE_OPTIONS = [
+  const NOTE_OPTIONS: { value: NotesOption; label: string }[] = [
     { value: 'naturals', label: 'Naturals' },
     { value: 'all', label: 'All 12' },
   ];

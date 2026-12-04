@@ -2,20 +2,23 @@
   The History card: totals, the trend of change times, recent runs and how each chord is coming
   along, from the runs and spaced-repetition cards saved in this browser.
 -->
-<script>
-  import { CHORDS, CHORD_MAP } from '../../common/chords/chords.js';
-  import { formatClock, formatSeconds, formatTotal, formatWhen, percent, runSetup } from '../../common/format.js';
-  import { historyTotals, runSummary } from './history.js';
-  import { averageTime, cardStatus } from './spaced.js';
-  import { history } from './history.svelte.js';
-  import { settings } from '../../settings/settings.svelte.js';
+<script lang="ts">
+  import { CHORDS, chordOf } from '../../common/chords/chords.ts';
+  import { formatClock, formatSeconds, formatTotal, formatWhen, percent, runSetup } from '../../common/format.ts';
+  import { historyTotals, runSummary } from './history.ts';
+  import { averageTime, cardStatus } from './spaced.ts';
+  import { history } from './history.svelte.ts';
+  import { settings } from '../../settings/settings.svelte.ts';
   import TrendChart from './TrendChart.svelte';
+  import type { Result } from '../attempt.types.ts';
+  import type { RunRecord } from './history.types.ts';
+  import type { CardStatus } from './spaced.types.ts';
 
   const RECENT_RUNS = 8;
-  const RESULT_LABEL = { correct: 'right', slow: 'too slow', wrong: 'wrong', buzz: 'buzzing', silent: 'nothing heard', skipped: 'skipped' };
-  const STATUS_LABEL = { missed: 'Needs work', learning: 'Learning', solid: 'Solid', new: 'Not scored yet' };
-  const ORDER_LABEL = { random: 'Shuffle', sequential: 'In order', focus: 'Focus' };
-  const RANK = { missed: 0, learning: 1, new: 2, solid: 3 };
+  const RESULT_LABEL: Record<Result, string> = { correct: 'right', slow: 'too slow', wrong: 'wrong', buzz: 'buzzing', silent: 'nothing heard', skipped: 'skipped' };
+  const STATUS_LABEL: Record<CardStatus, string> = { missed: 'Needs work', learning: 'Learning', solid: 'Solid', new: 'Not scored yet' };
+  const ORDER_LABEL: Record<string, string | undefined> = { random: 'Shuffle', sequential: 'In order', focus: 'Focus' };
+  const RANK: Record<CardStatus, number> = { missed: 0, learning: 1, new: 2, solid: 3 };
 
   const runs = $derived(history.runs);
   const cards = $derived(history.cards);
@@ -57,10 +60,10 @@
       }),
   );
 
-  const tick = (record, i) => {
+  const tick = (record: RunRecord, i: number) => {
     const result = record.results[i];
     const time = record.times[i] === null ? '' : `, ${formatSeconds(record.times[i])}`;
-    return { result, title: `${CHORD_MAP.get(record.chords[i]).name}: ${result ? RESULT_LABEL[result] : 'not scored'}${time}` };
+    return { result, title: `${chordOf(record.chords[i]).name}: ${result ? RESULT_LABEL[result] : 'not scored'}${time}` };
   };
 
   function exportHistory() {
@@ -128,7 +131,7 @@
         <ul class="chord-progress" id="chordProgress">
           {#each progress as chord (chord.id)}
             <li class="progress-chip {chord.status}" title={chord.title}>
-              <span class="key {chord.status}"></span><strong>{CHORD_MAP.get(chord.id).name}</strong><span
+              <span class="key {chord.status}"></span><strong>{chordOf(chord.id).name}</strong><span
                 >{chord.time === null ? '–' : formatSeconds(chord.time)}</span
               >
             </li>

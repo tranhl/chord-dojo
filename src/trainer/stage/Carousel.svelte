@@ -3,25 +3,25 @@
   right. When a chord is played in time the carousel turns. The slides are moved by hand, since
   each move is measured from where the slides are.
 -->
-<script>
+<script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { CHORD_MAP } from '../../common/chords/chords.js';
-  import { chordDiagramSVG } from '../../common/chords/diagram.js';
-  import { settings } from '../../settings/settings.svelte.js';
-  import { trainer } from '../trainer.svelte.js';
+  import { CHORD_MAP } from '../../common/chords/chords.ts';
+  import { chordDiagramSVG } from '../../common/chords/diagram.ts';
+  import { settings } from '../../settings/settings.svelte.ts';
+  import { trainer } from '../trainer.svelte.ts';
 
   const SLIDE_MS = 320; // carousel move
 
-  let carousel;
-  const slides = { current: null, next: null }; // slide elements
+  let carousel: HTMLDivElement;
+  const slides: { current: HTMLDivElement | null; next: HTMLDivElement | null } = { current: null, next: null }; // slide elements
 
-  function nameMarkup(name) {
+  function nameMarkup(name: string) {
     const match = /^([A-G][#b]?(?:m(?!aj))?)(.*)$/.exec(name);
     if (!match || !match[2]) return name;
     return `${match[1]}<span class="q">${match[2]}</span>`;
   }
 
-  function makeSlide(id) {
+  function makeSlide(id: string | null) {
     const chord = id ? CHORD_MAP.get(id) : null;
     const slide = document.createElement('div');
     slide.className = 'slide';
@@ -33,18 +33,18 @@
     return slide;
   }
 
-  function place(slide, pos) {
+  function place(slide: HTMLElement, pos: 'current' | 'next' | 'enter' | 'gone' | 'fade') {
     slide.dataset.pos = pos;
     slide.setAttribute('aria-hidden', String(pos !== 'current'));
   }
 
-  function setX(slide, x) {
+  function setX(slide: HTMLElement, x: number) {
     slide.style.setProperty('--x', `${x.toFixed(1)}px`);
   }
 
   function metrics() {
     const style = getComputedStyle(carousel);
-    const num = (name) => parseFloat(style.getPropertyValue(name)) || 0;
+    const num = (name: string) => parseFloat(style.getPropertyValue(name)) || 0;
     return { width: carousel.clientWidth, scale: num('--peek-scale'), gap: num('--slide-gap'), edge: num('--slide-edge') };
   }
 
@@ -53,7 +53,7 @@
    * centred unless that would leave less than about half of the next one in view (narrow
    * screens); then both shift left, but never into the faded edge.
    */
-  function slotsFor(current, next) {
+  function slotsFor(current: HTMLElement | null, next: HTMLElement | null) {
     const { width, scale, gap, edge } = metrics();
     const cw = current ? current.offsetWidth : 0;
     const nw = next ? next.offsetWidth * scale : 0;
@@ -63,7 +63,7 @@
       current: shift,
       next: nextX,
       beyond: nextX + nw + gap, // one slot further right, where a new chord comes in from
-      before: (slide) => shift - cw / 2 - gap - (slide.offsetWidth * scale) / 2,
+      before: (slide: HTMLElement) => shift - cw / 2 - gap - (slide.offsetWidth * scale) / 2,
     };
   }
 
@@ -75,14 +75,14 @@
   }
 
   /** Animates a slide out ('gone' = off to the left, 'fade' = where it is) and then removes it. */
-  function retire(slide, pos) {
+  function retire(slide: HTMLElement | null, pos: 'gone' | 'fade') {
     if (!slide) return;
     place(slide, pos);
     setTimeout(() => slide.remove(), SLIDE_MS + 100);
   }
 
   /** Puts a chord in the middle. With `advance`, the current chord leaves to the left and the next one slides into its place. */
-  function showChord(id, advance) {
+  function showChord(id: string | null, advance: boolean) {
     const old = slides.current;
     const key = id ?? '';
     const waiting = slides.next?.dataset.id === key ? slides.next : null;
@@ -114,7 +114,7 @@
   }
 
   /** Shows the chord after this one (or none), faded, in the slot to the right. */
-  function showNext(id) {
+  function showNext(id: string | null) {
     if (slides.next && slides.next.dataset.id === id) return;
     retire(slides.next, 'fade');
     slides.next = null;

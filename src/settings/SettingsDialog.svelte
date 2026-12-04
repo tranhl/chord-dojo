@@ -2,31 +2,35 @@
   The Settings dialog (⚙, top right): the microphone and how it listens (noise gate,
   strictness, tone, buzz detection), what it hears, and the intro again.
 -->
-<script>
-  import { STRICTNESS, TONES } from '../common/audio/chroma.js';
-  import { CHORD_MAP } from '../common/chords/chords.js';
-  import { audio } from '../common/audio/audio.svelte.js';
-  import { dialogs } from '../app/dialogs.svelte.js';
-  import { intro } from '../intro/intro.svelte.js';
-  import { CONFIDENT_MATCH, live } from '../trainer/live.svelte.js';
-  import { meterPercent, mic } from '../common/audio/mic.svelte.js';
-  import { settings, updateSettings } from './settings.svelte.js';
-  import { tone } from '../tone/tone.svelte.js';
+<script lang="ts">
+  import { STRICTNESS, TONES } from '../common/audio/chroma.ts';
+  import { chordOf } from '../common/chords/chords.ts';
+  import { audio } from '../common/audio/audio.svelte.ts';
+  import { dialogs } from '../app/dialogs.svelte.ts';
+  import { intro } from '../intro/intro.svelte.ts';
+  import { CONFIDENT_MATCH, live } from '../trainer/live.svelte.ts';
+  import { meterPercent, mic } from '../common/audio/mic.svelte.ts';
+  import { settings, updateSettings } from './settings.svelte.ts';
+  import { tone } from '../tone/tone.svelte.ts';
   import Segmented from '../common/Segmented.svelte';
   import BuzzPanel from './microphone/BuzzPanel.svelte';
   import ChromaBars from './microphone/ChromaBars.svelte';
   import DevicePicker from './microphone/DevicePicker.svelte';
   import MicStatus from './microphone/MicStatus.svelte';
   import StrumDot from './microphone/StrumDot.svelte';
+  import type { StrictnessName } from '../common/audio/chroma.types.ts';
 
   const TONE_HINT = {
     clean: 'Acoustic, or electric through a clean amp.',
     distorted:
       "Overdriven electric. Distortion adds notes of its own, so the app hears fewer mistakes, and heavy distortion can make it reject chords you played right. For the most accurate judging, turn the gain down, or give the app your guitar's dry signal (DI) and choose Clean. Buzz detection is off, since distortion sounds like fret buzz.",
   };
-  const options = (levels) => Object.entries(levels).map(([value, { label }]) => ({ value, label }));
+  const options = <K extends string>(levels: Record<K, { label: string }>) =>
+    Object.keys(levels)
+      .filter((value): value is K => value in levels)
+      .map((value) => ({ value, label: levels[value].label }));
 
-  let dialog;
+  let dialog: HTMLDialogElement;
 
   $effect(() => {
     if (dialogs.settings && !dialog.open) dialog.showModal();
@@ -35,13 +39,13 @@
 
   const close = () => (dialogs.settings = false);
 
-  function setStrictness(strictness) {
+  function setStrictness(strictness: StrictnessName) {
     updateSettings({ strictness });
     live.refresh();
   }
 
   // A click on the backdrop (outside the dialog's box) closes it.
-  function onclick(event) {
+  function onclick(event: MouseEvent) {
     if (event.target !== dialog) return;
     const box = dialog.getBoundingClientRect();
     const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
@@ -51,7 +55,7 @@
   const on = $derived(mic.state === 'on');
   const badge = $derived(on ? (audio.running ? 'Listening' : 'Paused') : mic.state === 'pending' ? 'Asking…' : 'Off');
   const hearing = $derived(
-    !live.heard ? '—' : live.heard.score >= CONFIDENT_MATCH ? `${CHORD_MAP.get(live.heard.id).name} · ${Math.round(live.heard.score * 100)}% match` : 'not sure',
+    !live.heard ? '—' : live.heard.score >= CONFIDENT_MATCH ? `${chordOf(live.heard.id).name} · ${Math.round(live.heard.score * 100)}% match` : 'not sure',
   );
 </script>
 

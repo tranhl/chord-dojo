@@ -1,8 +1,12 @@
 <!-- Which input to listen to, once the microphone is on. -->
-<script>
-  import { mic } from '../../common/audio/mic.svelte.js';
+<script lang="ts">
+  import { mic } from '../../common/audio/mic.svelte.ts';
 
-  let { id } = $props();
+  interface Props {
+    id: string;
+  }
+
+  let { id }: Props = $props();
 </script>
 
 <select {id} value={mic.deviceId} onchange={(e) => mic.request(e.currentTarget.value)}>

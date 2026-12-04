@@ -1,17 +1,18 @@
 <!-- The Tuner view: the note heard, how far off it is, and which strings are in tune. -->
-<script>
-  import { STRING_MIDI, STRING_NAMES } from '../common/chords/chords.js';
-  import { A4_MAX, A4_MIN } from '../settings/settings.js';
-  import { midiToHz, noteOf } from './tuner.js';
-  import { audio } from '../common/audio/audio.svelte.js';
-  import { meterPercent, mic } from '../common/audio/mic.svelte.js';
-  import { navigation } from '../app/navigation.svelte.js';
-  import { settings } from '../settings/settings.svelte.js';
-  import { STRING_LABELS, tuner } from './tuner.svelte.js';
+<script lang="ts">
+  import { STRING_MIDI, STRING_NAMES } from '../common/chords/chords.ts';
+  import { A4_MAX, A4_MIN } from '../settings/settings.ts';
+  import { midiToHz, noteOf } from './tuner.ts';
+  import { audio } from '../common/audio/audio.svelte.ts';
+  import { meterPercent, mic } from '../common/audio/mic.svelte.ts';
+  import { navigation } from '../app/navigation.svelte.ts';
+  import { settings } from '../settings/settings.svelte.ts';
+  import { STRING_LABELS, tuner } from './tuner.svelte.ts';
   import DevicePicker from '../settings/microphone/DevicePicker.svelte';
   import MicStatus from '../settings/microphone/MicStatus.svelte';
+  import type { Heard, Reading } from './tuner.types.ts';
 
-  const noteLabel = (midi) => {
+  const noteLabel = (midi: number) => {
     const note = noteOf(midiToHz(midi));
     return `${note.name}${note.octave}`;
   };
@@ -22,7 +23,7 @@
   const TICKS = Array.from({ length: 21 }, (_, i) => i * 5 - 50);
 
   const shown = $derived(tuner.reading !== null); // the view has been shown
-  const reading = $derived(tuner.reading ?? { heard: false, target: null, tuned: new Set() });
+  const reading = $derived<Reading>(tuner.reading ?? { heard: false, target: null, tuned: new Set() });
   // Nothing heard: show the string that is wanted, if one was chosen.
   const wanted = $derived(
     reading.heard || reading.target === null ? null : { midi: STRING_MIDI[reading.target], note: noteOf(midiToHz(STRING_MIDI[reading.target], settings.a4), settings.a4) },
@@ -30,7 +31,7 @@
   const note = $derived(reading.heard ? reading.note : wanted?.note);
   const hz = $derived(reading.heard ? reading.hz : wanted ? midiToHz(wanted.midi, settings.a4) : null);
 
-  function advice({ cents, inTune, target }) {
+  function advice({ cents, inTune, target }: Heard) {
     if (inTune) return `✓ In tune (${STRING_LABELS[target]} string)`;
     const off = Math.abs(cents);
     const amount = off >= 100 ? `${(off / 100).toFixed(1)} semitones` : `${Math.round(off)} ¢`;
@@ -95,7 +96,7 @@
           class:target={string.index !== null && reading.heard && reading.target === string.index}
           class:tuned
           aria-label={tuned ? `${string.label}, in tune` : string.label}
-          aria-pressed={String(tuner.locked === string.index)}
+          aria-pressed={tuner.locked === string.index ? 'true' : 'false'}
           onclick={() => tuner.lock(string.index)}
         >
           <span class="string-name">{string.name}</span><span class="string-note">{string.note}</span>

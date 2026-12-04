@@ -1,6 +1,6 @@
 <!-- The app's logo: a chord chart (a C) on a yellow square. -->
-<script>
-  let { class: className } = $props();
+<script lang="ts">
+  let { class: className }: { class?: string } = $props();
 </script>
 
 <svg class={className} viewBox="0 0 32 32" aria-hidden="true">

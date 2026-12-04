@@ -1,12 +1,13 @@
 <!-- The run options under the stage: Challenge or Practice, time per chord, chords per run, and what the stage shows. -->
-<script>
-  import { RUN_OPTIONS, TIME_STEP } from '../../settings/settings.js';
-  import { formatSeconds } from '../../common/format.js';
-  import { setMode, setRunLength, setShowChart, setShowNext, setTimeLimit } from './run-setup.js';
-  import { settings } from '../../settings/settings.svelte.js';
+<script lang="ts">
+  import { RUN_OPTIONS, TIME_STEP } from '../../settings/settings.ts';
+  import { formatSeconds } from '../../common/format.ts';
+  import { setMode, setRunLength, setShowChart, setShowNext, setTimeLimit } from './run-setup.ts';
+  import { settings } from '../../settings/settings.svelte.ts';
   import Segmented from '../../common/Segmented.svelte';
+  import type { Mode } from '../../settings/settings.types.ts';
 
-  const MODES = [
+  const MODES: { value: Mode; label: string }[] = [
     { value: 'challenge', label: 'Challenge' },
     { value: 'practice', label: 'Practice' },
   ];

@@ -2,14 +2,14 @@
   The Rhythm view's stage: the chord for this bar (and the next), the lane of strums with the
   one being played, Start, and after a run how it went.
 -->
-<script>
-  import { CHORD_MAP } from '../common/chords/chords.js';
-  import { chordDiagramSVG } from '../common/chords/diagram.js';
-  import { SIXTEENTHS } from './rhythm.js';
-  import { rhythm } from './rhythm.svelte.js';
-  import { settings } from '../settings/settings.svelte.js';
+<script lang="ts">
+  import { CHORD_MAP, chordOf } from '../common/chords/chords.ts';
+  import { chordDiagramSVG } from '../common/chords/diagram.ts';
+  import { SIXTEENTHS } from './rhythm.ts';
+  import { rhythm } from './rhythm.svelte.ts';
+  import { settings } from '../settings/settings.svelte.ts';
   import RhythmResults from './RhythmResults.svelte';
-  import { ARROWS, barText, counts, slotLabel } from './text.js';
+  import { ARROWS, barText, counts, slotLabel } from './text.ts';
 
   const position = $derived(rhythm.running ? rhythm.position : null);
   const done = $derived(!rhythm.running && rhythm.result !== null);
@@ -17,12 +17,12 @@
   const labels = $derived(counts(pattern.slots.length));
 
   // The chord for the bar on show (before a run: the first), and the one after it.
-  const bars = $derived.by(() => {
+  const bars = $derived.by((): [string, string | undefined] => {
     if (position) return [position.bars[position.shownBar].chordId, position.bars[position.shownBar + 1]?.chordId];
     const { chords } = rhythm.progression;
     return [chords[0], chords[1]];
   });
-  const chord = $derived(CHORD_MAP.get(bars[0]));
+  const chord = $derived(chordOf(bars[0]));
   const next = $derived(bars[1] ? CHORD_MAP.get(bars[1]) : null);
 
   const where = $derived.by(() => {
@@ -36,7 +36,7 @@
 
   const last = $derived(rhythm.running ? rhythm.lastBar : null);
 
-  const slotClass = (i) => {
+  const slotClass = (i: number) => {
     const slot = position?.slots[i];
     const strum = slot ? slot.strum : Boolean(pattern.slots[i]);
     return ['slot', labels[i].beat ? 'on' : 'off', strum ? 'strum' : '', slot?.now ? 'now' : '', slot?.grade ?? ''].join(' ').trim();
@@ -55,7 +55,7 @@
   <div class="rhythm-top">
     <span class="rhythm-where" id="rhythmWhere">{where}</span>
     <span class="rhythm-last {last ? (last.result === 'clean' ? 'good' : 'bad') : ''}" id="rhythmLast" aria-live="polite"
-      >{last ? `${last.result === 'clean' ? '✓' : '✗'} ${CHORD_MAP.get(last.chordId).name}: ${barText(last)}` : ''}</span
+      >{last ? `${last.result === 'clean' ? '✓' : '✗'} ${chordOf(last.chordId).name}: ${barText(last)}` : ''}</span
     >
   </div>
   <div class="rhythm-play" id="rhythmPlay" hidden={done}>
@@ -69,13 +69,13 @@
     <ol class="lane" class:sixteenths={pattern.slots.length === SIXTEENTHS} id="rhythmLane" aria-label="Strumming pattern, one bar">
       {#each labels as label, i (i)}
         <li class={slotClass(i)} aria-label={slotLabel(label, pattern.slots[i])}>
-          <span class="arrow">{ARROWS[pattern.slots[i]] ?? '·'}</span><span class="count">{label.count}</span>
+          <span class="arrow">{pattern.slots[i] ? ARROWS[pattern.slots[i]] : '·'}</span><span class="count">{label.count}</span>
         </li>
       {/each}
     </ol>
   </div>
   <div class="results rhythm-results" id="rhythmResults" hidden={!done}>
-    {#if done}<RhythmResults result={rhythm.result} />{/if}
+    {#if done && rhythm.result}<RhythmResults result={rhythm.result} />{/if}
   </div>
   <p class="status" id="rhythmStatus" aria-live="polite">{rhythm.status}</p>
   <button type="button" class="btn primary start" class:running={rhythm.running} id="rhythmStart" onclick={() => rhythm.toggle()}>

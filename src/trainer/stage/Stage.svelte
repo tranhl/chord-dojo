@@ -2,15 +2,15 @@
   The Chords view's stage: the chord to play (with the next one waiting), the clock, what the
   microphone hears, and Start. Between runs it shows what Start will do, or how the last run went.
 -->
-<script>
-  import { mic } from '../../common/audio/mic.svelte.js';
-  import { settings } from '../../settings/settings.svelte.js';
-  import { trainer } from '../trainer.svelte.js';
+<script lang="ts">
+  import { mic } from '../../common/audio/mic.svelte.ts';
+  import { settings } from '../../settings/settings.svelte.ts';
+  import { trainer } from '../trainer.svelte.ts';
   import Carousel from './Carousel.svelte';
   import LiveReadout from './LiveReadout.svelte';
   import ReadyPanel from './ReadyPanel.svelte';
   import ResultsPanel from './ResultsPanel.svelte';
-  import { verdictText } from './verdict.js';
+  import { verdictText } from './verdict.ts';
 
   const idle = $derived(!trainer.running);
   const progress = $derived(trainer.progress.value);

@@ -1,11 +1,11 @@
 <!-- Make it your own: the progression, a chord a bar, and the strumming pattern, a slot at a time. -->
-<script>
+<script lang="ts">
   import { tick } from 'svelte';
-  import { CATEGORIES, CHORDS } from '../common/chords/chords.js';
-  import { EIGHTHS, MAX_BARS, SIXTEENTHS } from './rhythm.js';
-  import { rhythm } from './rhythm.svelte.js';
+  import { CATEGORIES, CHORDS } from '../common/chords/chords.ts';
+  import { EIGHTHS, MAX_BARS, SIXTEENTHS } from './rhythm.ts';
+  import { rhythm } from './rhythm.svelte.ts';
   import Segmented from '../common/Segmented.svelte';
-  import { ARROWS, counts, slotLabel } from './text.js';
+  import { ARROWS, counts, slotLabel } from './text.ts';
 
   const GROUPS = CATEGORIES.map((category) => ({ ...category, chords: CHORDS.filter((c) => c.category === category.id) }));
   const GRID_OPTIONS = [
@@ -13,25 +13,25 @@
     { value: SIXTEENTHS, label: 'Sixteenths' },
   ];
 
-  let list;
+  let list: HTMLOListElement;
   const chords = $derived(rhythm.progression.chords);
   const slots = $derived(rhythm.pattern.slots);
   const sixteenths = $derived(slots.length === SIXTEENTHS);
 
   /** Keeps focus in the list after a bar comes or goes. */
-  async function focusBar(index) {
+  async function focusBar(index: number) {
     await tick();
     const selects = list.querySelectorAll('select');
     selects[Math.min(index, selects.length - 1)]?.focus();
   }
 
-  function removeBar(index) {
+  function removeBar(index: number) {
     rhythm.editProgression((bars) => bars.splice(index, 1));
     focusBar(index); // the bar that took this one's place
   }
 
   function addBar() {
-    rhythm.editProgression((bars) => bars.push(bars.at(-1)));
+    rhythm.editProgression((bars) => bars.push(bars[bars.length - 1]));
     focusBar(Infinity);
   }
 </script>
@@ -100,7 +100,7 @@
           disabled={rhythm.running}
           onclick={() => rhythm.editStrum(i)}
         >
-          <span class="arrow">{ARROWS[slots[i]] ?? '·'}</span><span class="count">{count.count}</span>
+          <span class="arrow">{slots[i] ? ARROWS[slots[i]] : '·'}</span><span class="count">{count.count}</span>
         </button>
       {/each}
     </div>

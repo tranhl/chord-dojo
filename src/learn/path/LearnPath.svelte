@@ -1,10 +1,10 @@
 <!-- The Learn path: barre chords, lesson by lesson. Lessons 0 and 1 are here; the rest are to come. -->
-<script>
+<script lang="ts">
   import { onMount } from 'svelte';
-  import { BASICS } from '../lessons/basics/basics.svelte.js';
-  import { progress } from '../learn.svelte.js';
-  import { twoStrings, TWO_STRINGS } from '../lessons/two-strings/two-strings.svelte.js';
-  import { TARGETS } from '../lessons/two-strings/two-strings.js';
+  import { BASICS } from '../lessons/basics/basics.svelte.ts';
+  import { progress } from '../learn.svelte.ts';
+  import { twoStrings, TWO_STRINGS } from '../lessons/two-strings/two-strings.svelte.ts';
+  import { TARGETS } from '../lessons/two-strings/two-strings.ts';
   import Check from '../Check.svelte';
 
   const LATER = [

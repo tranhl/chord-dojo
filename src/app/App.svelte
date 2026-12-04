@@ -2,22 +2,22 @@
   The page: the top bar, the views, Settings and the intro; and what happens page-wide
   (keyboard shortcuts, starting the audio, letting the microphone go while the player is away).
 -->
-<script>
+<script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { TIME_STEP } from '../settings/settings.js';
-  import { audio, resumeAudio } from '../common/audio/audio.svelte.js';
-  import { dialogs } from './dialogs.svelte.js';
-  import { routeFrame } from './frames.js';
-  import { intro, welcome } from '../intro/intro.svelte.js';
-  import { live } from '../trainer/live.svelte.js';
-  import { mic } from '../common/audio/mic.svelte.js';
-  import { navigation } from './navigation.svelte.js';
-  import { rhythm } from '../rhythm/rhythm.svelte.js';
-  import { setShowChart, setTimeLimit } from '../trainer/setup/run-setup.js';
-  import { settings } from '../settings/settings.svelte.js';
-  import { trainer } from '../trainer/trainer.svelte.js';
-  import { tuner } from '../tuner/tuner.svelte.js';
-  import { twoStrings, TWO_STRINGS } from '../learn/lessons/two-strings/two-strings.svelte.js';
+  import { TIME_STEP } from '../settings/settings.ts';
+  import { audio, resumeAudio } from '../common/audio/audio.svelte.ts';
+  import { dialogs } from './dialogs.svelte.ts';
+  import { routeFrame } from './frames.ts';
+  import { intro, welcome } from '../intro/intro.svelte.ts';
+  import { live } from '../trainer/live.svelte.ts';
+  import { mic } from '../common/audio/mic.svelte.ts';
+  import { navigation } from './navigation.svelte.ts';
+  import { rhythm } from '../rhythm/rhythm.svelte.ts';
+  import { setShowChart, setTimeLimit } from '../trainer/setup/run-setup.ts';
+  import { settings } from '../settings/settings.svelte.ts';
+  import { trainer } from '../trainer/trainer.svelte.ts';
+  import { tuner } from '../tuner/tuner.svelte.ts';
+  import { twoStrings, TWO_STRINGS } from '../learn/lessons/two-strings/two-strings.svelte.ts';
   import IntroDialog from '../intro/IntroDialog.svelte';
   import ToneAlert from '../tone/ToneAlert.svelte';
   import TopBar from './TopBar.svelte';
@@ -65,15 +65,16 @@
   }
 
   /** Space starts and stops a run; in the Chords view H shows the chart, ↑/↓ change the time and → skips. */
-  function onkeydown(event) {
+  function onkeydown(event: KeyboardEvent) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (intro.open) return; // the intro's own buttons only
     const target = event.target;
-    const tag = target.tagName;
-    const isRange = tag === 'INPUT' && target.type === 'range';
-    const typing = tag === 'SELECT' || tag === 'TEXTAREA' || (tag === 'INPUT' && !['range', 'checkbox'].includes(target.type));
+    const tag = target instanceof Element ? target.tagName : undefined;
+    const input = target instanceof HTMLInputElement ? target : null;
+    const isRange = input?.type === 'range';
+    const typing = tag === 'SELECT' || tag === 'TEXTAREA' || (input !== null && !['range', 'checkbox'].includes(input.type));
     if (typing) return;
-    const activates = tag === 'BUTTON' || (tag === 'INPUT' && target.type === 'checkbox'); // Space clicks these itself
+    const activates = tag === 'BUTTON' || input?.type === 'checkbox'; // Space clicks these itself
 
     if (navigation.view === 'rhythm' && event.code === 'Space' && !dialogs.settings) {
       if (activates) return;
@@ -106,12 +107,12 @@
   }
 
   // After a mouse click, drop focus from buttons and switches so Space keeps meaning start/stop.
-  function onpointerup(event) {
-    if (!event.target.closest?.('button, label.switch')) return;
+  function onpointerup(event: PointerEvent) {
+    if (!(event.target instanceof Element && event.target.closest('button, label.switch'))) return;
     setTimeout(() => {
       const active = document.activeElement;
-      if (document.getElementById('viewMenu').contains(active)) return; // the open view menu keeps focus
-      if (active?.tagName === 'BUTTON' || (active?.tagName === 'INPUT' && active.type === 'checkbox')) active.blur();
+      if (document.getElementById('viewMenu')?.contains(active)) return; // the open view menu keeps focus
+      if (active instanceof HTMLButtonElement || (active instanceof HTMLInputElement && active.type === 'checkbox')) active.blur();
     }, 0);
   }
 

@@ -3,11 +3,19 @@
   what it heard (`heard`, as the lesson says it); and, given `played`, the lesson's parts, to
   go back or on to one.
 -->
-<script>
-  import { audio } from '../../common/audio/audio.svelte.js';
-  import { mic } from '../../common/audio/mic.svelte.js';
+<script lang="ts">
+  import { audio } from '../../common/audio/audio.svelte.ts';
+  import { mic } from '../../common/audio/mic.svelte.ts';
 
-  let { heard, part = 1, played = null, onGo = () => {} } = $props();
+  interface Props {
+    heard: string;
+    part?: number;
+    /** Whether each part has been played. */
+    played?: boolean[] | null;
+    onGo?: (part: number) => void;
+  }
+
+  let { heard, part = 1, played = null, onGo = () => {} }: Props = $props();
 
   const listening = $derived(mic.state === 'on' && audio.running);
   const state = $derived(mic.state === 'on' ? (audio.running ? 'Listening' : 'Paused') : mic.state === 'pending' ? 'Asking…' : 'Mic off');

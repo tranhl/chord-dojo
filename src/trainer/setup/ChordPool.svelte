@@ -1,20 +1,21 @@
 <!-- The Chords card: which chords to practise, picked one by one, by group or from a preset. -->
-<script>
-  import { CATEGORIES, CHORDS } from '../../common/chords/chords.js';
-  import { PRESETS } from './presets.js';
-  import { setPool } from './run-setup.js';
-  import { settings } from '../../settings/settings.svelte.js';
+<script lang="ts">
+  import { CATEGORIES, CHORDS } from '../../common/chords/chords.ts';
+  import { PRESETS } from './presets.ts';
+  import { setPool } from './run-setup.ts';
+  import { settings } from '../../settings/settings.svelte.ts';
+  import type { Chord } from '../../common/chords/chords.types.ts';
 
   const GROUPS = CATEGORIES.map((category) => ({ ...category, chords: CHORDS.filter((c) => c.category === category.id) }));
-  const picked = (id) => settings.pool.includes(id);
+  const picked = (id: string) => settings.pool.includes(id);
 
-  function toggleGroup(group) {
+  function toggleGroup(group: { chords: Chord[] }) {
     const ids = group.chords.map((c) => c.id);
     const allOn = ids.every(picked);
     setPool(allOn ? settings.pool.filter((id) => !ids.includes(id)) : [...settings.pool, ...ids]);
   }
 
-  const toggleChord = (id) => setPool(picked(id) ? settings.pool.filter((x) => x !== id) : [...settings.pool, id]);
+  const toggleChord = (id: string) => setPool(picked(id) ? settings.pool.filter((x) => x !== id) : [...settings.pool, id]);
 </script>
 
 <section class="card" aria-labelledby="chordsHeading">
@@ -38,7 +39,7 @@
         </div>
         <div class="chips" role="group" aria-label="{group.label} chords">
           {#each group.chords as chord (chord.id)}
-            <button type="button" class="chip" data-id={chord.id} aria-pressed={String(picked(chord.id))} onclick={() => toggleChord(chord.id)}
+            <button type="button" class="chip" data-id={chord.id} aria-pressed={picked(chord.id) ? 'true' : 'false'} onclick={() => toggleChord(chord.id)}
               >{chord.name}</button
             >
           {/each}

@@ -1,9 +1,10 @@
 <!-- The warning shown above the views when the guitar sounds more distorted than the tone setting allows for. -->
-<script>
-  import { navigation } from '../app/navigation.svelte.js';
-  import { tone } from './tone.svelte.js';
+<script lang="ts">
+  import { navigation } from '../app/navigation.svelte.ts';
+  import { tone } from './tone.svelte.ts';
+  import type { ToneAlertKey } from './tone.types.ts';
 
-  const ALERTS = {
+  const ALERTS: Record<ToneAlertKey, { text: string; action: string | null }> = {
     'clean-distorted': {
       text: 'Your guitar sounds distorted. Distortion adds notes of its own, which the app counts as mistakes on a clean tone.',
       action: 'Switch tone to Distorted',
@@ -24,5 +25,5 @@
   <button type="button" class="btn small" id="toneAlertAction" hidden={!alert?.action} onclick={() => tone.set('distorted')}
     >{alert?.action ?? ''}</button
   >
-  <button type="button" class="btn icon ghost small" id="toneAlertClose" aria-label="Dismiss" onclick={() => tone.dismiss(key)}>×</button>
+  <button type="button" class="btn icon ghost small" id="toneAlertClose" aria-label="Dismiss" onclick={() => key && tone.dismiss(key)}>×</button>
 </div>

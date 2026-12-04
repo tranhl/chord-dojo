@@ -1,18 +1,19 @@
 <!-- The Chord order card: shuffled or in order (challenges), the countdown, and the sound cues' volume. -->
-<script>
-  import { CHORD_MAP } from '../../common/chords/chords.js';
-  import { needsWork } from '../history/spaced.js';
-  import { cue, ensureAudio } from '../../common/audio/audio.svelte.js';
-  import { history } from '../history/history.svelte.js';
-  import { setOrder } from './run-setup.js';
-  import { settings, updateSettings } from '../../settings/settings.svelte.js';
+<script lang="ts">
+  import { chordOf } from '../../common/chords/chords.ts';
+  import { needsWork } from '../history/spaced.ts';
+  import { cue, ensureAudio } from '../../common/audio/audio.svelte.ts';
+  import { history } from '../history/history.svelte.ts';
+  import { setOrder } from './run-setup.ts';
+  import { settings, updateSettings } from '../../settings/settings.svelte.ts';
   import Segmented from '../../common/Segmented.svelte';
+  import type { Order } from '../../settings/settings.types.ts';
 
-  const ORDERS = [
+  const ORDERS: { value: Order; label: string }[] = [
     { value: 'random', label: 'Shuffle' },
     { value: 'sequential', label: 'In order' },
   ];
-  const name = (id) => CHORD_MAP.get(id).name;
+  const name = (id: string) => chordOf(id).name;
 
   /** How the next chord is picked, and in Practice which chords need work. */
   const hint = $derived.by(() => {

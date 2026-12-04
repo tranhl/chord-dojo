@@ -1,13 +1,19 @@
 <!-- The top bar: the app's name, the menu that switches views, the keys, and the Tuner and Settings buttons. -->
-<script>
+<script lang="ts">
   import { flushSync } from 'svelte';
-  import { VIEWS, navigation } from './navigation.svelte.js';
-  import { BASICS } from '../learn/lessons/basics/basics.svelte.js';
-  import { TWO_STRINGS } from '../learn/lessons/two-strings/two-strings.svelte.js';
-  import { mic } from '../common/audio/mic.svelte.js';
+  import { VIEWS, navigation } from './navigation.svelte.ts';
+  import { BASICS } from '../learn/lessons/basics/basics.svelte.ts';
+  import { TWO_STRINGS } from '../learn/lessons/two-strings/two-strings.svelte.ts';
+  import { mic } from '../common/audio/mic.svelte.ts';
   import Logo from '../common/Logo.svelte';
+  import type { LessonId } from '../learn/learn.types.ts';
+  import type { MenuView } from './navigation.types.ts';
 
-  let { onOpenSettings } = $props();
+  interface Props {
+    onOpenSettings: () => void;
+  }
+
+  let { onOpenSettings }: Props = $props();
 
   const ITEMS = {
     trainer: { id: 'tabTrainer', name: 'Chords', hint: 'Fast changes against the clock' },
@@ -16,13 +22,13 @@
   };
 
   let open = $state(false);
-  let wrap;
-  let button;
-  const items = $state({}); // each view's menu item
+  let wrap: HTMLElement;
+  let button: HTMLButtonElement;
+  const items = $state<Partial<Record<MenuView, HTMLButtonElement>>>({}); // each view's menu item
 
-  function openMenu(focus = navigation.menuView) {
+  function openMenu(focus: MenuView = navigation.menuView) {
     flushSync(() => (open = true)); // the menu shows before focus moves into it
-    items[focus].focus();
+    items[focus]?.focus();
   }
 
   function closeMenu(refocus = true) {
@@ -31,20 +37,20 @@
     if (refocus) button.focus();
   }
 
-  function pick(view) {
+  function pick(view: MenuView) {
     closeMenu();
     // From the tuner, even the menu's own view; from a lesson, Learn goes back to the path.
     if (view !== navigation.view || navigation.lesson) navigation.show(view);
   }
 
-  function onButtonKey(event) {
+  function onButtonKey(event: KeyboardEvent) {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     event.preventDefault();
     event.stopPropagation(); // not the trainer's time keys
     openMenu(event.key === 'ArrowUp' ? VIEWS.at(-1) : navigation.menuView);
   }
 
-  function onMenuKey(event) {
+  function onMenuKey(event: KeyboardEvent) {
     event.stopPropagation(); // the views' own shortcuts don't apply in the menu
     if (event.key === 'Tab') return closeMenu(); // and focus moves on from the button
     if (event.key === 'Escape') {
@@ -52,23 +58,24 @@
       return closeMenu();
     }
     const list = VIEWS.map((view) => items[view]);
-    const at = list.indexOf(document.activeElement);
-    const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: list.length - 1 }[event.key];
+    const at = list.findIndex((item) => item === document.activeElement);
+    const moves: Partial<Record<string, number>> = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: list.length - 1 };
+    const to = moves[event.key];
     if (to === undefined) return; // Enter and Space click the item
     event.preventDefault();
-    list[(to + list.length) % list.length].focus();
+    list[(to + list.length) % list.length]?.focus();
   }
 
   const failed = $derived(mic.state === 'failed');
   const tuning = $derived(navigation.view === 'tuner');
   // In a lesson, the way back to the Learn path stands where the Chords view's keys do.
-  const LESSON_NAMES = { [BASICS]: '0 How they work', [TWO_STRINGS]: '1 Notes on two strings' };
+  const LESSON_NAMES: Record<LessonId, string> = { [BASICS]: '0 How they work', [TWO_STRINGS]: '1 Notes on two strings' };
   const lesson = $derived(navigation.view === 'learn' && navigation.lesson ? LESSON_NAMES[navigation.lesson] : null);
 </script>
 
 <svelte:document
   onpointerdown={(event) => {
-    if (!wrap.contains(event.target)) closeMenu(false);
+    if (!(event.target instanceof Node && wrap.contains(event.target))) closeMenu(false);
   }}
 />
 
@@ -83,7 +90,7 @@
       class="view-btn"
       id="viewBtn"
       aria-haspopup="menu"
-      aria-expanded={String(open)}
+      aria-expanded={open ? 'true' : 'false'}
       aria-controls="viewMenu"
       bind:this={button}
       onclick={() => (open ? closeMenu() : openMenu())}
@@ -101,7 +108,7 @@
       hidden={!open}
       onkeydown={onMenuKey}
       onfocusout={(event) => {
-        if (!wrap.contains(event.relatedTarget)) closeMenu(false);
+        if (!(event.relatedTarget instanceof Node && wrap.contains(event.relatedTarget))) closeMenu(false);
       }}
     >
       {#each VIEWS as view (view)}
@@ -110,7 +117,7 @@
           role="menuitemradio"
           id={ITEMS[view].id}
           data-view={view}
-          aria-checked={String(navigation.menuView === view)}
+          aria-checked={navigation.menuView === view ? 'true' : 'false'}
           tabindex="-1"
           bind:this={items[view]}
           onclick={() => pick(view)}
@@ -134,7 +141,7 @@
       class="btn icon ghost tuner-btn"
       id="tunerBtn"
       aria-label="Tuner"
-      aria-pressed={String(tuning)}
+      aria-pressed={tuning ? 'true' : 'false'}
       title={tuning ? 'Close the tuner' : 'Tuner'}
       onclick={() => navigation.toggleTuner()}
     >
