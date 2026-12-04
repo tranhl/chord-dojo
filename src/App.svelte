@@ -17,6 +17,7 @@
   import { settings } from './state/settings.svelte.js';
   import { trainer } from './state/trainer.svelte.js';
   import { tuner } from './state/tuner.svelte.js';
+  import { twoStrings, TWO_STRINGS } from './state/two-strings.svelte.js';
   import IntroDialog from './components/IntroDialog.svelte';
   import ToneAlert from './components/ToneAlert.svelte';
   import TopBar from './components/TopBar.svelte';
@@ -59,6 +60,7 @@
     const message = 'Stopped: the app was in the background.';
     if (trainer.running) trainer.stop(message);
     rhythm.stop(message);
+    twoStrings.stop(message);
     mic.pause();
   }
 
@@ -77,6 +79,12 @@
       if (activates) return;
       event.preventDefault();
       rhythm.toggle();
+      return;
+    }
+    if (navigation.view === 'learn' && navigation.lesson === TWO_STRINGS && event.code === 'Space' && !dialogs.settings) {
+      if (activates) return;
+      event.preventDefault();
+      twoStrings.toggle();
       return;
     }
     if (navigation.view !== 'trainer' || dialogs.settings) return; // the shortcuts below belong to the trainer
@@ -113,6 +121,7 @@
     mic.onLost = (message) => {
       if (trainer.running) trainer.stop(message);
       rhythm.stop(message);
+      twoStrings.stop(message);
     };
     intro.onFinish = (how) => {
       if (how === 'tuner') navigation.show('tuner');
@@ -124,6 +133,7 @@
     let frame = requestAnimationFrame(function loop() {
       frame = requestAnimationFrame(loop);
       trainer.tick();
+      twoStrings.tick();
     });
     welcome();
     return () => cancelAnimationFrame(frame);

@@ -1,35 +1,23 @@
 <!--
   The bar that floats at the foot of a lesson: whether the app is listening, how loud, and
-  what it heard; and the lesson's parts, to go back or on to one.
+  what it heard (`heard`, as the lesson says it); and, given `played`, the lesson's parts, to
+  go back or on to one.
 -->
 <script>
-  import { LOW_E_NOTES } from '../../lib/barre.js';
-  import { describeStrings } from '../../lib/chroma.js';
   import { audio } from '../../state/audio.svelte.js';
-  import { basics } from '../../state/basics.svelte.js';
   import { mic } from '../../state/mic.svelte.js';
 
-  let { part, played, onGo } = $props();
+  let { heard, part = 1, played = null, onGo = () => {} } = $props();
 
   const listening = $derived(mic.state === 'on' && audio.running);
   const state = $derived(mic.state === 'on' ? (audio.running ? 'Listening' : 'Paused') : mic.state === 'pending' ? 'Asking…' : 'Mic off');
   // Five bars, lit from the level meter's percentage (−90 to 0 dB).
   const lit = $derived(listening && mic.level ? Math.max(0, Math.min(5, Math.round((mic.level.percent - 35) / 10))) : 0);
 
-  function said(heard) {
-    if (!heard) return 'Play something.';
-    if (heard.chord) return `Heard ${heard.chord}`;
-    const name = LOW_E_NOTES[heard.fret];
-    if (!heard.placed) return `Heard ${name}, but not the E shape`;
-    const where = heard.fret === 0 ? 'open E' : `E shape, fret ${heard.fret}`;
-    const quiet = heard.missing.length ? ` · ${describeStrings(heard.missing)} ${heard.missing.length > 1 ? "aren't" : "isn't"} ringing` : '';
-    return `Heard ${name} · ${where}${quiet}`;
-  }
-
   const text = $derived(
     mic.state === 'on'
       ? audio.running
-        ? said(basics.heard)
+        ? heard
         : 'Click anywhere to start listening.'
       : mic.state === 'pending'
         ? 'Waiting for permission to use the microphone…'
@@ -52,6 +40,7 @@
       <button type="button" class="btn small" id="lessonMicOn" onclick={() => mic.request()}>{mic.state === 'off' ? 'Turn on' : 'Try again'}</button>
     {/if}
   </div>
+  {#if played}
   <nav class="lb-parts" aria-label="Lesson parts">
     <button type="button" aria-label="Previous part" disabled={part === 1} onclick={() => onGo(part - 1)}>‹</button>
     {#each played as done, i (i)}
@@ -65,4 +54,5 @@
     {/each}
     <button type="button" aria-label="Next part" disabled={part === played.length} onclick={() => onGo(part + 1)}>›</button>
   </nav>
+  {/if}
 </div>

@@ -11,6 +11,7 @@ import { rhythm } from './rhythm.svelte.js';
 import { tone } from './tone.svelte.js';
 import { trainer } from './trainer.svelte.js';
 import { tuner } from './tuner.svelte.js';
+import { twoStrings, TWO_STRINGS } from './two-strings.svelte.js';
 
 export function routeFrame(frame) {
   mic.measure(frame);
@@ -22,6 +23,7 @@ export function routeFrame(frame) {
   mic.showLevel(frame);
   if (navigation.view === 'learn') {
     if (navigation.lesson === BASICS) basics.frame(frame);
+    else if (navigation.lesson === TWO_STRINGS) twoStrings.frame(frame);
     return;
   }
   const rhythmView = navigation.view === 'rhythm';

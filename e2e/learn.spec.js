@@ -81,3 +81,64 @@ test('learn: the tuner opens over a lesson and closes back to it, where the play
   await expect(page).toHaveURL(/#learn$/);
   await expect(page.locator('#startHere')).toBeVisible();
 });
+
+// The A string's natural notes, by fret.
+const A_FRETS = { A: 0, B: 2, C: 3, D: 5, E: 7, F: 8, G: 10 };
+const pluckA = (page, fret) => strum(page, [-1, fret, -1, -1, -1, -1], { until: 0.6 });
+
+test('learn: lesson 1 asks for a note on a string, says where a wrong one is, and counts the right one', async ({ page }) => {
+  await page.goto('/#learn');
+  await expect(page.locator('#twoStringsOpen')).toHaveText('Start');
+  await page.locator('#twoStringsOpen').click();
+  await expect(page).toHaveURL(/#learn\/two-strings$/);
+  await expect(page.locator('#lessonCrumb')).toContainText('Notes on two strings');
+  await expect(page.locator('#lessonListening')).toHaveText('Listening');
+  await expect(page.locator('#drillSolid')).toContainText('0 of 24 notes solid');
+
+  // The A string's naturals, with time to spare.
+  await page.locator('#drillStrings button[data-value="A"]').click();
+  for (let i = 0; i < 8; i++) await page.getByRole('button', { name: 'More time' }).click();
+  await expect(page.locator('#drillTime')).toHaveText('8.0 s');
+
+  await page.locator('#drillStart').click();
+  await expect(page.locator('#drillWhere')).toHaveText('on the A string');
+  await expect(page.locator('#drillCount')).toHaveText('1 / 20');
+  await expect(page.getByRole('button', { name: 'More time' }), 'options wait for the run to end').toBeDisabled();
+  const name = await page.locator('#drillNote').textContent();
+  const fret = A_FRETS[name];
+
+  // A fret too high: the lesson says so, and the note stays up.
+  await pluckA(page, fret + 1);
+  await expect(page.locator('#drillFeedback')).toContainText(`that's fret ${fret + 1}. Go one fret lower.`);
+  await expect(page.locator('#drillCount')).toHaveText('1 / 20');
+
+  await page.waitForTimeout(900);
+  await pluckA(page, fret);
+  await expect(page.locator('#drillLast')).toContainText(`${name} ·`);
+  await expect(page.locator('#drillCount')).toHaveText('2 / 20');
+  await expect(page.locator('#drillFeedback')).toBeHidden();
+
+  // Stopped, the run says how it went (the note left unfound doesn't count), and the path
+  // shows the lesson under way.
+  await page.locator('#drillStart').click();
+  await expect(page.locator('#drillSummary')).toHaveText('1 of 1');
+  await page.getByRole('link', { name: 'All lessons' }).click();
+  await expect(page.locator('#twoStringsCard')).toContainText('In progress');
+  await expect(page.locator('#twoStringsOpen')).toHaveText('Continue');
+});
+
+test('learn: in lesson 1 a note not found in time shows where it was, then the next comes up', async ({ page }) => {
+  await page.goto('/#learn/two-strings');
+  await expect(page.locator('#lessonListening')).toHaveText('Listening');
+  for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Less time' }).click();
+  await expect(page.locator('#drillTime')).toHaveText('2.0 s');
+  await page.getByRole('heading', { name: 'Notes on two strings' }).click(); // off the buttons, which Space would press
+  await page.keyboard.press('Space');
+  const name = await page.locator('#drillNote').textContent();
+  await expect(page.locator('#drillLast')).toContainText(`${name}: time's up`, { timeout: 4000 });
+  await expect(page.locator('#drillFeedback')).toContainText(`${name} on the`);
+  await expect(page.locator('.fb-mark.answer').first()).toHaveText(name);
+  await expect(page.locator('#drillCount')).toHaveText('2 / 20', { timeout: 4000 });
+  await page.keyboard.press('Space');
+  await expect(page.locator('#drillSummary')).toHaveText('0 of 1');
+});

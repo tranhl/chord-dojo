@@ -1,18 +1,23 @@
-<!-- The Learn path: barre chords, lesson by lesson. Lesson 0 is here; the rest are to come. -->
+<!-- The Learn path: barre chords, lesson by lesson. Lessons 0 and 1 are here; the rest are to come. -->
 <script>
   import { onMount } from 'svelte';
   import { BASICS } from '../../state/basics.svelte.js';
   import { progress } from '../../state/learn.svelte.js';
+  import { twoStrings, TWO_STRINGS } from '../../state/two-strings.svelte.js';
+  import { TARGETS } from '../../lib/two-strings.js';
   import Check from './Check.svelte';
 
   const LATER = [
-    { title: 'Notes on two strings', text: "Every barre chord's root sits on the low E or A string. Learn the notes there, up to the 12th fret.", meta: '24 notes, timed' },
     { title: 'The two shapes', text: 'The E and A shapes. Minor, 7 and m7 each move one finger, and the chart shows which note it holds.', meta: '8 shapes: E and A × major, minor, 7, m7' },
     { title: 'Find it', text: "A chord name comes up, with no chart. Play it anywhere on the neck. Hints come one at a time if you're stuck.", meta: 'Scored on how fast you find it' },
     { title: 'Barre clinic', text: "Hold a barre chord and pick each string in turn. The app points at the string that's dead or buzzing, and says why.", meta: 'Open to everyone, from day one' },
   ];
 
   const done = $derived(progress.isDone(BASICS));
+  const notesDone = $derived(progress.isDone(TWO_STRINGS));
+  const notesStarted = $derived(Object.values(twoStrings.stats).some((stat) => stat.seen > 0));
+  // The lesson to do next stands out: lesson 0 until it's done, then lesson 1.
+  const notesNext = $derived(done && !notesDone);
 
   onMount(() => scrollTo(0, 0)); // back from a lesson, start at the top
 </script>
@@ -42,11 +47,28 @@
   {/if}
 </section>
 
-<ol class="lesson-grid" aria-label="Lessons to come">
+<ol class="lesson-grid" aria-label="Lessons">
+  <li class="lesson-card" class:featured={notesNext} id="twoStringsCard">
+    <div class="lesson-card-top">
+      <span class="step-no" class:done={notesDone} aria-hidden="true">1</span>
+      {#if notesDone}
+        <span class="lesson-status good"><Check />Done</span>
+      {:else}
+        <span class="lesson-status now">{notesStarted ? 'In progress' : 'Up next'}</span>
+      {/if}
+    </div>
+    <h2>Notes on two strings</h2>
+    <p>Every barre chord's root sits on the low E or A string. Learn the notes there, up to the 12th fret.</p>
+    <div class="lesson-progress" aria-hidden="true"><span style:width="{(twoStrings.solid / TARGETS.length) * 100}%"></span></div>
+    <span class="lesson-meta" id="twoStringsSolid">{twoStrings.solid} of {TARGETS.length} notes solid</span>
+    <a class="btn lesson-open" class:primary={notesNext} href="#learn/{TWO_STRINGS}" id="twoStringsOpen"
+      >{notesDone ? 'Revisit' : notesStarted ? 'Continue' : 'Start'}</a
+    >
+  </li>
   {#each LATER as lesson, i (lesson.title)}
     <li class="lesson-card">
       <div class="lesson-card-top">
-        <span class="step-no" aria-hidden="true">{i + 1}</span>
+        <span class="step-no" aria-hidden="true">{i + 2}</span>
         <span class="lesson-status">Coming soon</span>
       </div>
       <h2>{lesson.title}</h2>

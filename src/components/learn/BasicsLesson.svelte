@@ -5,6 +5,7 @@
 <script>
   import { onMount } from 'svelte';
   import { LOW_E_NOTES } from '../../lib/barre.js';
+  import { describeStrings } from '../../lib/chroma.js';
   import { basics } from '../../state/basics.svelte.js';
   import Check from './Check.svelte';
   import LessonBar from './LessonBar.svelte';
@@ -43,6 +44,17 @@
         ? [{ finger: true, text: 'on fret 12' }, { text: 'E again,' }, { text: 'an octave up' }]
         : [{ text: 'E shape' }, { finger: true, text: `on fret ${basics.fret}` }],
   );
+  /** What the listening bar says was heard. */
+  function said(heard) {
+    if (!heard) return 'Play something.';
+    if (heard.chord) return `Heard ${heard.chord}`;
+    const chord = LOW_E_NOTES[heard.fret];
+    if (!heard.placed) return `Heard ${chord}, but not the E shape`;
+    const where = heard.fret === 0 ? 'open E' : `E shape, fret ${heard.fret}`;
+    const quiet = heard.missing.length ? ` · ${describeStrings(heard.missing)} ${heard.missing.length > 1 ? "aren't" : "isn't"} ringing` : '';
+    return `Heard ${chord} · ${where}${quiet}`;
+  }
+
   /** Part 3's examples: the same shape, named by the note under the index finger. */
   const ROOT_EXAMPLES = [3, 5];
 </script>
@@ -178,4 +190,4 @@
   </div>
 </section>
 
-<LessonBar part={basics.part} played={basics.played} onGo={go} />
+<LessonBar heard={said(basics.heard)} part={basics.part} played={basics.played} onGo={go} />
