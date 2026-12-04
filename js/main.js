@@ -92,7 +92,8 @@ const el = Object.fromEntries(
     'tunerMicWaiting', 'toneSeg', 'toneHint', 'toneAlert', 'toneAlertText', 'toneAlertAction',
     'toneAlertClose', 'tabRhythm', 'rhythmView', 'rhythmStage', 'rhythmWhere', 'rhythmLast', 'rhythmPlay', 'rhythmName',
     'rhythmDiagram', 'rhythmNext', 'rhythmLane', 'rhythmResults', 'rhythmStatus', 'rhythmStart', 'rhythmStartLabel',
-    'rhythmProgress', 'rhythmProgression', 'rhythmPattern', 'bpmDown', 'bpmUp', 'bpmValue', 'repeatsSeg',
+    'rhythmProgress', 'rhythmProgression', 'rhythmPattern', 'bpmDown', 'bpmUp', 'bpmValue', 'repeatsSeg', 'barEdit', 'addBar',
+    'strumEdit',
   ].map((id) => [id, document.getElementById(id)]),
 );
 

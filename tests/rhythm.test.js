@@ -4,7 +4,19 @@ import { magnitudeSpectrum } from '../js/fft.js';
 import { analyseSpectrum, bandLevelDb, buildTemplates, STRICTNESS } from '../js/chroma.js';
 import { COARSE_ONSET, ONSET_THRESHOLD, OnsetDetector, STRONG_ONSET, locateOnset } from '../js/listener.js';
 import { CLICK, CLICK_ATTACK, CLICK_HZ, CLICK_LENGTH } from '../js/metronome.js';
-import { BarJudge, PATTERNS, PROGRESSIONS, gradeStrum, matchStrums, planRun, timingSummary } from '../js/rhythm.js';
+import {
+  BarJudge,
+  CUSTOM,
+  PATTERNS,
+  PROGRESSIONS,
+  currentPattern,
+  currentProgression,
+  gradeStrum,
+  matchStrums,
+  nextStrum,
+  planRun,
+  timingSummary,
+} from '../js/rhythm.js';
 import { amp, strum } from './synth.js';
 
 const SR = 48000;
@@ -182,4 +194,32 @@ test("each bar's chord is judged on its own, string by string", () => {
   const verdicts = plan.bars.map((bar) => judge.verdict(bar));
   expect(verdicts.map((v) => v.result)).toEqual(['clean', 'clean', 'clean', 'stray']);
   expect(verdicts[3].detail).toEqual([1]); // C♯
+});
+
+test('a slot tapped goes rest → down → up → rest', () => {
+  expect([null, 'D', 'U'].map(nextStrum)).toEqual(['D', 'U', null]);
+  expect(nextStrum(undefined)).toBe('D');
+});
+
+test("the settings' pattern and progression: a preset, or the player's own", () => {
+  expect(currentPattern({ pattern: 'folk', customPattern: null })).toBe(pattern('folk'));
+  const slots = ['D', null, null, 'U', 'D', null, null, 'U'];
+  expect(currentPattern({ pattern: CUSTOM, customPattern: slots })).toEqual({ id: CUSTOM, label: 'Custom (D··UD··U)', slots });
+
+  expect(currentProgression({ progression: 'blues', customProgression: ['G'] })).toBe(progression('blues'));
+  const mine = currentProgression({ progression: CUSTOM, customProgression: ['G', 'Em', 'C', 'D'] });
+  expect(mine).toEqual({ id: CUSTOM, label: 'G – Em – C – D', chords: ['G', 'Em', 'C', 'D'] });
+  expect(currentProgression({ progression: CUSTOM, customProgression: Array(8).fill('A') }).label).toBe(
+    'Your 8-bar progression',
+  );
+
+  // A custom pattern plans like a preset.
+  const plan = planRun({ progression: mine, pattern: currentPattern({ pattern: CUSTOM, customPattern: slots }), bpm: 120 });
+  expect(plan.bars.map((b) => b.chordId)).toEqual(['G', 'Em', 'C', 'D']);
+  expect(plan.strums.filter((s) => s.bar === 0).map((s) => [s.slot, s.dir])).toEqual([
+    [0, 'D'],
+    [3, 'U'],
+    [4, 'D'],
+    [7, 'U'],
+  ]);
 });

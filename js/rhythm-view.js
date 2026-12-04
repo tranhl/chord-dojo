@@ -1,4 +1,4 @@
-import { CHORD_MAP, PITCH_NAMES } from './chords.js';
+import { CATEGORIES, CHORDS, CHORD_MAP, PITCH_NAMES } from './chords.js';
 import { describeStrings } from './chroma.js';
 import { chordDiagramSVG } from './diagram.js';
 import { COARSE_ONSET, ONSET_THRESHOLD, OnsetDetector, STRONG_ONSET, locateOnset } from './listener.js';
@@ -6,11 +6,16 @@ import { CLICK_HZ, Metronome } from './metronome.js';
 import {
   BarJudge,
   BEATS_PER_BAR,
+  CUSTOM,
   MATCH_WINDOW,
+  MAX_BARS,
   PATTERNS,
   PROGRESSIONS,
+  currentPattern,
+  currentProgression,
   gradeStrum,
   matchStrums,
+  nextStrum,
   planRun,
   timingSummary,
 } from './rhythm.js';
@@ -18,9 +23,7 @@ import {
 const LEAD_IN = 0.3; // seconds from Start to the first count-in click
 const COUNTS = ['1', '&', '2', '&', '3', '&', '4', '&'];
 const ARROWS = { D: '↓', U: '↑' };
-
-const pattern = (id) => PATTERNS.find((p) => p.id === id);
-const progression = (id) => PROGRESSIONS.find((p) => p.id === id);
+const DIRECTIONS = { D: 'down', U: 'up' };
 const ms = (seconds) => `${Math.round(Math.abs(seconds) * 1000)} ms`;
 
 /** What went wrong in a bar, in words. */
@@ -82,19 +85,61 @@ export class RhythmView {
       node.textContent = label;
       return node;
     };
-    el.rhythmProgression.replaceChildren(...PROGRESSIONS.map(option));
-    el.rhythmPattern.replaceChildren(...PATTERNS.map(option));
+    const custom = { id: CUSTOM, label: 'Custom' };
+    el.rhythmProgression.replaceChildren(...[...PROGRESSIONS, custom].map(option));
+    el.rhythmPattern.replaceChildren(...[...PATTERNS, custom].map(option));
     el.rhythmProgression.value = settings.progression;
     el.rhythmPattern.value = settings.pattern;
+    this.buildStrumEdit();
+    el.barEdit.addEventListener('change', (event) => {
+      const index = Number(event.target.closest('[data-bar]')?.dataset.bar);
+      if (event.target.tagName === 'SELECT') this.editProgression((chords) => (chords[index] = event.target.value));
+    });
+    el.barEdit.addEventListener('click', (event) => {
+      const remove = event.target.closest('.bar-remove');
+      if (!remove) return;
+      const index = Number(remove.closest('[data-bar]').dataset.bar);
+      this.editProgression((chords) => chords.splice(index, 1));
+      // Keep focus in the list, on the bar that took this one's place.
+      const items = el.barEdit.querySelectorAll('select');
+      items[Math.min(index, items.length - 1)]?.focus();
+    });
+    el.addBar.addEventListener('click', () => {
+      this.editProgression((chords) => chords.push(chords.at(-1)));
+      [...el.barEdit.querySelectorAll('select')].at(-1)?.focus();
+    });
     this.renderSetup();
   }
 
   set(key, value) {
     if (this.running) return;
-    this.settings[key] = value;
-    this.saveSettings(this.settings);
+    const { settings } = this;
+    // Picking Custom before making one starts it from what was showing.
+    if (key === 'progression' && value === CUSTOM) settings.customProgression ??= [...currentProgression(settings).chords];
+    if (key === 'pattern' && value === CUSTOM) settings.customPattern ??= [...currentPattern(settings).slots];
+    settings[key] = value;
+    this.saveSettings(settings);
     this.result = null;
     this.renderSetup();
+  }
+
+  /** Changes the progression bar by bar; a preset changed becomes the player's own. */
+  editProgression(change) {
+    if (this.running) return;
+    const chords = [...currentProgression(this.settings).chords];
+    change(chords);
+    if (chords.length === 0 || chords.length > MAX_BARS) return;
+    this.settings.customProgression = chords;
+    this.set('progression', CUSTOM);
+  }
+
+  /** Turns a slot of the pattern to the next of rest, down and up. */
+  editStrum(index) {
+    if (this.running) return;
+    const slots = [...currentPattern(this.settings).slots];
+    slots[index] = nextStrum(slots[index]);
+    this.settings.customPattern = slots;
+    this.set('pattern', CUSTOM);
   }
 
   toggle() {
@@ -104,6 +149,10 @@ export class RhythmView {
 
   async start() {
     if (this.running || this.starting) return;
+    if (!currentPattern(this.settings).slots.some(Boolean)) {
+      this.setStatus('The strumming pattern is all rests: tap a slot to add a strum.');
+      return;
+    }
     const ctx = this.ensureAudio();
     this.starting = true;
     this.setStatus('Waiting for the microphone…');
@@ -114,9 +163,11 @@ export class RhythmView {
       return;
     }
     const { settings } = this;
+    const pattern = currentPattern(settings);
+    const progression = currentProgression(settings);
     const plan = planRun({
-      progression: progression(settings.progression),
-      pattern: pattern(settings.pattern),
+      progression,
+      pattern,
       bpm: settings.bpm,
       repeats: settings.repeats,
     });
@@ -132,9 +183,9 @@ export class RhythmView {
     this.run = {
       ctx,
       plan,
-      pattern: pattern(settings.pattern),
+      pattern,
       bpm: settings.bpm,
-      progression: progression(settings.progression),
+      progression,
       t0,
       outputLatency,
       latency: outputLatency + mic.inputLatency,
@@ -293,6 +344,7 @@ export class RhythmView {
     el.rhythmPattern.value = settings.pattern;
     for (const node of [el.rhythmProgression, el.rhythmPattern, el.bpmDown, el.bpmUp]) node.disabled = this.running;
     for (const button of el.repeatsSeg.children) button.disabled = this.running;
+    this.renderEditors();
     if (this.running) return;
 
     el.rhythmStage.classList.remove('running', 'counting');
@@ -302,8 +354,8 @@ export class RhythmView {
     el.rhythmStage.classList.remove('done');
     el.rhythmResults.hidden = true;
     el.rhythmPlay.hidden = false;
-    const prog = progression(settings.progression);
-    const pat = pattern(settings.pattern);
+    const prog = currentProgression(settings);
+    const pat = currentPattern(settings);
     const first = prog.chords[0];
     this.showChord({ chordId: first }, prog.chords[1] ? { chordId: prog.chords[1] } : null);
     el.rhythmWhere.textContent = `${prog.label}, ${settings.repeats}× through`;
@@ -311,6 +363,76 @@ export class RhythmView {
     el.rhythmLast.className = 'rhythm-last';
     el.rhythmProgress.style.transform = 'scaleX(0)';
     this.renderLane(pat);
+  }
+
+  /** The pattern editor: a button a slot, each showing its count and its strum. */
+  buildStrumEdit() {
+    const buttons = COUNTS.map((count, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `strum-slot ${i % 2 ? 'off' : 'on'}`;
+      button.dataset.slot = String(i);
+      button.innerHTML = `<span class="arrow"></span><span class="count">${count}</span>`;
+      button.addEventListener('click', () => this.editStrum(i));
+      return button;
+    });
+    this.el.strumEdit.replaceChildren(...buttons);
+  }
+
+  /** The editors show the progression and pattern Start will play. */
+  renderEditors() {
+    const { el, settings } = this;
+    const { slots } = currentPattern(settings);
+    [...el.strumEdit.children].forEach((button, i) => {
+      const dir = slots[i];
+      button.querySelector('.arrow').textContent = ARROWS[dir] ?? '·';
+      button.classList.toggle('strum', Boolean(dir));
+      button.disabled = this.running;
+      const count = COUNTS[i] === '&' ? 'and' : COUNTS[i];
+      button.setAttribute('aria-label', `${count}: ${DIRECTIONS[dir] ?? 'rest'}`);
+    });
+
+    const { chords } = currentProgression(settings);
+    const items = el.barEdit.children;
+    // Rebuild only when the number of bars changes, so a select keeps focus while it is used.
+    if (items.length !== chords.length) {
+      el.barEdit.replaceChildren(...chords.map((_, i) => this.barItem(i)));
+    }
+    chords.forEach((id, i) => {
+      const select = items[i].querySelector('select');
+      select.value = id;
+      select.disabled = this.running;
+      const remove = items[i].querySelector('.bar-remove');
+      remove.hidden = chords.length === 1;
+      remove.disabled = this.running;
+    });
+    el.addBar.disabled = this.running || chords.length >= MAX_BARS;
+  }
+
+  /** One bar of the progression editor: its chord, and a button to take it out. */
+  barItem(index) {
+    const item = document.createElement('li');
+    item.dataset.bar = String(index);
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', `Bar ${index + 1}`);
+    for (const category of CATEGORIES) {
+      const group = document.createElement('optgroup');
+      group.label = category.label;
+      for (const chord of CHORDS.filter((c) => c.category === category.id)) {
+        const option = document.createElement('option');
+        option.value = chord.id;
+        option.textContent = chord.name;
+        group.append(option);
+      }
+      select.append(group);
+    }
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'bar-remove';
+    remove.setAttribute('aria-label', `Remove bar ${index + 1}`);
+    remove.textContent = '×';
+    item.append(select, remove);
+    return item;
   }
 
   /** The lane's cells: the count, and the strum's direction. */

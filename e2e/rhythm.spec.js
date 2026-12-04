@@ -7,11 +7,11 @@ import { test, expect } from './fixtures.js';
  */
 async function prepareRun(page, shapes) {
   await page.evaluate(async (frets) => {
-    const { planRun, PATTERNS, PROGRESSIONS } = await import('/js/rhythm.js');
+    const { planRun, currentPattern, currentProgression } = await import('/js/rhythm.js');
     const settings = JSON.parse(localStorage.getItem('chord-dojo:settings:v1'));
     const plan = planRun({
-      progression: PROGRESSIONS.find((p) => p.id === settings.progression),
-      pattern: PATTERNS.find((p) => p.id === settings.pattern),
+      progression: currentProgression(settings),
+      pattern: currentPattern(settings),
       bpm: settings.bpm,
       repeats: settings.repeats,
     });
@@ -87,6 +87,72 @@ test('rhythm: a bar with a wrong note is called out', async ({ page }) => {
   await expect(results.locator('.bar-results li.issue')).toHaveCount(1);
   await expect(results.locator('.bar-results li.issue')).toContainText('C');
   await expect(results.locator('.bar-results li.issue')).toContainText('Stray F');
+});
+
+test('rhythm: a progression and strumming pattern of your own', async ({ page }) => {
+  await page.addInitScript(seed, { progression: 'pop', pattern: 'whole', bpm: 120, repeats: 1 });
+  await openRhythm(page);
+  const bars = page.locator('#barEdit li');
+  const slots = page.locator('#strumEdit button');
+  await expect(bars).toHaveCount(4);
+
+  // Bars: G – C, from G – D – Em – C.
+  await page.getByRole('button', { name: 'Remove bar 4' }).click();
+  await page.getByRole('button', { name: 'Remove bar 3' }).click();
+  await page.getByLabel('Bar 2', { exact: true }).selectOption('C');
+  await expect(bars).toHaveCount(2);
+  await expect(page.locator('#rhythmProgression')).toHaveValue('custom');
+  await expect(page.getByRole('button', { name: 'Remove bar 1' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add a bar' })).toBeEnabled();
+
+  // Strums: down on 1 (the preset's), and a slot tapped through rest → down → up → rest → down.
+  await expect(slots.nth(4)).toHaveAccessibleName('3: rest');
+  await slots.nth(4).click();
+  await expect(slots.nth(4)).toHaveAccessibleName('3: down');
+  await slots.nth(4).click();
+  await expect(slots.nth(4)).toHaveAccessibleName('3: up');
+  await slots.nth(4).click();
+  await slots.nth(4).click();
+  await expect(slots.nth(4)).toHaveAccessibleName('3: down');
+  await expect(page.locator('#rhythmPattern')).toHaveValue('custom');
+  await expect(page.locator('#rhythmLane .strum')).toHaveCount(2);
+  await expect(page.locator('#rhythmWhere')).toHaveText('G – C, 1× through');
+
+  // A preset, then Custom again, brings yours back.
+  await page.locator('#rhythmPattern').selectOption('eighths');
+  await expect(page.locator('#rhythmLane .strum')).toHaveCount(8);
+  await page.locator('#rhythmPattern').selectOption('custom');
+  await expect(page.locator('#rhythmLane .strum')).toHaveCount(2);
+
+  const shapes = await page.evaluate(async () => {
+    const { CHORD_MAP } = await import('/js/chords.js');
+    return ['G', 'C'].map((id) => CHORD_MAP.get(id).frets);
+  });
+  await prepareRun(page, shapes);
+  await page.locator('#rhythmStart').click();
+  await expect(slots.first()).toBeDisabled();
+  await expect(page.getByLabel('Bar 1', { exact: true })).toBeDisabled();
+  await playRun(page);
+
+  const results = page.locator('#rhythmResults');
+  await expect(results).toBeVisible({ timeout: 15_000 });
+  await expect(results).toContainText('Custom (D···D···)');
+  await expect(results).toContainText('4 of 4 heard');
+  await expect(results).toContainText('2/2');
+
+  // It's kept for next time.
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('chord-dojo:settings:v1')));
+  expect(saved).toMatchObject({ progression: 'custom', customProgression: ['G', 'C'], pattern: 'custom' });
+});
+
+test('rhythm: a pattern of only rests asks for a strum instead of starting', async ({ page }) => {
+  await page.addInitScript(seed, { progression: 'pop', pattern: 'whole' });
+  await openRhythm(page);
+  await page.locator('#strumEdit button').first().click(); // down → up
+  await page.locator('#strumEdit button').first().click(); // up → rest
+  await page.locator('#rhythmStart').click();
+  await expect(page.locator('#rhythmStatus')).toContainText('all rests');
+  await expect(page.locator('#rhythmStart')).toContainText('Start');
 });
 
 test('rhythm: switching views stops a run; the view menu works by mouse and keyboard', async ({ page }) => {

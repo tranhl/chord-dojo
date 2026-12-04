@@ -1,3 +1,4 @@
+import { CHORD_MAP } from './chords.js';
 import { judgeChroma } from './chroma.js';
 
 /**
@@ -25,6 +26,40 @@ export const PROGRESSIONS = [
   { id: 'minor', label: 'Am – G – C – E', chords: ['Am', 'G', 'C', 'E'] },
   { id: 'blues', label: '12-bar blues in A', chords: ['A7', 'A7', 'A7', 'A7', 'D7', 'D7', 'A7', 'A7', 'E7', 'D7', 'A7', 'E7'] },
 ];
+
+/** The id the progression and pattern settings take when the player has made their own. */
+export const CUSTOM = 'custom';
+export const MAX_BARS = 16;
+
+const STRUM_CYCLE = [null, 'D', 'U'];
+
+/** What a slot becomes when tapped: rest → down → up → rest. */
+export function nextStrum(dir) {
+  return STRUM_CYCLE[(STRUM_CYCLE.indexOf(dir ?? null) + 1) % STRUM_CYCLE.length];
+}
+
+/** A pattern written out, one character a slot: 'D·DU·UDU'. */
+export function patternText(slots) {
+  return slots.map((dir) => dir ?? '·').join('');
+}
+
+/** The pattern the settings ask for: a preset, or the player's own. */
+export function currentPattern({ pattern, customPattern }) {
+  const preset = PATTERNS.find((p) => p.id === pattern);
+  if (preset) return preset;
+  const slots = customPattern ?? PATTERNS[1].slots;
+  return { id: CUSTOM, label: `Custom (${patternText(slots)})`, slots };
+}
+
+/** The progression the settings ask for: a preset, or the player's own. */
+export function currentProgression({ progression, customProgression }) {
+  const preset = PROGRESSIONS.find((p) => p.id === progression);
+  if (preset) return preset;
+  const chords = customProgression ?? PROGRESSIONS[0].chords;
+  const names = chords.map((id) => CHORD_MAP.get(id)?.name ?? id);
+  const label = chords.length <= 6 ? names.join(' – ') : `Your ${chords.length}-bar progression`;
+  return { id: CUSTOM, label, chords };
+}
 
 export const SLOTS_PER_BAR = 8;
 export const BEATS_PER_BAR = 4;

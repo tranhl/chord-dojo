@@ -1,7 +1,7 @@
 import { CHORD_MAP, PRESETS } from './chords.js';
 import { STRICTNESS, TONES } from './chroma.js';
 import { BUZZ_SENSITIVITY, BASELINE_MAX_SAMPLES } from './buzz.js';
-import { BPM_MAX, BPM_MIN, BPM_STEP, PATTERNS, PROGRESSIONS } from './rhythm.js';
+import { BPM_MAX, BPM_MIN, BPM_STEP, CUSTOM, MAX_BARS, PATTERNS, PROGRESSIONS, SLOTS_PER_BAR } from './rhythm.js';
 import { storageKey } from './storage.js';
 
 const STORAGE_KEY = storageKey('settings:v1');
@@ -33,8 +33,10 @@ export const DEFAULTS = Object.freeze({
   buzzBaseline: [], // buzz levels of recent correctly played chords, to learn your clean sound
   a4: 440, // tuner reference
   introDone: false, // seen (or skipped) the first-visit intro
-  progression: PROGRESSIONS[0].id, // rhythm mode
+  progression: PROGRESSIONS[0].id, // rhythm mode: a preset's id, or 'custom'
   pattern: 'quarters',
+  customProgression: null, // the player's own: chord ids, one a bar
+  customPattern: null, // the player's own: 8 slots of 'D' | 'U' | null
   bpm: 70,
   repeats: 2, // times through the progression
 });
@@ -72,11 +74,25 @@ function sanitize(raw) {
       ? s.buzzBaseline.filter(Number.isFinite).slice(-BASELINE_MAX_SAMPLES)
       : [],
     a4: Number.isFinite(s.a4) ? Math.min(A4_MAX, Math.max(A4_MIN, Math.round(s.a4))) : DEFAULTS.a4,
-    progression: PROGRESSIONS.some((p) => p.id === s.progression) ? s.progression : DEFAULTS.progression,
-    pattern: PATTERNS.some((p) => p.id === s.pattern) ? s.pattern : DEFAULTS.pattern,
+    progression:
+      s.progression === CUSTOM || PROGRESSIONS.some((p) => p.id === s.progression) ? s.progression : DEFAULTS.progression,
+    pattern: s.pattern === CUSTOM || PATTERNS.some((p) => p.id === s.pattern) ? s.pattern : DEFAULTS.pattern,
+    customProgression: sanitizeProgression(s.customProgression),
+    customPattern: sanitizePattern(s.customPattern),
     bpm: Number.isFinite(s.bpm) ? clampBpm(s.bpm) : DEFAULTS.bpm,
     repeats: REPEAT_OPTIONS.includes(s.repeats) ? s.repeats : DEFAULTS.repeats,
   };
+}
+
+function sanitizeProgression(chords) {
+  if (!Array.isArray(chords)) return null;
+  const valid = chords.filter((id) => CHORD_MAP.has(id)).slice(0, MAX_BARS);
+  return valid.length ? valid : null;
+}
+
+function sanitizePattern(slots) {
+  if (!Array.isArray(slots) || slots.length !== SLOTS_PER_BAR) return null;
+  return slots.map((dir) => (dir === 'D' || dir === 'U' ? dir : null));
 }
 
 export function loadSettings() {

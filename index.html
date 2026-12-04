@@ -257,6 +257,27 @@
           <div class="segmented" id="repeatsSeg" role="group" aria-labelledby="repeatsLabel"></div>
         </div>
       </section>
+
+      <section class="card rhythm-build" aria-labelledby="buildHeading">
+        <div class="card-head">
+          <h2 id="buildHeading">Make it your own</h2>
+          <span class="hint">Changing a preset saves it as Custom.</span>
+        </div>
+        <div class="build-part">
+          <div class="group-head">
+            <span class="group-title" id="barEditLabel">Chords, one a bar</span>
+            <button type="button" class="link" id="addBar">+ Add a bar</button>
+          </div>
+          <ol class="bar-edit" id="barEdit" aria-labelledby="barEditLabel"></ol>
+        </div>
+        <div class="build-part">
+          <div class="group-head">
+            <span class="group-title" id="strumEditLabel">Strums</span>
+            <span class="hint">Tap a slot: down, up or rest</span>
+          </div>
+          <div class="strum-edit" id="strumEdit" role="group" aria-labelledby="strumEditLabel"></div>
+        </div>
+      </section>
       <p class="hint rhythm-hint">
         One bar of clicks counts you in; then play one chord a bar, strumming where the arrows are. Every strum is timed
         against the beat, and every bar's chord is checked string by string. The app hears when you strum, not which
