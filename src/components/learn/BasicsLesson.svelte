@@ -5,7 +5,7 @@
 <script>
   import { onMount } from 'svelte';
   import { LOW_E_NOTES } from '../../lib/barre.js';
-  import { basics, PART_3_FRET } from '../../state/basics.svelte.js';
+  import { basics } from '../../state/basics.svelte.js';
   import Check from './Check.svelte';
   import LessonBar from './LessonBar.svelte';
   import ShapeChart from './ShapeChart.svelte';
@@ -43,11 +43,16 @@
         ? [{ finger: true, text: 'on fret 12' }, { text: 'E again,' }, { text: 'an octave up' }]
         : [{ text: 'E shape' }, { finger: true, text: `on fret ${basics.fret}` }],
   );
+  /** Part 3's examples: the same shape, named by the note under the index finger. */
+  const ROOT_EXAMPLES = [3, 5];
 </script>
 
 <svelte:window onscroll={findPart} onresize={findPart} />
 
 <div class="learn-head">
+  <a class="btn small ghost lesson-back" href="#learn" id="lessonBack">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
+  </a>
   <span class="kicker">Start here · 3 ideas · about 5 minutes</span>
   <span class="interactive-tag"><span aria-hidden="true"></span>Interactive lesson: have your guitar ready</span>
   <h1 class="learn-title small">How barre chords work</h1>
@@ -81,19 +86,11 @@
       {/if}
     </div>
   </div>
-  <div class="part-charts">
-    <figure class="chart-now">
-      <span class="chart-tag">Play this</span>
-      <ShapeChart fret={0} size="small" label="Open E: 0 2 2 1 0 0, fingered with 2, 3 and 4. Play this." />
-      <figcaption>Open E, fingers 2 3 4</figcaption>
-    </figure>
-    <span class="chart-arrow" aria-hidden="true">→</span>
-    <figure class="chart-later">
-      <span class="chart-tag">Part 2</span>
-      <ShapeChart fret={1} size="small" label="Later, in part 2: F, the same shape one fret up, with the index finger barring fret 1" />
-      <figcaption>Then: F, one fret up</figcaption>
-    </figure>
-  </div>
+  <figure class="play-chart">
+    <span class="chart-tag">Play this</span>
+    <ShapeChart fret={0} label="Open E: 0 2 2 1 0 0, fingered with 2, 3 and 4. Play this." />
+    <figcaption>Open E, fingers 2 3 4</figcaption>
+  </figure>
 </section>
 
 <section class="lesson-part part-2" class:current={basics.part === 2} id="part2" aria-labelledby="part2Title" bind:this={parts[1]}>
@@ -105,16 +102,18 @@
     </p>
   </div>
   <div class="shape-slide">
-    <div class="slide-shape">
-      <ShapeChart fret={basics.fret} label="{name} major, the E shape with the index finger at fret {basics.fret}" />
-      <div class="slide-name">
-        <span class="slide-chord" id="slideChord">{name}</span>
-        <span class="slide-where" id="slideWhere">
-          {#each where as line (line.text)}
-            <span>{#if line.finger}<span class="finger root small" aria-label="Index finger">1</span>{/if}{line.text}</span>
-          {/each}
-        </span>
-      </div>
+    <figure class="play-chart">
+      <span class="chart-tag">Play this</span>
+      <ShapeChart fret={basics.fret} label="{name} major, the E shape with the index finger at fret {basics.fret}. Play this." />
+      <figcaption id="slideCaption">{basics.fret === 0 ? 'Open E, no barre' : `${name}, barre on fret ${basics.fret}`}</figcaption>
+    </figure>
+    <div class="slide-name">
+      <span class="slide-chord" id="slideChord">{name}</span>
+      <span class="slide-where" id="slideWhere">
+        {#each where as line (line.text)}
+          <span>{#if line.finger}<span class="finger root small" aria-label="Index finger">1</span>{/if}{line.text}</span>
+        {/each}
+      </span>
     </div>
     <div class="slide-frets">
       <span class="field-label">Move the shape · the low E string</span>
@@ -133,28 +132,49 @@
 <section class="lesson-part part-3" class:current={basics.part === 3} id="part3" aria-labelledby="part3Title" bind:this={parts[2]}>
   <div class="part-text wide">
     <h2 id="part3Title"><span class="part-no">3</span>The root names the chord</h2>
-    <p>
-      The root is the note a chord is named after: the G in G major, the A in A minor. In this shape it's the note on the low E string, under your index
-      finger: the yellow dots above. Played in the same shape, root at fret 3 means G, root at fret 5 means A.
-    </p>
-    <p>
-      So playing any barre chord is two questions: <strong>which shape</strong>, and <strong>where is its root?</strong> The next lesson teaches the second:
-      the notes on the low E string, and on the A string, where the root of the other shape sits.
-    </p>
+    <p>The root is the note a chord is named after. In the E shape it's the yellow dots: under your index finger on the low E string, and again higher up.</p>
+  </div>
+  <div class="root-examples">
+    <span class="field-label">Under each string: the note it plays</span>
+    <div class="root-charts">
+      {#each ROOT_EXAMPLES as fret (fret)}
+        <figure class="root-example">
+          <ShapeChart {fret} notes label="{LOW_E_NOTES[fret]} major: the E shape at fret {fret}, its root {LOW_E_NOTES[fret]} on the low E, D and high e strings" />
+          <figcaption>
+            <span class="root-name">{LOW_E_NOTES[fret]}</span>
+            <span class="root-where"><span class="finger root small" aria-label="Index finger">1</span>root on fret {fret}</span>
+          </figcaption>
+        </figure>
+      {/each}
+    </div>
+  </div>
+  <div class="root-sum-wrap">
+    <span class="field-label" id="rootSumLabel">Every barre chord is two questions</span>
+    <div class="root-sum" role="group" aria-labelledby="rootSumLabel">
+      <div class="sum-term">
+        <span class="sum-q"><span class="part-no">1</span>Which shape?</span>
+        <ShapeChart fret={Math.max(1, basics.fret)} label="The E shape" />
+        <span class="sum-a" id="rootShape">The E shape</span>
+      </div>
+      <span class="sum-op" aria-hidden="true">+</span>
+      <div class="sum-term">
+        <span class="sum-q"><span class="part-no">2</span>Where's the root?</span>
+        <span class="root-strip" aria-hidden="true">
+          {#each LOW_E_NOTES as note, n (n)}<span class:root={n === basics.fret}><b>{note}</b>{n}</span>{/each}
+        </span>
+        <span class="sum-a" id="rootWhere">Low E string, {basics.fret === 0 ? 'open' : `fret ${basics.fret}`}: {name}</span>
+      </div>
+      <span class="sum-op" aria-hidden="true">=</span>
+      <div class="sum-term sum-chord">
+        <span class="slide-chord" id="rootChord">{name}</span>
+        <span class="sum-a">{name} major</span>
+      </div>
+    </div>
   </div>
   <div class="play-row">
-    {#if basics.awaiting === null}
-      <span class="heard-badge large" id="part3Heard"><Check />Heard G: the E shape at fret {PART_3_FRET}</span>
-      <span class="spacer"></span>
-      <a class="btn primary" href="#learn" id="lessonDone">Back to the path</a>
-    {:else}
-      {#if basics.awaiting === 'shape'}
-        <span class="heard-badge" id="part3Open"><Check />Open E</span>
-      {/if}
-      <span class="play-prompt" id="part3Prompt">
-        {basics.awaiting === 'open' ? 'Play it: the open E, then the same shape at fret 3.' : 'Now the same shape at fret 3.'}
-      </span>
-    {/if}
+    <span class="hint">Up next: the notes on the low E and A strings, to find any root.</span>
+    <span class="spacer"></span>
+    <a class="btn primary" href="#learn" id="lessonDone" onclick={() => basics.finish()}>Finish the lesson</a>
   </div>
 </section>
 

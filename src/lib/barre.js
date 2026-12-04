@@ -19,6 +19,18 @@ export const TOP_FRET = 12;
 /** The note at each fret of the low E string, 0 to 12, as its major chord is usually named. */
 export const LOW_E_NOTES = ['E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B', 'C', 'C♯', 'D', 'E♭', 'E'];
 
+const SHARPS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const FLATS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+
+/**
+ * The note each string plays in the shape at `fret`, low E to high e: in flats for the chords
+ * named with one, else in sharps. (C♯'s third, E♯, comes out as F.)
+ */
+export function shapeNoteNames(fret) {
+  const names = LOW_E_NOTES[fret].includes('♭') ? FLATS : SHARPS;
+  return eShape(fret).notes.map((midi) => names[midi % 12]);
+}
+
 /** The E shape with the index finger at `fret` (0: the open E). */
 export function eShape(fret) {
   const frets = E_SHAPE.map((d) => d + fret);

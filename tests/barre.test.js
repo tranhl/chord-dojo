@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { E_SHAPES, eShape, hearEShape, LOW_E_NOTES } from '../src/lib/barre.js';
+import { E_SHAPES, eShape, hearEShape, LOW_E_NOTES, shapeNoteNames } from '../src/lib/barre.js';
 import { CHORD_MAP } from '../src/lib/chords.js';
 import { STRICTNESS } from '../src/lib/chroma.js';
 import { heardOf, VARIANTS } from './strums.js';
@@ -11,6 +11,13 @@ test('the E shape at each fret is the major chord of the note under the index fi
   expect(eShape(0).fingers, 'the open E, fingered 2 3 4').toEqual([0, 3, 4, 2, 0, 0]);
   expect(eShape(5).fingers).toEqual([1, 3, 4, 2, 1, 1]);
   expect(LOW_E_NOTES).toHaveLength(13);
+});
+
+test('the notes each string plays in the shape, spelled as the chord is', () => {
+  expect(shapeNoteNames(0).join(' ')).toBe('E B E G♯ B E');
+  expect(shapeNoteNames(3).join(' ')).toBe('G D G B D G');
+  expect(shapeNoteNames(5).join(' ')).toBe('A E A C♯ E A');
+  expect(shapeNoteNames(6).join(' '), 'in flats').toBe('B♭ F B♭ D F B♭');
 });
 
 test('the E shape is heard at the right fret, under every playing condition', () => {
