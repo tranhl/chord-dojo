@@ -10,7 +10,6 @@
   const LATER = [
     { title: 'The two shapes', text: 'The E and A shapes. Minor, 7 and m7 each move one finger, and the chart shows which note it holds.', meta: '8 shapes: E and A × major, minor, 7, m7' },
     { title: 'Find it', text: "A chord name comes up, with no chart. Play it anywhere on the neck. Hints come one at a time if you're stuck.", meta: 'Scored on how fast you find it' },
-    { title: 'Barre clinic', text: "Hold a barre chord and pick each string in turn. The app points at the string that's dead or buzzing, and says why.", meta: 'Open to everyone, from day one' },
   ];
 
   const done = $derived(progress.isDone(BASICS));
