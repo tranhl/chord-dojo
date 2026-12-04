@@ -111,32 +111,109 @@ body[data-view='rhythm'] .keys {
   visibility: hidden; /* the Chords tab's shortcuts */
 }
 
-.tabs {
+/* The view picker: a button naming the current view, opening a menu of all three. */
+.view-menu {
+  position: relative;
+}
+
+.view-btn {
   display: inline-flex;
+  align-items: center;
+  gap: 8px;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 3px;
-  gap: 2px;
+  padding: 6px 10px 6px 14px;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 100ms, border-color 100ms;
 }
 
-.tabs [role='tab'] {
+.view-btn:hover,
+.view-btn[aria-expanded='true'] {
+  border-color: var(--border-strong);
+  background: var(--surface-3);
+}
+
+.view-btn .chevron {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 120ms;
+}
+
+.view-btn[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+.view-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 290px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.view-list[hidden] {
+  display: none;
+}
+
+.view-list [role='menuitemradio'] {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  column-gap: 8px;
+  align-items: center;
+  text-align: left;
   border: 0;
+  border-radius: 8px;
   background: transparent;
-  border-radius: 7px;
-  padding: 5px 16px;
-  color: var(--muted);
-  font-weight: 600;
+  color: var(--text);
+  font: inherit;
+  padding: 7px 12px 7px 8px;
   cursor: pointer;
 }
 
-.tabs [role='tab']:hover {
-  color: var(--text);
+.view-list [role='menuitemradio']::before {
+  content: '';
+  grid-row: 1 / span 2;
+  width: 6px;
+  height: 6px;
+  justify-self: center;
+  border-radius: 50%;
 }
 
-.tabs [role='tab'][aria-selected='true'] {
-  background: var(--text);
-  color: var(--bg);
+.view-list [role='menuitemradio'][aria-checked='true']::before {
+  background: var(--accent);
+}
+
+.view-list [role='menuitemradio']:hover,
+.view-list [role='menuitemradio']:focus-visible {
+  background: var(--surface-3);
+  outline: none;
+}
+
+.view-item-name {
+  font-weight: 600;
+}
+
+.view-item-hint {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 /* ---------- Layout ---------- */
@@ -2567,10 +2644,6 @@ select {
     flex: none;
     width: 24px;
     height: 24px;
-  }
-
-  .tabs [role='tab'] {
-    padding: 5px 11px;
   }
 
   .tuner-view {

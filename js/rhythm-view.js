@@ -52,7 +52,7 @@ export function leanText(lean) {
 }
 
 /**
- * The Rhythm tab: pick a progression, a strumming pattern and a tempo, then play along
+ * The Rhythm view: pick a progression, a strumming pattern and a tempo, then play along
  * with the metronome. Every strum is timed against its slot in the pattern, and every
  * bar's chord is checked string by string.
  *
@@ -157,7 +157,7 @@ export class RhythmView {
     this.el.rhythmLast.textContent = '';
     this.el.rhythmLast.className = 'rhythm-last';
     this.renderSetup(); // locks the settings while the run plays
-    this.setStatus(settings.volume > 0 ? '' : 'Sound cues are muted (Chords tab), so the metronome is silent.');
+    this.setStatus(settings.volume > 0 ? '' : 'Sound cues are muted (Chords view), so the metronome is silent.');
     this.onChange?.();
     requestAnimationFrame(this.tick);
   }

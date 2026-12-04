@@ -40,7 +40,7 @@ async function playRun(page) {
 /** Opens the Rhythm tab with the microphone on, once the audio clock runs steadily. */
 async function openRhythm(page) {
   await page.goto('/#rhythm');
-  await expect(page.locator('#tabRhythm')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#viewBtn')).toHaveText('Rhythm');
   await expect(page.locator('#micBadge')).toHaveText('Listening');
   // An audio clock that has only just started runs in fits, which would throw the test's
   // own timing (not the app's) off.
@@ -89,22 +89,49 @@ test('rhythm: a bar with a wrong note is called out', async ({ page }) => {
   await expect(results.locator('.bar-results li.issue')).toContainText('Stray F');
 });
 
-test('rhythm: switching tabs stops a run, and the tabs cycle with the arrow keys', async ({ page }) => {
+test('rhythm: switching views stops a run; the view menu works by mouse and keyboard', async ({ page }) => {
   await page.goto('/#rhythm');
   await expect(page.locator('#micBadge')).toHaveText('Listening');
   await page.keyboard.press('Space');
   await expect(page.locator('#rhythmStart')).toContainText('Stop');
   await expect(page.locator('#rhythmProgression')).toBeDisabled();
 
-  await page.locator('#tabRhythm').focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(page.locator('#tabTuner')).toHaveAttribute('aria-selected', 'true');
+  const button = page.locator('#viewBtn');
+  const menu = page.locator('#viewMenu');
+  await expect(button).toHaveText('Rhythm');
+  await button.click();
+  await expect(menu).toBeVisible();
+  await expect(page.locator('#tabRhythm')).toBeFocused();
+  await page.locator('#tabTuner').click();
+  await expect(menu).toBeHidden();
+  await expect(button).toHaveText('Tuner');
   await expect(page).toHaveURL(/#tuner$/);
-  await page.keyboard.press('ArrowRight');
-  await expect(page.locator('#tabTrainer')).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('#tabTrainer')).toHaveText('Chords');
-  await page.keyboard.press('ArrowRight');
-  await expect(page.locator('#tabRhythm')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#tunerView')).toBeVisible();
+
+  // Keyboard: open with ↓, move with the arrows (wrapping), pick with Enter, close with Escape.
+  await button.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('#tabTuner')).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('#tabTrainer')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(menu).toBeHidden();
+  await expect(button).toBeFocused();
+  await expect(button).toHaveText('Chords');
+  await expect(page.locator('#tabTrainer')).toHaveAttribute('aria-checked', 'true');
+
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(button).toHaveText('Chords');
+
+  // A click outside closes it without changing the view.
+  await button.click();
+  await page.locator('#trainerView').click({ position: { x: 5, y: 5 } });
+  await expect(menu).toBeHidden();
+
+  await button.click();
+  await page.locator('#tabRhythm').click();
   await expect(page.locator('#rhythmStart')).toContainText('Start');
   await expect(page.locator('#rhythmProgression')).toBeEnabled();
 });

@@ -84,7 +84,7 @@ const el = Object.fromEntries(
     'strictSeg', 'chromaBars', 'hearing', 'hardMode', 'buzzPanel', 'buzzFill', 'buzzMark',
     'buzzStatus', 'buzzSeg', 'relearnBuzz', 'modeBadge', 'historyActions', 'exportHistory', 'clearHistory',
     'historyEmpty', 'historyBody', 'totalRuns', 'totalTime', 'totalChords', 'recentAccuracy', 'trend', 'trendPlot',
-    'trendTip', 'runList', 'chordProgressWrap', 'chordProgress', 'trainerView', 'tunerView', 'tabTrainer', 'tabTuner',
+    'trendTip', 'runList', 'chordProgressWrap', 'chordProgress', 'trainerView', 'tunerView', 'tabTrainer', 'tabTuner', 'viewBtn', 'viewName', 'viewMenu', 'viewMenuWrap',
     'tuner', 'tunerBadge', 'tunerName', 'tunerOctave', 'tunerHz', 'gaugeTicks', 'tunerNeedle', 'tunerReadout',
     'tunerMicOff', 'tunerMicEnable', 'tunerMicError', 'tunerStrings', 'tunerAnnounce', 'a4Down', 'a4Up', 'a4Value',
     'tunerMicOn', 'tunerDevice', 'tunerMeterFill', 'tunerMeterGate', 'timeField', 'stagePanel', 'micWaiting',
@@ -116,7 +116,7 @@ let stats = emptyStats();
 let chromaBars = [];
 let slides = { current: null, next: null }; // carousel slide elements
 let run = null; // the run in progress: what was shown and how each chord went
-let view = 'trainer'; // 'trainer' | 'rhythm' | 'tuner': the tab on show
+let view = 'trainer'; // 'trainer' | 'rhythm' | 'tuner': the view on show
 let lastResult = null; // the run just finished or stopped, shown on the stage until the next one
 let idleNotice = ''; // the status line renderIdle() last set
 // The microphone is asked for once, as the app loads, and shared by the trainer and the tuner.
@@ -1617,19 +1617,18 @@ const viewFromHash = () => (location.hash === '#tuner' ? 'tuner' : location.hash
 const idleTuner = () => ({ heard: false, target: tuner.locked, tuned: tuner.tuned });
 
 const TABS = { trainer: 'tabTrainer', rhythm: 'tabRhythm', tuner: 'tabTuner' };
+const VIEW_NAMES = { trainer: 'Chords', rhythm: 'Rhythm', tuner: 'Tuner' };
 
 function setView(next, updateHash = true) {
-  if (next !== 'trainer' && (phase === 'countin' || phase === 'playing')) stop('Stopped: switched tabs.');
-  if (next !== 'rhythm') rhythm.stop('Stopped: switched tabs.');
+  if (next !== 'trainer' && (phase === 'countin' || phase === 'playing')) stop('Stopped: switched views.');
+  if (next !== 'rhythm') rhythm.stop('Stopped: switched views.');
   view = next;
   document.body.dataset.view = view;
   el.trainerView.hidden = view !== 'trainer';
   el.rhythmView.hidden = view !== 'rhythm';
   el.tunerView.hidden = view !== 'tuner';
-  for (const [name, id] of Object.entries(TABS)) {
-    el[id].setAttribute('aria-selected', String(name === view));
-    el[id].tabIndex = name === view ? 0 : -1;
-  }
+  for (const [name, id] of Object.entries(TABS)) el[id].setAttribute('aria-checked', String(name === view));
+  el.viewName.textContent = VIEW_NAMES[view];
   if (updateHash) history.replaceState(null, '', view === 'trainer' ? location.pathname + location.search : `#${view}`);
   renderToneAlert();
   if (view === 'tuner') {
@@ -1639,6 +1638,51 @@ function setView(next, updateHash = true) {
     liveKey = '';
     renderLive();
   }
+}
+
+// ---------- View menu ----------
+
+const viewItems = () => VIEWS.map((name) => el[TABS[name]]);
+const viewMenuOpen = () => !el.viewMenu.hidden;
+
+function openViewMenu(focus = view) {
+  el.viewMenu.hidden = false;
+  el.viewBtn.setAttribute('aria-expanded', 'true');
+  el[TABS[focus]].focus();
+}
+
+function closeViewMenu(refocus = true) {
+  if (!viewMenuOpen()) return;
+  el.viewMenu.hidden = true;
+  el.viewBtn.setAttribute('aria-expanded', 'false');
+  if (refocus) el.viewBtn.focus();
+}
+
+function pickView(name) {
+  closeViewMenu();
+  if (name !== view) setView(name);
+}
+
+function handleViewButtonKey(event) {
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+  event.preventDefault();
+  event.stopPropagation(); // not the trainer's time keys
+  openViewMenu(event.key === 'ArrowUp' ? VIEWS.at(-1) : view);
+}
+
+function handleViewMenuKey(event) {
+  event.stopPropagation(); // the views' own shortcuts don't apply in the menu
+  if (event.key === 'Tab') return closeViewMenu(); // and focus moves on from the button
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    return closeViewMenu();
+  }
+  const items = viewItems();
+  const at = items.indexOf(document.activeElement);
+  const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: items.length - 1 }[event.key];
+  if (to === undefined) return; // Enter and Space click the item
+  event.preventDefault();
+  items[(to + items.length) % items.length].focus();
 }
 
 function buildTuner() {
@@ -1781,13 +1825,6 @@ function handleKeydown(event) {
   const typing = tag === 'SELECT' || tag === 'TEXTAREA' || (tag === 'INPUT' && !['range', 'checkbox'].includes(target.type));
   if (typing) return;
 
-  if (target.getAttribute?.('role') === 'tab' && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
-    event.preventDefault();
-    const step = event.key === 'ArrowRight' ? 1 : VIEWS.length - 1;
-    setView(VIEWS[(VIEWS.indexOf(view) + step) % VIEWS.length]);
-    el[TABS[view]].focus();
-    return;
-  }
   if (view === 'rhythm' && event.code === 'Space' && !el.settingsDialog.open) {
     if (tag === 'BUTTON' || (tag === 'INPUT' && target.type === 'checkbox')) return; // native activation
     event.preventDefault();
@@ -1834,9 +1871,16 @@ function bindEvents() {
     cue('success'); // let the new level be heard
   });
 
-  el.tabTrainer.addEventListener('click', () => setView('trainer'));
-  el.tabTuner.addEventListener('click', () => setView('tuner'));
-  el.tabRhythm.addEventListener('click', () => setView('rhythm'));
+  el.viewBtn.addEventListener('click', () => (viewMenuOpen() ? closeViewMenu() : openViewMenu()));
+  el.viewBtn.addEventListener('keydown', handleViewButtonKey);
+  el.viewMenu.addEventListener('keydown', handleViewMenuKey);
+  for (const item of viewItems()) item.addEventListener('click', () => pickView(item.dataset.view));
+  document.addEventListener('pointerdown', (event) => {
+    if (!el.viewMenuWrap.contains(event.target)) closeViewMenu(false);
+  });
+  el.viewMenu.addEventListener('focusout', (event) => {
+    if (!el.viewMenuWrap.contains(event.relatedTarget)) closeViewMenu(false);
+  });
   el.rhythmStart.addEventListener('click', () => rhythm.toggle());
   el.rhythmProgression.addEventListener('change', () => rhythm.set('progression', el.rhythmProgression.value));
   el.rhythmPattern.addEventListener('change', () => rhythm.set('pattern', el.rhythmPattern.value));
@@ -1879,6 +1923,7 @@ function bindEvents() {
     if (!event.target.closest?.('button, label.switch')) return;
     setTimeout(() => {
       const active = document.activeElement;
+      if (el.viewMenu.contains(active)) return; // the open view menu keeps focus
       if (active?.tagName === 'BUTTON' || (active?.tagName === 'INPUT' && active.type === 'checkbox')) active.blur();
     }, 0);
   });

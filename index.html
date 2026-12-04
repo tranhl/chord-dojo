@@ -26,14 +26,22 @@
         </svg>
         <span>Chord Dojo</span>
       </div>
-      <nav class="tabs" role="tablist" aria-label="View">
-        <button type="button" role="tab" id="tabTrainer" aria-controls="trainerView" aria-selected="true">Chords</button>
-        <button type="button" role="tab" id="tabRhythm" aria-controls="rhythmView" aria-selected="false" tabindex="-1">
-          Rhythm
+      <nav class="view-menu" id="viewMenuWrap" aria-label="View">
+        <button type="button" class="view-btn" id="viewBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="viewMenu">
+          <span id="viewName">Chords</span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
         </button>
-        <button type="button" role="tab" id="tabTuner" aria-controls="tunerView" aria-selected="false" tabindex="-1">
-          Tuner
-        </button>
+        <div class="view-list" id="viewMenu" role="menu" aria-labelledby="viewBtn" hidden>
+          <button type="button" role="menuitemradio" id="tabTrainer" data-view="trainer" aria-checked="true" tabindex="-1">
+            <span class="view-item-name">Chords</span><span class="view-item-hint">Fast changes against the clock</span>
+          </button>
+          <button type="button" role="menuitemradio" id="tabRhythm" data-view="rhythm" aria-checked="false" tabindex="-1">
+            <span class="view-item-name">Rhythm</span><span class="view-item-hint">Strum progressions to a metronome</span>
+          </button>
+          <button type="button" role="menuitemradio" id="tabTuner" data-view="tuner" aria-checked="false" tabindex="-1">
+            <span class="view-item-name">Tuner</span><span class="view-item-hint">Get the guitar in tune</span>
+          </button>
+        </div>
       </nav>
       <p class="keys">
         <kbd>Space</kbd> start / stop <span class="sep"></span> <kbd>H</kbd> chart <span class="sep"></span>
@@ -48,7 +56,7 @@
       <button type="button" class="btn icon ghost small" id="toneAlertClose" aria-label="Dismiss">×</button>
     </div>
 
-    <main class="layout" id="trainerView" role="tabpanel" aria-labelledby="tabTrainer">
+    <main class="layout" id="trainerView" aria-label="Chords">
       <div class="main-col">
         <section class="stage card" id="stage" aria-label="Practice">
           <div class="stage-top">
@@ -203,7 +211,7 @@
       </aside>
     </main>
 
-    <main class="rhythm-view" id="rhythmView" role="tabpanel" aria-labelledby="tabRhythm" hidden>
+    <main class="rhythm-view" id="rhythmView" aria-label="Rhythm" hidden>
       <section class="card rhythm-stage" id="rhythmStage" aria-label="Rhythm">
         <div class="rhythm-top">
           <span class="rhythm-where" id="rhythmWhere"></span>
@@ -259,7 +267,7 @@
       </p>
     </main>
 
-    <main class="tuner-view" id="tunerView" role="tabpanel" aria-labelledby="tabTuner" hidden>
+    <main class="tuner-view" id="tunerView" aria-label="Tuner" hidden>
       <section class="card tuner idle" id="tuner" aria-label="Tuner">
         <div class="tuner-top">
           <span class="tuner-tuning">Standard tuning</span>
