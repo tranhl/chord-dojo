@@ -85,3 +85,37 @@ test('the distortion meter tells clean, distorted and heavy apart, and a wrong n
   expect([null, 'clean']).toContain(reading(topOff, 0));
   expect(new DistortionMeter().reading, 'nothing heard yet').toBe(null);
 });
+
+test('an acoustic played clean never reads as distorted: not its body thumping as each strum lands, nor an open string ringing along', () => {
+  // Every reading the meter gives over frames through each strum, from the moment it lands to
+  // its ring; like the app, only frames in which the chord is heard count.
+  const readings = (opts) => {
+    const meter = new DistortionMeter();
+    const seen = new Set();
+    CHORDS.slice(0, 12).forEach((chord, i) => {
+      const leftOut = chord.frets.findIndex((f) => f < 0);
+      for (const offset of [0.05, 0.1, 0.15, 0.2, 0.3, 0.45, 0.6, 0.8]) {
+        const heard = heardOf(chord.frets, { seed: i + 1, offset, ...opts(leftOut) });
+        if (!judgeFull(heard, chord.id).chordOk) continue;
+        meter.add(heard.notes, voicingOf(chord.id));
+        seen.add(meter.reading);
+      }
+    });
+    return [...seen];
+  };
+  const body = () => ({ body: 1 });
+  const ringAlong = (leftOut) => ({ ringAlong: leftOut >= 0 ? [leftOut] : [] });
+  for (const [label, opts] of [
+    ['body', body],
+    ['an open string ringing along', ringAlong],
+    ['both', (leftOut) => ({ ...body(), ...ringAlong(leftOut) })],
+  ]) {
+    const seen = readings(opts);
+    expect(seen, label).toContain('clean');
+    expect(seen, label).not.toContain('distorted');
+    expect(seen, label).not.toContain('heavy');
+  }
+  // Distortion is still heard through the body's thump.
+  expect(readings(() => ({ body: 1, drive: 10, cabHz: 4500 }))).toContain('distorted');
+  expect(readings(() => ({ body: 1, drive: 25, cabHz: 4500 }))).toContain('heavy');
+});

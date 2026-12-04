@@ -16,8 +16,10 @@ export function mulberry32(seed) {
  *
  * Options mimic real-world mess: tuning offset (cents), a laptop-style low cut,
  * background noise, muted strings, uneven string volumes, pick scrape (`pick`),
- * playing volume (`level`), fret buzz on some strings (`buzz`, `buzzAmount`), and an
- * electric guitar's amp (`drive`, `cabHz`: see amp()).
+ * playing volume (`level`), fret buzz on some strings (`buzz`, `buzzAmount`), an
+ * acoustic guitar's body thumping as the strum lands (`body`), open strings left out of the
+ * chord ringing along quietly (`ringAlong`), and an electric guitar's amp (`drive`,
+ * `cabHz`: see amp()).
  */
 export function strum(
   frets,
@@ -38,6 +40,8 @@ export function strum(
     buzzAmount = 1,
     drive = 0,
     cabHz = 0,
+    body = 0,
+    ringAlong = [],
   } = {},
 ) {
   const rand = mulberry32(seed);
@@ -86,6 +90,34 @@ export function strum(
     }
     for (let i = 0; i < length; i++) out[i] += string[i];
   });
+  // An acoustic's body thumps as the strum lands: its air (≈110 Hz) and top (≈200 Hz)
+  // resonances, as loud as a string at first, dying away within half a second.
+  if (body) {
+    for (const [hz, gain, tau] of [
+      [110, 0.8, 0.2],
+      [198, 0.6, 0.12],
+    ]) {
+      for (let i = 0; i < length; i++) {
+        const t = offset + i / sampleRate;
+        if (t >= 0) out[i] += body * gain * Math.exp(-t / tau) * Math.sin(2 * Math.PI * hz * t);
+      }
+    }
+  }
+  // Open strings left out of the chord, ringing along quietly (set off by the others, or brushed).
+  const along = mulberry32(seed * 104729 + 3);
+  for (const s of ringAlong) {
+    const f0 = 440 * 2 ** ((STRING_MIDI[s] - 69 + cents / 100) / 12);
+    const sinceStrike = offset - (s * strumMs) / 1000;
+    for (let h = 1; h <= maxHarmonic && h * f0 < sampleRate / 2 - 500; h++) {
+      const amp = (0.12 * Math.abs(Math.sin(Math.PI * h * 0.15))) / h;
+      const decay = 0.8 + 0.5 * h;
+      const phase = along() * 2 * Math.PI;
+      for (let i = 0; i < length; i++) {
+        const t = sinceStrike + i / sampleRate;
+        if (t >= 0) out[i] += amp * Math.exp(-decay * t) * Math.sin(2 * Math.PI * h * f0 * t + phase);
+      }
+    }
+  }
   const noiseAmp = 10 ** (noiseDb / 20) * Math.sqrt(3);
   for (let i = 0; i < length; i++) out[i] *= 0.2 * level;
   amp(out, { sampleRate, drive, cabHz });
