@@ -3,12 +3,12 @@
   along, from the runs and spaced-repetition cards saved in this browser.
 -->
 <script lang="ts">
-  import { CHORDS, chordOf } from '../../common/chords/chords.ts';
+  import { CHORD_MAP, chordLabel, chordOf } from '../../common/chords/chords.ts';
   import { formatClock, formatSeconds, formatTotal, formatWhen, percent, runSetup } from '../../common/format.ts';
   import { historyTotals, runSummary } from './history.ts';
   import { averageTime, cardStatus } from './spaced.ts';
   import { history } from './history.svelte.ts';
-  import { settings } from '../../settings/settings.svelte.ts';
+  import { runChordIds, settings } from '../../settings/settings.svelte.ts';
   import TrendChart from './TrendChart.svelte';
   import type { Result } from '../attempt.types.ts';
   import type { RunRecord } from './history.types.ts';
@@ -41,12 +41,13 @@
       }),
   );
 
+  const inRun = $derived(new Set(runChordIds()));
   /** Every chord that has been scored or is being practised, weakest first. */
   const progress = $derived(
     !hasRuns
       ? []
-      : CHORDS.map((c) => c.id)
-      .filter((id) => cards[id] || settings.pool.includes(id))
+      : [...CHORD_MAP.keys()]
+      .filter((id) => cards[id] || inRun.has(id))
       .sort((a, b) => RANK[cardStatus(cards[a])] - RANK[cardStatus(cards[b])] || (cards[a]?.ease ?? 9) - (cards[b]?.ease ?? 9))
       .map((id) => {
         const card = cards[id];
@@ -63,7 +64,7 @@
   const tick = (record: RunRecord, i: number) => {
     const result = record.results[i];
     const time = record.times[i] === null ? '' : `, ${formatSeconds(record.times[i])}`;
-    return { result, title: `${chordOf(record.chords[i]).name}: ${result ? RESULT_LABEL[result] : 'not scored'}${time}` };
+    return { result, title: `${chordLabel(chordOf(record.chords[i]))}: ${result ? RESULT_LABEL[result] : 'not scored'}${time}` };
   };
 
   function exportHistory() {
@@ -131,7 +132,7 @@
         <ul class="chord-progress" id="chordProgress">
           {#each progress as chord (chord.id)}
             <li class="progress-chip {chord.status}" title={chord.title}>
-              <span class="key {chord.status}"></span><strong>{chordOf(chord.id).name}</strong><span
+              <span class="key {chord.status}"></span><strong>{chordLabel(chordOf(chord.id))}</strong><span
                 >{chord.time === null ? '–' : formatSeconds(chord.time)}</span
               >
             </li>

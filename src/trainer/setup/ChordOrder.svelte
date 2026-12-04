@@ -1,11 +1,11 @@
 <!-- The Chord order card: shuffled or in order (challenges), the countdown, and the sound cues' volume. -->
 <script lang="ts">
-  import { chordOf } from '../../common/chords/chords.ts';
+  import { chordLabel, chordOf } from '../../common/chords/chords.ts';
   import { needsWork } from '../history/spaced.ts';
   import { cue, ensureAudio } from '../../common/audio/audio.svelte.ts';
   import { history } from '../history/history.svelte.ts';
   import { setOrder } from './run-setup.ts';
-  import { settings, updateSettings } from '../../settings/settings.svelte.ts';
+  import { runChordIds, settings, updateSettings } from '../../settings/settings.svelte.ts';
   import Segmented from '../../common/Segmented.svelte';
   import type { Order } from '../../settings/settings.types.ts';
 
@@ -13,12 +13,12 @@
     { value: 'random', label: 'Shuffle' },
     { value: 'sequential', label: 'In order' },
   ];
-  const name = (id: string) => chordOf(id).name;
+  const name = (id: string) => chordLabel(chordOf(id));
 
   /** How the next chord is picked, and in Practice which chords need work. */
   const hint = $derived.by(() => {
     if (settings.mode === 'practice') {
-      const weak = needsWork(settings.pool, history.cards).map(name);
+      const weak = needsWork(runChordIds(), history.cards).map(name);
       const parts = [
         'Practice picks chords by spaced repetition: ones you miss or skip come back within a few changes, and ones you’ve got are rested.',
       ];
@@ -26,7 +26,7 @@
       return parts.join(' ');
     }
     if (settings.order === 'random') return 'Shuffled. Every chord comes up once per round, never twice in a row.';
-    const names = settings.pool.map(name);
+    const names = runChordIds().map(name);
     const shown = names.length > 8 ? [...names.slice(0, 8), '…'] : names;
     return names.length ? `Loops in the order you picked them: ${shown.join(' → ')}` : 'Loops in the order you pick the chords.';
   });

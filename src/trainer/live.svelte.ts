@@ -5,11 +5,12 @@
  */
 import { median } from '../common/audio/buzz.ts';
 import { judgeChroma } from '../common/audio/chroma.ts';
+import { chordOf } from '../common/chords/chords.ts';
 import { STRUM_SPAN } from './attempt.ts';
 import { audio } from '../common/audio/audio.svelte.ts';
 import { isBuzzing } from './buzz.ts';
 import { mic } from '../common/audio/mic.svelte.ts';
-import { judgeLevel, settings, templates } from '../settings/settings.svelte.ts';
+import { judgeLevel, runChordIds, templates } from '../settings/settings.svelte.ts';
 import { trainer } from './trainer.svelte.ts';
 import type { Ranked } from '../common/audio/chroma.types.ts';
 import type { Frame } from '../common/audio/listener.types.ts';
@@ -23,13 +24,16 @@ export const CONFIDENT_MATCH = 0.7;
 
 /**
  * Best guess at what was played. Voicings that differ by one string (G / G7) score
- * almost the same, so among near-ties prefer a chord that is being practised.
+ * almost the same, so among near-ties prefer a chord that is being practised, then an open
+ * chord: the barre G sounds much like the open G, and a barre chord isn't named unless it is
+ * being practised.
  */
 export function heardChord(ranked: Ranked[]): Ranked | null {
   const best = ranked[0];
   if (!best) return null;
   const near = ranked.filter((r) => r.score >= best.score - 0.02);
-  return near.find((r) => settings.pool.includes(r.id)) ?? best;
+  const run = runChordIds();
+  return near.find((r) => run.includes(r.id)) ?? near.find((r) => chordOf(r.id).position === null) ?? best;
 }
 
 function blend(previous: Float64Array, next: Float64Array): Float64Array {

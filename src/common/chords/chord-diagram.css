@@ -54,7 +54,8 @@
   font-size: 8px;
 }
 
-.cd-base {
+.chord-diagram .cd-base {
   fill: var(--muted);
   font-size: 8px;
+  text-anchor: end;
 }

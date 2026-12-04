@@ -1,12 +1,12 @@
 <!-- The score for the run in progress: accuracy, streaks, average change time, the latest chords and the ones that need work. -->
 <script lang="ts">
-  import { chordOf } from '../../common/chords/chords.ts';
+  import { chordLabel, chordOf } from '../../common/chords/chords.ts';
   import { formatSeconds } from '../../common/format.ts';
   import { trainer } from '../trainer.svelte.ts';
   import { verdictText } from '../stage/verdict.ts';
 
   const score = trainer.score;
-  const name = (id: string) => chordOf(id).name;
+  const name = (id: string) => chordLabel(chordOf(id));
 </script>
 
 <section class="score card" id="score" aria-labelledby="scoreHeading">

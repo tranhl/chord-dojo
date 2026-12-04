@@ -28,12 +28,12 @@ export const test = base.extend<TestFixtures>({
         await expect(page.locator('#micBadge'), 'the microphone is on').toHaveText('Listening');
         await page.locator('#modeSeg button', { hasText: mode === 'practice' ? 'Practice' : 'Challenge' }).click();
       },
-      /** The chord on screen: { id, name, frets }, or null. */
+      /** The chord on screen, open or barre, as announced ("G (E shape, fret 3)"): { id, name, frets }, or null. */
       async chord() {
         return page.evaluate(async () => {
-          const { CHORDS } = await import('/src/common/chords/chords.ts');
-          const name = document.getElementById('chordAnnounce')?.textContent;
-          const chord = CHORDS.find((c) => c.name === name);
+          const { CHORD_MAP, chordLabel } = await import('/src/common/chords/chords.ts');
+          const label = document.getElementById('chordAnnounce')?.textContent;
+          const chord = [...CHORD_MAP.values()].find((c) => chordLabel(c) === label);
           return chord ? { id: chord.id, name: chord.name, frets: chord.frets } : null;
         });
       },

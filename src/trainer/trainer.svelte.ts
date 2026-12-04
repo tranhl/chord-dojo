@@ -3,7 +3,7 @@
  * it is judged (or its time runs out), and the run's end, saved to the history.
  */
 import { AttemptJudge, GRACE } from './attempt.ts';
-import { chordOf } from '../common/chords/chords.ts';
+import { chordLabel, chordOf } from '../common/chords/chords.ts';
 import { runSummary } from './history/history.ts';
 import { ChordPicker } from './picker.ts';
 import { reportRun } from './run-report.ts';
@@ -13,7 +13,7 @@ import { history } from './history/history.svelte.ts';
 import { mic } from '../common/audio/mic.svelte.ts';
 import { navigation } from '../app/navigation.svelte.ts';
 import { Score } from './score/score.svelte.ts';
-import { buzzDetectionOn, judgeLevel, settings, templates } from '../settings/settings.svelte.ts';
+import { buzzDetectionOn, judgeLevel, runChordIds, settings, templates } from '../settings/settings.svelte.ts';
 import type { Attempt, Verdict } from './attempt.types.ts';
 import type { Frame } from '../common/audio/listener.types.ts';
 import type { RunRecord } from './history/history.types.ts';
@@ -57,7 +57,7 @@ class Trainer {
   });
 
   constructor() {
-    this.picker.configure(settings.pool, this.order);
+    this.picker.configure(runChordIds(), this.order);
   }
 
   /** A run is counting in or being played. */
@@ -77,7 +77,7 @@ class Trainer {
 
   /** The chords to practise, the mode or the order changed. */
   configurePicker() {
-    this.picker.configure(settings.pool, this.order);
+    this.picker.configure(runChordIds(), this.order);
   }
 
   toggle() {
@@ -87,7 +87,7 @@ class Trainer {
 
   async start() {
     if (this.phase !== 'idle') return;
-    if (settings.pool.length === 0) {
+    if (runChordIds().length === 0) {
       this.status = 'Pick at least one chord first.';
       return;
     }
@@ -143,7 +143,7 @@ class Trainer {
   refreshNotice() {
     if (this.phase !== 'idle') return;
     const notice =
-      settings.pool.length === 0
+      runChordIds().length === 0
         ? 'Pick at least one chord to practise.'
         : mic.state === 'pending'
           ? 'Allow the microphone when your browser asks, so the trainer can hear you.'
@@ -222,12 +222,13 @@ class Trainer {
       this.refreshNotice();
       return;
     }
-    if (settings.pool.length === 0) {
+    const ids = runChordIds();
+    if (ids.length === 0) {
       this.stop('Stopped: no chords selected.');
       return;
     }
     if (this.phase === 'countin') {
-      if (!this.chordId || !settings.pool.includes(this.chordId)) this.#show(this.picker.next(null));
+      if (!this.chordId || !ids.includes(this.chordId)) this.#show(this.picker.next(null));
     } else if (this.attempt && !this.#isLast(this.attempt.index)) {
       this.upcomingId = this.picker.next(this.chordId);
     }
@@ -325,7 +326,7 @@ class Trainer {
   #show(id: string | null, advance = false) {
     this.chordId = id;
     this.shown = { id, advance };
-    this.announce = id ? chordOf(id).name : '';
+    this.announce = id ? chordLabel(chordOf(id)) : '';
   }
 
   #renderRunCount() {

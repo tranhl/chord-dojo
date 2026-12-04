@@ -49,3 +49,33 @@ test('a pattern in sixteenths is kept, at a tempo it can be played at', () => {
   expect(saved({ pattern: 'folk', customPattern: slots, bpm: 120 }).bpm).toBe(120);
   expect(saved({ pattern: 'custom', customPattern: Array(12).fill('D') }).customPattern).toBeNull();
 });
+
+test('barre chords are off until picked, and the Chords card keeps only open chords', () => {
+  expect(saved({}).barre).toEqual({ shapes: [], qualities: ['major', 'minor'], from: 1, to: 7 });
+  expect(saved({ pool: ['G', 'barre-E-major-3', 'nope', 'G'] }).pool).toEqual(['G']);
+});
+
+test('the barre chords picked are read back, and checked', () => {
+  const barre = { shapes: ['A', 'E'], qualities: ['min7', 'major'], from: 3, to: 9 };
+  expect(saved({ barre }).barre, 'in the library’s order').toEqual({ shapes: ['E', 'A'], qualities: ['major', 'min7'], from: 3, to: 9 });
+  expect(saved({ barre: 'nope' }).barre).toEqual(saved({}).barre);
+  expect(saved({ barre: { shapes: ['E', 'X', 'E', 4], qualities: ['minor', 'dim', 7, null] } }).barre).toEqual({
+    shapes: ['E'],
+    qualities: ['minor'],
+    from: 1,
+    to: 7,
+  });
+  expect(saved({ barre: { shapes: 'E', qualities: {} } }).barre, 'not lists: the defaults').toMatchObject({ shapes: [], qualities: ['major', 'minor'] });
+});
+
+test('a barre fret range out of order or out of reach is put right', () => {
+  const range = (from: unknown, to: unknown) => {
+    const { barre } = saved({ barre: { shapes: ['E'], qualities: ['major'], from, to } });
+    return [barre.from, barre.to];
+  };
+  expect(range(9, 3), 'the lower fret first').toEqual([3, 9]);
+  expect(range(0, 40), 'frets 1 to 12').toEqual([1, 12]);
+  expect(range(-5, -2)).toEqual([1, 1]);
+  expect(range('5', 5.6), 'a fret is a whole number').toEqual([1, 6]);
+  expect(range(Number.NaN, null)).toEqual([1, 7]);
+});

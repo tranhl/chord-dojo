@@ -1,6 +1,6 @@
 <!-- How a Chords run went (see reportRun): accuracy, pace, best streak, and each chord's average change. -->
 <script lang="ts">
-  import { chordOf } from '../../common/chords/chords.ts';
+  import { chordLabel, chordOf } from '../../common/chords/chords.ts';
   import { formatSeconds, percent, runSetup } from '../../common/format.ts';
   import type { ChordBreakdown, RunReport } from '../run-report.types.ts';
 
@@ -50,7 +50,7 @@
     <ol class="chord-bars">
       {#each rows as row (row.id)}
         <li class="cb-row">
-          <span class="cb-name">{chordOf(row.id).name}</span><span class="cb-track"
+          <span class="cb-name">{chordLabel(chordOf(row.id))}</span><span class="cb-track"
             ><span class="cb-bar" style:width="{row.average === null ? 0 : Math.max(2, (100 * row.average) / scale).toFixed(1)}%"></span></span
           ><span class="cb-time">{row.average === null ? '–' : formatSeconds(row.average)}</span><span
             class="cb-score {status(row)}"

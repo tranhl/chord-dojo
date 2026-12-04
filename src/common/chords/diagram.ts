@@ -36,8 +36,9 @@ export function chordDiagramSVG(chord: Chord, { fingers = true, labels = true } 
       `<line class="${nut ? 'cd-nut' : 'cd-fret'}" x1="${LEFT - (nut ? 1 : 0)}" y1="${y}" x2="${RIGHT + (nut ? 1 : 0)}" y2="${y}"/>`,
     );
   }
+  // The top fret's number, left of a barre that starts on the low E (two digits from fret 10).
   if (base > 1) {
-    parts.push(`<text class="cd-base" x="${LEFT - 7}" y="${fretY(base)}">${base}</text>`);
+    parts.push(`<text class="cd-base" x="${LEFT - 10}" y="${fretY(base)}">${base}</text>`);
   }
   for (let s = 0; s < 6; s++) {
     parts.push(`<line class="cd-string" x1="${stringX(s)}" y1="${TOP}" x2="${stringX(s)}" y2="${bottom}"/>`);

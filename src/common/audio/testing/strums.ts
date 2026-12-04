@@ -1,4 +1,4 @@
-import { CHORDS } from '../../chords/chords.ts';
+import { CHORD_MAP } from '../../chords/chords.ts';
 import { magnitudeSpectrum } from '../fft.ts';
 import { analyseSpectrum, buildTemplates, judgeChroma, spectrumToChroma, STRICTNESS } from '../chroma.ts';
 import { strum } from './synth.ts';
@@ -9,7 +9,8 @@ import type { Variant } from './strums.types.ts';
 
 /** Shared by the chord-detection tests: synthesized strums under twelve playing conditions. */
 export const SR = 48000;
-export const templates = buildTemplates(CHORDS);
+/** Every chord the app knows, open and barre, as the app judges against them. */
+export const templates = buildTemplates([...CHORD_MAP.values()]);
 
 export const VARIANTS: Variant[] = [
   { label: 'clean', opts: { seed: 1 } },

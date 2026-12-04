@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
-import { CHORDS, chordOf } from './chords.ts';
+import { BARRE_CHORDS, CHORDS, chordLabel, chordOf } from './chords.ts';
+
+const ALL = [...CHORDS, ...BARRE_CHORDS];
 
 const QUALITY_INTERVALS: Record<string, number[]> = {
   '': [0, 4, 7],
@@ -12,24 +14,34 @@ const QUALITY_INTERVALS: Record<string, number[]> = {
   add9: [0, 2, 4, 7],
 };
 
-test('every voicing sounds the notes its name promises', () => {
-  for (const chord of CHORDS) {
-    const quality = chord.name.replace(/^[A-G][#b]?/, '');
+const LETTER_PC: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+/** The pitch class a chord's name starts with: "F♯m" → 6. */
+function rootOf(name: string): number {
+  const accidental = name[1] === '♯' ? 1 : name[1] === '♭' ? -1 : 0;
+  return (LETTER_PC[name[0]] + accidental + 12) % 12;
+}
+
+test('every voicing, open and barre, sounds the notes its name promises', () => {
+  for (const chord of ALL) {
+    expect(chord.rootPc, `${chordLabel(chord)}: the root its name says`).toEqual(rootOf(chord.name));
+    const quality = chord.name.replace(/^[A-G][♯♭]?/, '');
     const intervals = QUALITY_INTERVALS[quality];
     expect(intervals, `${chord.name}: unknown quality "${quality}"`).toBeTruthy();
     const expected = new Set(intervals.map((i) => (chord.rootPc + i) % 12));
     const played = new Set(chord.notes.map((n) => n % 12));
-    for (const pc of played) expect(expected.has(pc), `${chord.name} (${chord.shape}) plays a note outside the chord: pc ${pc}`).toBeTruthy();
+    const label = `${chordLabel(chord)} (${chord.frets.join(' ')})`;
+    for (const pc of played) expect(expected.has(pc), `${label} plays a note outside the chord: pc ${pc}`).toBeTruthy();
     const fifth = (chord.rootPc + 7) % 12;
     for (const pc of expected) {
-      if (pc !== fifth) expect(played.has(pc), `${chord.name} (${chord.shape}) is missing pitch class ${pc}`).toBeTruthy();
+      if (pc !== fifth) expect(played.has(pc), `${label} is missing pitch class ${pc}`).toBeTruthy();
     }
-    expect(chord.notes[0] % 12, `${chord.name} bass note is the root`).toEqual(chord.rootPc);
+    expect(chord.notes[0] % 12, `${label} bass note is the root`).toEqual(chord.rootPc);
   }
 });
 
 test('fingerings line up with frets', () => {
-  for (const chord of CHORDS) {
+  for (const chord of ALL) {
     chord.frets.forEach((fret, s) => {
       const finger = chord.fingers[s];
       if (fret > 0) expect(finger >= 1 && finger <= 4, `${chord.name} string ${s}: fretted note needs a finger`).toBeTruthy();

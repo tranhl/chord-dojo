@@ -1,9 +1,11 @@
-import { CHORD_MAP } from '../common/chords/chords.ts';
+import { BARRE_FRET_MAX, BARRE_FRET_MIN, BARRE_SHAPE_IDS } from '../common/chords/barre.ts';
+import { CATEGORIES, CHORD_MAP } from '../common/chords/chords.ts';
 import { STRICTNESS, TONES } from '../common/audio/chroma.ts';
 import { BUZZ_SENSITIVITY, BASELINE_MAX_SAMPLES } from '../common/audio/buzz.ts';
 import { BPM_MAX, BPM_MIN, BPM_STEP, CUSTOM, GRIDS, MAX_BARS, PATTERNS, PROGRESSIONS, currentPattern, maxBpm } from '../rhythm/rhythm.ts';
 import { storageKey } from '../common/storage.ts';
 import { PRESETS } from '../trainer/setup/presets.ts';
+import type { BarreSelection } from '../common/chords/barre.types.ts';
 import type { Slot } from '../rhythm/rhythm.types.ts';
 import type { Mode, Order, Settings } from './settings.types.ts';
 
@@ -18,7 +20,7 @@ export const ORDERS: readonly Order[] = ['random', 'sequential']; // practice mo
 export const A4_MIN = 430; // tuner reference pitch, Hz
 export const A4_MAX = 450;
 
-export const DEFAULTS: Readonly<Settings> = Object.freeze({
+export const DEFAULTS: Readonly<Settings> = Object.freeze<Settings>({
   mode: 'challenge',
   timeLimit: 3, // seconds to play each chord (practice mode: the target)
   runLength: 16,
@@ -28,6 +30,7 @@ export const DEFAULTS: Readonly<Settings> = Object.freeze({
   countIn: true, // 3-second countdown before the first chord
   volume: 0.6, // sound cues
   pool: PRESETS[0].chords,
+  barre: { shapes: [], qualities: ['major', 'minor'], from: 1, to: 7 }, // no shapes: no barre chords
   gateDb: -50,
   strictness: 'normal',
   tone: 'clean', // the guitar's sound
@@ -60,6 +63,9 @@ const oneOf = <T>(list: readonly T[], value: unknown): value is T => (list as re
 const isKey = <K extends string>(record: Record<K, unknown>, key: unknown): key is K => typeof key === 'string' && key in record;
 const isNumber = (value: unknown): value is number => Number.isFinite(value);
 const isChordId = (id: unknown): id is string => typeof id === 'string' && CHORD_MAP.has(id);
+const isOpenChordId = (id: unknown): id is string => typeof id === 'string' && CHORD_MAP.get(id)?.position === null;
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+const CATEGORY_IDS = CATEGORIES.map((c) => c.id);
 
 /** Settings read back, whatever was saved: anything unknown or out of range falls back to the default. */
 function sanitize(raw: Record<string, unknown>): Settings {
@@ -75,7 +81,8 @@ function sanitize(raw: Record<string, unknown>): Settings {
     order: oneOf(ORDERS, s.order) ? s.order : DEFAULTS.order,
     countIn: Boolean(s.countIn),
     volume: isNumber(s.volume) ? Math.min(1, Math.max(0, s.volume)) : DEFAULTS.volume,
-    pool: Array.isArray(s.pool) ? [...new Set(s.pool.filter(isChordId))] : [...DEFAULTS.pool],
+    pool: Array.isArray(s.pool) ? [...new Set(s.pool.filter(isOpenChordId))] : [...DEFAULTS.pool],
+    barre: sanitizeBarre(s.barre),
     gateDb: isNumber(s.gateDb) ? Math.min(-20, Math.max(-80, s.gateDb)) : DEFAULTS.gateDb,
     strictness: isKey(STRICTNESS, s.strictness) ? s.strictness : DEFAULTS.strictness,
     tone: isKey(TONES, s.tone) ? s.tone : DEFAULTS.tone,
@@ -94,6 +101,23 @@ function sanitize(raw: Record<string, unknown>): Settings {
     customPattern,
     bpm: isNumber(s.bpm) ? clampBpm(s.bpm, maxBpm(currentPattern({ pattern, customPattern }))) : DEFAULTS.bpm,
     repeats: oneOf(REPEAT_OPTIONS, s.repeats) ? s.repeats : DEFAULTS.repeats,
+  };
+}
+
+/** The barre chords picked: known shapes and qualities only, between frets in range, the lower first. */
+function sanitizeBarre(value: unknown): BarreSelection {
+  const saved = isRecord(value) ? value : {};
+  const { shapes, qualities, from, to } = DEFAULTS.barre;
+  const list = (v: unknown): unknown[] | null => (Array.isArray(v) ? v : null);
+  const fret = (v: unknown, fallback: number) => (isNumber(v) ? Math.min(BARRE_FRET_MAX, Math.max(BARRE_FRET_MIN, Math.round(v))) : fallback);
+  const savedShapes = list(saved.shapes);
+  const savedQualities = list(saved.qualities);
+  const [low, high] = [fret(saved.from, from), fret(saved.to, to)].sort((a, b) => a - b);
+  return {
+    shapes: savedShapes ? BARRE_SHAPE_IDS.filter((id) => savedShapes.includes(id)) : [...shapes],
+    qualities: savedQualities ? CATEGORY_IDS.filter((id) => savedQualities.includes(id)) : [...qualities],
+    from: low,
+    to: high,
   };
 }
 

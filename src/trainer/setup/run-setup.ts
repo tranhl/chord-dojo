@@ -1,16 +1,23 @@
 /**
- * How runs in the Chords view are set up: the chords to practise, Challenge or Practice,
- * time per chord, run length, chord order, and what the stage shows.
+ * How runs in the Chords view are set up: the chords to practise (open and barre), Challenge
+ * or Practice, time per chord, run length, chord order, and what the stage shows.
  */
 import { CHORD_MAP } from '../../common/chords/chords.ts';
 import { clampTime } from '../../settings/settings.ts';
 import { settings, updateSettings } from '../../settings/settings.svelte.ts';
 import { trainer } from '../trainer.svelte.ts';
+import type { BarreSelection } from '../../common/chords/barre.types.ts';
 import type { Mode, Order } from '../../settings/settings.types.ts';
 
-/** The chords to practise; a run in progress carries on with them. */
+/** The open chords to practise; a run in progress carries on with them. */
 export function setPool(ids: string[]) {
-  updateSettings({ pool: [...new Set(ids)].filter((id) => CHORD_MAP.has(id)) });
+  updateSettings({ pool: [...new Set(ids)].filter((id) => CHORD_MAP.get(id)?.position === null) });
+  trainer.poolChanged();
+}
+
+/** The barre chords to practise; a run in progress carries on with them. */
+export function setBarre(changes: Partial<BarreSelection>) {
+  updateSettings({ barre: { ...settings.barre, ...changes } });
   trainer.poolChanged();
 }
 

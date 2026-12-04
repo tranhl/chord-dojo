@@ -225,21 +225,23 @@
   color: var(--good);
 }
 
+/* The rows share one set of columns: the names' is as wide as the longest (a barre chord's
+   says where it is played), down to a wrap on a narrow screen. */
 .chord-bars {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: minmax(4.2em, auto) minmax(0, 1fr) 3.4em 3.8em;
+  gap: 6px 10px;
   margin: 0;
   padding: 0;
   list-style: none;
+  font-size: 14px;
 }
 
 .cb-row {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 4.2em minmax(0, 1fr) 3.4em 3.8em;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: 10px;
-  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -370,6 +372,13 @@
   font-weight: 600;
   letter-spacing: -0.02em;
   margin-left: 0.04em;
+  color: var(--muted);
+}
+
+.chord-position {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   color: var(--muted);
 }
 

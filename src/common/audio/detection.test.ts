@@ -25,10 +25,12 @@ test('band level reads like RMS and ignores the sound-cue range', () => {
 test('every chord is recognised as itself across playing conditions', () => {
   const failures = [];
   const margins = [];
+  // The runner-up is another chord: the barre voicings of this one make the same pitch classes.
+  const pitchClasses = (id: string) => templates.find((t) => t.id === id)?.pitchClasses;
   for (const chord of CHORDS) {
     for (const { label, opts } of VARIANTS) {
       const r = judgeChroma(chromaOf(chord, opts), chord.id, templates, STRICTNESS.normal);
-      const rival = r.ranked.find((x) => x.id !== chord.id);
+      const rival = r.ranked.find((x) => pitchClasses(x.id) !== pitchClasses(chord.id));
       if (!rival) throw new Error(`Nothing ranked but ${chord.id}`);
       margins.push(r.targetScore - rival.score);
       if (!r.ok) {

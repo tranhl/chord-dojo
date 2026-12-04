@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import { mic } from '../../common/audio/mic.svelte.ts';
-  import { settings } from '../../settings/settings.svelte.ts';
+  import { runChordIds, settings } from '../../settings/settings.svelte.ts';
   import { trainer } from '../trainer.svelte.ts';
   import Carousel from './Carousel.svelte';
   import LiveReadout from './LiveReadout.svelte';
@@ -57,7 +57,7 @@
         class="btn primary start"
         class:running={trainer.running}
         id="startBtn"
-        disabled={settings.pool.length === 0 && trainer.phase === 'idle'}
+        disabled={runChordIds().length === 0 && trainer.phase === 'idle'}
         onclick={() => trainer.toggle()}
       >
         <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>

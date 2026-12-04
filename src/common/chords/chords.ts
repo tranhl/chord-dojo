@@ -1,11 +1,13 @@
 /**
- * Open-chord library.
+ * The chord library: the open chords, and the barre chords made from the shapes in barre.ts.
  *
  * Strings run from low E (index 0) to high e (index 5).
  * Frets:   -1 = muted, 0 = open, n = fretted at n.
  * Fingers:  0 = none, 1 = index … 4 = pinky.
  */
-import type { Barre, Category, Chord } from './chords.types.ts';
+import { BARRE_FRET_MAX, BARRE_FRET_MIN, BARRE_QUALITIES, BARRE_SHAPE_IDS, BARRE_SHAPES } from './barre.ts';
+import type { Barre, BarrePosition, BarreShape, Category, Chord } from './chords.types.ts';
+import type { BarreSelection } from './barre.types.ts';
 
 export const STRING_MIDI = [40, 45, 50, 55, 59, 64]; // E2 A2 D3 G3 B3 E4
 export const STRING_NAMES = ['E', 'A', 'D', 'G', 'B', 'e'];
@@ -89,27 +91,78 @@ function findBarre(frets: number[], fingers: number[]): Barre | null {
   return null;
 }
 
-export const CHORDS: Chord[] = DEFINITIONS.map(([name, category, shape, fingering]) => {
-  const frets = parseShape(shape, -1);
-  const fingers = parseShape(fingering, 0);
+/** A chord, with its barre and notes worked out from its frets and fingers. */
+function makeChord(chord: Omit<Chord, 'barre' | 'notes'>): Chord {
+  const { frets, fingers } = chord;
   return {
+    ...chord,
+    barre: findBarre(frets, fingers),
+    notes: frets.flatMap((fret, string) => (fret < 0 ? [] : [STRING_MIDI[string] + fret])),
+  };
+}
+
+/** The open chords: the Chords card, the presets and the Rhythm view pick from these. */
+export const CHORDS: Chord[] = DEFINITIONS.map(([name, category, shape, fingering]) =>
+  makeChord({
     id: name,
     name,
     category,
-    shape,
-    frets,
-    fingers,
-    barre: findBarre(frets, fingers),
+    frets: parseShape(shape, -1),
+    fingers: parseShape(fingering, 0),
+    position: null,
     rootPc: rootPitchClass(name),
-    notes: frets.flatMap((fret, string) => (fret < 0 ? [] : [STRING_MIDI[string] + fret])),
-  };
-});
+  }),
+);
 
-export const CHORD_MAP = new Map<string, Chord>(CHORDS.map((chord) => [chord.id, chord]));
+/** The barre chord of this shape and quality with the barre at `fret`. Its id never changes: history and settings keep it. */
+function barreChord(shape: BarreShape, category: Category, fret: number): Chord {
+  const { rootString, voicings } = BARRE_SHAPES[shape];
+  const { frets, fingers } = voicings[category];
+  // The root is named from where it is played: rootPitchClass reads only plain ASCII names.
+  const rootPc = (STRING_MIDI[rootString] + fret) % 12;
+  const { roots, suffix } = BARRE_QUALITIES[category];
+  return makeChord({
+    id: `barre-${shape}-${category}-${fret}`,
+    name: `${roots[rootPc]}${suffix}`,
+    category,
+    frets: frets.map((f) => (f < 0 ? -1 : f + fret)),
+    fingers,
+    position: { shape, fret },
+    rootPc,
+  });
+}
+
+const BARRE_FRETS = Array.from({ length: BARRE_FRET_MAX - BARRE_FRET_MIN + 1 }, (_, i) => BARRE_FRET_MIN + i);
+
+/** Every barre chord: each shape, then each quality, up the neck. */
+export const BARRE_CHORDS: Chord[] = BARRE_SHAPE_IDS.flatMap((shape) =>
+  CATEGORIES.flatMap(({ id }) => BARRE_FRETS.map((fret) => barreChord(shape, id, fret))),
+);
+
+/** Every chord, open and barre, by id. */
+export const CHORD_MAP = new Map<string, Chord>([...CHORDS, ...BARRE_CHORDS].map((chord) => [chord.id, chord]));
 
 /** The chord with this id, which must be one of the library's. */
 export function chordOf(id: string): Chord {
   const chord = CHORD_MAP.get(id);
   if (!chord) throw new Error(`Unknown chord: ${id}`);
   return chord;
+}
+
+/** Where a barre chord is played: "E shape · fret 3". */
+export const positionText = ({ shape, fret }: BarrePosition) => `${shape} shape · fret ${fret}`;
+
+/**
+ * The chord's name wherever it is named apart from its chart: "G", or "G (E shape, fret 3)"
+ * for a barre chord, so that it can't be taken for the open chord of the same name.
+ */
+export function chordLabel(chord: Chord): string {
+  return chord.position ? `${chord.name} (${chord.position.shape} shape, fret ${chord.position.fret})` : chord.name;
+}
+
+/** The barre chords a selection picks, in the library's order. */
+export function barreChords({ shapes, qualities, from, to }: BarreSelection): Chord[] {
+  return BARRE_CHORDS.filter(
+    ({ category, position }) => position && shapes.includes(position.shape) && qualities.includes(category) && position.fret >= from && position.fret <= to,
+  );
 }

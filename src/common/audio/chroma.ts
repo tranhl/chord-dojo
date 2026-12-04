@@ -4,8 +4,9 @@
  * chord's exact voicing, harmonics included.
  *
  * Chroma folds octaves together, so a chord with a string left out, or with an extra
- * open string ringing, can still match. So the judge also checks the voicing string by
- * string, on a spectrum that keeps the octaves apart (see `checkVoicing`).
+ * open string ringing, can still match, and two voicings of one chord (the open G and the
+ * barre G) look alike. So the judge also checks the voicing string by string, on a spectrum
+ * that keeps the octaves apart (see `checkVoicing`).
  */
 import { PITCH_NAMES, STRING_MIDI, STRING_NAMES } from '../chords/chords.ts';
 import type {
@@ -164,6 +165,7 @@ export function buildTemplates(chords: TemplateSource[], cfg = TUNING): Template
     id: chord.id,
     vector: chordTemplate(chord.notes, cfg),
     voicing: chord.frets ? voicingChecks(chord.frets, cfg) : null,
+    pitchClasses: chord.notes.reduce((bits, midi) => bits | (1 << pitchClass(midi)), 0),
   }));
 }
 
@@ -328,6 +330,10 @@ export function rankChords(chroma: Float64Array, templates: Template[]): Ranked[
  * (nearly) the best match among all known chords. Given the note spectrum too, every
  * string that can be checked must also be sounding, and no muted string ringing. With no
  * target (null: no chord on screen), nothing is.
+ *
+ * Only a different chord can out-score the target: another voicing of the same chord (the
+ * open G, for the barre G) makes the same pitch classes, and chroma can't say which voicing
+ * it heard. The strings do: that is left to checkVoicing.
  * @returns { ok, chordOk (the chroma matches, whatever the strings), targetScore, best, ranked, missing, extra, stray }
  */
 export function judgeChroma(
@@ -339,9 +345,12 @@ export function judgeChroma(
 ): Judgement {
   const ranked = rankChords(chroma, templates);
   const best = ranked[0];
+  const template = templates.find((t) => t.id === targetId);
   const target = ranked.find((r) => r.id === targetId) ?? { id: targetId ?? '', score: 0 };
-  const chordOk = target.score >= level.minScore && target.score >= best.score - level.margin;
-  const voicing = templates.find((t) => t.id === targetId)?.voicing;
+  const sameChord = new Set(templates.filter((t) => t.pitchClasses === template?.pitchClasses).map((t) => t.id));
+  const rival = ranked.find((r) => !sameChord.has(r.id));
+  const chordOk = target.score >= level.minScore && target.score >= (rival?.score ?? 0) - level.margin;
+  const voicing = template?.voicing;
   const strings: VoicingResult = chordOk ? checkVoicing(notes, voicing, level) : { ok: false, missing: [], extra: [], stray: [] };
   const { missing, extra, stray } = strings;
   return { ok: chordOk && strings.ok, chordOk, targetScore: target.score, best, ranked, missing, extra, stray };

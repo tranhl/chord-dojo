@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { CHORD_MAP } from '../../common/chords/chords.ts';
+  import { CHORD_MAP, positionText } from '../../common/chords/chords.ts';
   import { chordDiagramSVG } from '../../common/chords/diagram.ts';
   import { settings } from '../../settings/settings.svelte.ts';
   import { trainer } from '../trainer.svelte.ts';
@@ -16,7 +16,7 @@
   const slides: { current: HTMLDivElement | null; next: HTMLDivElement | null } = { current: null, next: null }; // slide elements
 
   function nameMarkup(name: string) {
-    const match = /^([A-G][#b]?(?:m(?!aj))?)(.*)$/.exec(name);
+    const match = /^([A-G][♯♭]?(?:m(?!aj))?)(.*)$/.exec(name);
     if (!match || !match[2]) return name;
     return `${match[1]}<span class="q">${match[2]}</span>`;
   }
@@ -26,8 +26,10 @@
     const slide = document.createElement('div');
     slide.className = 'slide';
     slide.dataset.id = id ?? '';
+    // A barre chord says where it is played: the open chord of the same name doesn't count.
     slide.innerHTML =
       `<div class="chord-name">${chord ? nameMarkup(chord.name) : '—'}</div>` +
+      (chord?.position ? `<div class="chord-position">${positionText(chord.position)}</div>` : '') +
       `<div class="chord-chart">${chord ? chordDiagramSVG(chord) : ''}</div>`;
     carousel.append(slide);
     return slide;

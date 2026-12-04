@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import { STRICTNESS, TONES } from '../common/audio/chroma.ts';
-  import { chordOf } from '../common/chords/chords.ts';
+  import { chordLabel, chordOf } from '../common/chords/chords.ts';
   import { audio } from '../common/audio/audio.svelte.ts';
   import { dialogs } from '../app/dialogs.svelte.ts';
   import { intro } from '../intro/intro.svelte.ts';
@@ -55,7 +55,7 @@
   const on = $derived(mic.state === 'on');
   const badge = $derived(on ? (audio.running ? 'Listening' : 'Paused') : mic.state === 'pending' ? 'Asking…' : 'Off');
   const hearing = $derived(
-    !live.heard ? '—' : live.heard.score >= CONFIDENT_MATCH ? `${chordOf(live.heard.id).name} · ${Math.round(live.heard.score * 100)}% match` : 'not sure',
+    !live.heard ? '—' : live.heard.score >= CONFIDENT_MATCH ? `${chordLabel(chordOf(live.heard.id))} · ${Math.round(live.heard.score * 100)}% match` : 'not sure',
   );
 </script>
 

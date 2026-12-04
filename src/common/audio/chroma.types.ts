@@ -63,6 +63,8 @@ export interface Template {
   id: string;
   vector: Float64Array;
   voicing: VoicingChecks | null;
+  /** The pitch classes it sounds, one bit each (C = bit 0): every voicing of a chord has the same. */
+  pitchClasses: number;
 }
 
 /** The voicing checked: strings missing or ringing that shouldn't (indices), stray notes (MIDI). */

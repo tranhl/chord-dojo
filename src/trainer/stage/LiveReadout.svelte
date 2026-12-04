@@ -1,7 +1,7 @@
 <!-- What the microphone hears right now, in words under the chord: "✓ Sounds right", "Almost: mute the low E string". -->
 <script lang="ts">
   import { describeNotes, describeStrings } from '../../common/audio/chroma.ts';
-  import { chordOf } from '../../common/chords/chords.ts';
+  import { chordLabel, chordOf } from '../../common/chords/chords.ts';
   import { live } from '../live.svelte.ts';
   import { mic } from '../../common/audio/mic.svelte.ts';
   import type { Ranked } from '../../common/audio/chroma.types.ts';
@@ -9,7 +9,7 @@
 
   // `strings` come with 'missing' and 'extra', `notes` with 'stray' (see Reading).
   function message({ verdict, strings = [], notes = [] }: Reading, heard: Ranked | null): string {
-    const name = heard ? chordOf(heard.id).name : '';
+    const name = heard ? chordLabel(chordOf(heard.id)) : '';
     switch (verdict) {
       case 'none':
         return '';

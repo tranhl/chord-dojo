@@ -1,3 +1,4 @@
+import type { BarreSelection } from '../common/chords/barre.types.ts';
 import type { BuzzSensitivity } from '../common/audio/buzz.types.ts';
 import type { StrictnessName, ToneName } from '../common/audio/chroma.types.ts';
 import type { Slot } from '../rhythm/rhythm.types.ts';
@@ -22,8 +23,10 @@ export interface Settings {
   countIn: boolean;
   /** The sound cues' volume, 0–1. */
   volume: number;
-  /** The chords to practise (ids). */
+  /** The open chords to practise (ids). */
   pool: string[];
+  /** The barre chords to practise beside them (see the Barre card). */
+  barre: BarreSelection;
   gateDb: number;
   strictness: StrictnessName;
   /** The guitar's sound. */
