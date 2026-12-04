@@ -22,7 +22,19 @@
   gap: 14px;
 }
 
-.mic-on > .btn {
+/* With the microphone off: why, and the button to turn it on, set apart below. */
+.mic-off {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mic-off > .btn {
+  margin-top: 6px;
+}
+
+.mic-on > .btn,
+.mic-off > .btn {
   align-self: flex-start;
 }
 

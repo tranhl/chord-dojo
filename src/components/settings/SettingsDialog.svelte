@@ -68,7 +68,7 @@
         <span class="badge" class:on={on && audio.running} id="micBadge">{badge}</span>
       </div>
 
-      <MicStatus prefix="mic" offNote="The microphone is off. It turns on when you press Start, or with the button below.">
+      <MicStatus prefix="mic" offNote="The microphone is off. It turns on when you press Start, or with the button below." class="mic-off">
         <p class="hint">
           The trainer listens to check each chord and time each change, and the tuner listens too. Audio is analysed
           in this browser tab and never leaves your device.
