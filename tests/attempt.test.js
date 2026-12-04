@@ -144,7 +144,7 @@ test('silence, skipping, and nothing after the verdict', () => {
   expect(judge.timeout()).toEqual(null);
 });
 
-test('in hard mode the chord must ring clean before it counts', () => {
+test('with buzz detection, the chord must ring clean before it counts', () => {
   const buzzing = makeJudge(-50);
   buzzing.begin({ index: 0, chordId: 'G', shownAt: 0 });
   expect(play(buzzing, 0, 3, change('C', 'G', 0.5, -20)).verdict, 'buzzing G accepted').toEqual(null);
@@ -161,7 +161,7 @@ test('in hard mode the chord must ring clean before it counts', () => {
 
   const off = makeJudge(null);
   off.begin({ index: 0, chordId: 'G', shownAt: 0 });
-  expect(play(off, 0, 3, change('C', 'G', 0.5, -20)).verdict?.result, 'hard mode off ignores buzz').toEqual('correct');
+  expect(play(off, 0, 3, change('C', 'G', 0.5, -20)).verdict?.result, 'without buzz detection (a distorted tone), buzz is ignored').toEqual('correct');
 });
 
 /**

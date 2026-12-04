@@ -55,8 +55,8 @@ const SLIDE_MS = 320; // carousel move
 const settings = loadSettings();
 /** The strictness level, adjusted for the guitar's tone. */
 const judgeLevel = () => withTone(STRICTNESS[settings.strictness], settings.tone);
-/** Distortion sounds like fret buzz to the buzz detector, so hard mode is for clean tones only. */
-const hardModeOn = () => settings.hardMode && settings.tone !== 'distorted';
+/** Chords must ring free of fret buzz, except on a distorted tone, which sounds like buzz itself. */
+const buzzDetectionOn = () => settings.tone !== 'distorted';
 const distortion = new DistortionMeter();
 const dismissedAlerts = new Set();
 let runs = loadRuns();
@@ -69,7 +69,7 @@ picker.configure(settings.pool, pickerOrder());
 const attemptJudge = new AttemptJudge({
   templates,
   getLevel: () => judgeLevel(),
-  getBuzzThreshold: () => (hardModeOn() ? currentBuzzThreshold() : null),
+  getBuzzThreshold: () => (buzzDetectionOn() ? currentBuzzThreshold() : null),
 });
 
 const el = Object.fromEntries(
@@ -81,14 +81,14 @@ const el = Object.fromEntries(
     'scoreStreak', 'scoreBest', 'scoreTime', 'history', 'scoreEmpty', 'trouble', 'poolCount', 'presets',
     'chordGroups', 'orderRow', 'orderSeg', 'orderHint', 'countIn', 'volume', 'micBadge', 'micOff', 'micEnable',
     'micError', 'micOn', 'micDevice', 'meterFill', 'meterGate', 'strumDot', 'gate', 'gateValue', 'calibrate',
-    'strictSeg', 'chromaBars', 'hearing', 'hardMode', 'buzzPanel', 'buzzFill', 'buzzMark',
-    'buzzStatus', 'buzzSeg', 'relearnBuzz', 'modeBadge', 'historyActions', 'exportHistory', 'clearHistory',
+    'strictSeg', 'chromaBars', 'hearing', 'buzzOff', 'buzzControls', 'buzzFill', 'buzzMark',
+    'buzzStatus', 'buzzSeg', 'relearnBuzz', 'historyActions', 'exportHistory', 'clearHistory',
     'historyEmpty', 'historyBody', 'totalRuns', 'totalTime', 'totalChords', 'recentAccuracy', 'trend', 'trendPlot',
     'trendTip', 'runList', 'chordProgressWrap', 'chordProgress', 'trainerView', 'tunerView', 'tabTrainer', 'tabTuner', 'viewBtn', 'viewName', 'viewMenu', 'viewMenuWrap',
     'tuner', 'tunerBadge', 'tunerName', 'tunerOctave', 'tunerHz', 'gaugeTicks', 'tunerNeedle', 'tunerReadout',
     'tunerMicOff', 'tunerMicEnable', 'tunerMicError', 'tunerStrings', 'tunerAnnounce', 'a4Down', 'a4Up', 'a4Value',
     'tunerMicOn', 'tunerDevice', 'tunerMeterFill', 'tunerMeterGate', 'timeField', 'stagePanel', 'micWaiting',
-    'tunerMicWaiting', 'toneSeg', 'toneHint', 'hardModeSwitch', 'toneAlert', 'toneAlertText', 'toneAlertAction',
+    'tunerMicWaiting', 'toneSeg', 'toneHint', 'toneAlert', 'toneAlertText', 'toneAlertAction',
     'toneAlertClose', 'tabRhythm', 'rhythmView', 'rhythmStage', 'rhythmWhere', 'rhythmLast', 'rhythmPlay', 'rhythmName',
     'rhythmDiagram', 'rhythmNext', 'rhythmLane', 'rhythmResults', 'rhythmStatus', 'rhythmStart', 'rhythmStartLabel',
     'rhythmProgress', 'rhythmProgression', 'rhythmPattern', 'bpmDown', 'bpmUp', 'bpmValue', 'repeatsSeg',
@@ -200,7 +200,7 @@ async function start() {
     mode: settings.mode,
     limit: settings.timeLimit,
     order: pickerOrder(),
-    hard: hardModeOn(),
+    hard: buzzDetectionOn(), // judged for buzz
     planned: settings.runLength,
     chords: [],
     results: [],
@@ -555,7 +555,7 @@ function readyPanel() {
     mode === 'practice' ? 'Practice · no time limit' : `Challenge · ${formatSeconds(timeLimit)} per chord`,
     runLength ? `${runLength} chords` : 'endless',
     mode === 'challenge' && runLength ? `up to ${formatClock((timeLimit + GRACE) * runLength)}` : null,
-    hardModeOn() ? 'hard mode' : null,
+    buzzDetectionOn() ? null : 'no buzz check',
   ];
   const chips = make('ul', 'ready-chords');
   chips.setAttribute('aria-label', 'Chords in this run');
@@ -1135,7 +1135,7 @@ function setLive(kind, text) {
 const TONE_HINT = {
   clean: 'Acoustic, or electric through a clean amp.',
   distorted:
-    "Overdriven electric. Distortion adds notes of its own, so the app hears fewer mistakes, and heavy distortion can make it reject chords you played right. For the most accurate judging, turn the gain down, or give the app your guitar's dry signal (DI) and choose Clean. Hard mode needs a clean tone.",
+    "Overdriven electric. Distortion adds notes of its own, so the app hears fewer mistakes, and heavy distortion can make it reject chords you played right. For the most accurate judging, turn the gain down, or give the app your guitar's dry signal (DI) and choose Clean. Buzz detection is off, since distortion sounds like fret buzz.",
 };
 
 function setTone(tone) {
@@ -1143,12 +1143,9 @@ function setTone(tone) {
   setSegmented(el.toneSeg, tone);
   el.toneHint.textContent = TONE_HINT[tone];
   el.toneHint.classList.toggle('warn', tone === 'distorted');
-  el.hardMode.disabled = tone === 'distorted';
-  el.hardModeSwitch.classList.toggle('disabled', tone === 'distorted');
   if (mic) mic.onsetThreshold = ONSET_THRESHOLD[tone];
   if (mic?.onsets) mic.onsets.threshold = ONSET_THRESHOLD[tone];
-  el.buzzPanel.hidden = !hardModeOn();
-  el.modeBadge.hidden = !hardModeOn();
+  renderBuzzPanel();
   distortion.reset();
   saveSettings(settings);
   liveKey = '';
@@ -1196,7 +1193,7 @@ function renderToneAlert() {
   el.toneAlertAction.textContent = alert.action ?? '';
 }
 
-// ---------- Buzz (hard mode) ----------
+// ---------- Buzz detection ----------
 
 function currentBuzzThreshold() {
   return buzzThreshold(settings.buzzBaseline, settings.buzzSensitivity);
@@ -1206,13 +1203,13 @@ const liveBuzzLevel = () => (liveBuzz.length >= 3 ? median(liveBuzz) : null);
 
 function isBuzzingNow() {
   const level = liveBuzzLevel();
-  return hardModeOn() && level != null && level > currentBuzzThreshold();
+  return buzzDetectionOn() && level != null && level > currentBuzzThreshold();
 }
 
 const buzzPercent = (db) => Math.min(100, Math.max(0, ((db - BUZZ_FLOOR_DB) / 80) * 100));
 
 function renderBuzzMeter() {
-  if (!hardModeOn() || !mic?.active) return;
+  if (!buzzDetectionOn() || !mic?.active) return;
   const level = liveBuzzLevel();
   const threshold = currentBuzzThreshold();
   el.buzzFill.style.width = `${level == null ? 0 : buzzPercent(level)}%`;
@@ -1239,16 +1236,10 @@ function learnBuzz(verdict) {
   saveSettings(settings);
 }
 
-function setHardMode(on) {
-  settings.hardMode = on;
-  el.hardMode.checked = on;
-  el.buzzPanel.hidden = !hardModeOn();
-  el.modeBadge.hidden = !hardModeOn();
-  liveKey = '';
-  renderLive();
+function renderBuzzPanel() {
+  el.buzzOff.hidden = buzzDetectionOn();
+  el.buzzControls.hidden = !buzzDetectionOn();
   renderBuzzMeter();
-  saveSettings(settings);
-  renderIdle();
 }
 
 function setBuzzSensitivity(level) {
@@ -1525,7 +1516,7 @@ function renderRunList() {
         const bits = [`${summary.played} chord${summary.played === 1 ? '' : 's'}`, runSetup(record)];
         if (record.mode !== 'practice') bits.push(ORDER_LABEL[record.order] ?? record.order);
         if (summary.averageTime !== null) bits.push(`${formatSeconds(summary.averageTime)} per change`);
-        if (record.hard) bits.push('Hard');
+        if (!record.hard) bits.push('no buzz check');
         if (!record.complete && record.planned) bits.push('stopped early');
         meta.textContent = bits.join(' · ');
         main.append(when, meta);
@@ -1909,7 +1900,6 @@ function bindEvents() {
   }
   el.gate.addEventListener('input', () => setGate(Number(el.gate.value)));
   el.calibrate.addEventListener('click', calibrate);
-  el.hardMode.addEventListener('change', () => setHardMode(el.hardMode.checked));
   el.relearnBuzz.addEventListener('click', relearnBuzz);
   el.toneAlertAction.addEventListener('click', () => setTone('distorted'));
   el.toneAlertClose.addEventListener('click', () => {
@@ -1991,7 +1981,7 @@ function init() {
     setTone,
   );
   setTone(settings.tone);
-  setHardMode(settings.hardMode);
+  renderBuzzPanel();
   renderPool();
   renderScore();
   renderHistory();

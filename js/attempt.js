@@ -30,7 +30,7 @@ export const STRUM_SPAN = 0.25;
  * Listens for one chord at a time.
  *
  * Feed it microphone frames (see listener.js). It reports the chord as played as soon as
- * it matches for a few frames in a row, and in hard mode only once it rings clean.
+ * it matches for a few frames in a row, and (with buzz detection on) only once it rings clean.
  * If it is never heard, `timeout()` sums up what was heard instead.
  *
  * It only counts a chord strummed after it appeared. The previous chord ringing on can

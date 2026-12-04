@@ -5,7 +5,7 @@
  * Each chord has a card: { ease, interval, reps, last, seen, correct, lapses }.
  *  - Played right: the interval grows. It is 30 s, then 2 min, then the last interval × ease.
  *    Ease starts at 2.5 and creeps up with each success.
- *  - Missed (wrong, too slow, skipped, buzzing in hard mode, or nothing heard): the interval
+ *  - Missed (wrong, too slow, skipped, still buzzing, or nothing heard): the interval
  *    drops back to 10 s and the ease falls. A chord you keep missing then comes back often and grows slowly
  *    once you get it.
  *

@@ -29,7 +29,6 @@ export const DEFAULTS = Object.freeze({
   strictness: 'normal',
   tone: 'clean', // the guitar's sound: 'clean' | 'distorted'
   micDeviceId: null,
-  hardMode: false,
   buzzSensitivity: 'normal',
   buzzBaseline: [], // buzz levels of recent correctly played chords, to learn your clean sound
   a4: 440, // tuner reference
@@ -65,7 +64,6 @@ function sanitize(raw) {
     strictness: s.strictness in STRICTNESS ? s.strictness : DEFAULTS.strictness,
     tone: s.tone in TONES ? s.tone : DEFAULTS.tone,
     micDeviceId: typeof s.micDeviceId === 'string' ? s.micDeviceId : null,
-    hardMode: Boolean(s.hardMode),
     buzzSensitivity: s.buzzSensitivity in BUZZ_SENSITIVITY ? s.buzzSensitivity : DEFAULTS.buzzSensitivity,
     buzzBaseline: Array.isArray(s.buzzBaseline)
       ? s.buzzBaseline.filter(Number.isFinite).slice(-BASELINE_MAX_SAMPLES)

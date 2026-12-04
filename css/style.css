@@ -341,17 +341,6 @@ body[data-view='rhythm'] .keys {
   background: var(--accent-soft);
 }
 
-.mode-badge {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-  border: 1px solid rgba(244, 183, 64, 0.5);
-  border-radius: 999px;
-  padding: 2px 9px;
-}
-
 .last-verdict.silent,
 .last-verdict.skipped {
   color: var(--muted);
@@ -1366,6 +1355,33 @@ select {
   background: var(--surface-2);
 }
 
+.buzz-head {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.buzz-head strong {
+  display: block;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.buzz-panel .hint.warn {
+  margin: 0;
+  color: var(--accent);
+}
+
+.buzz-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.buzz-controls[hidden] {
+  display: none;
+}
+
 .buzz-panel .link {
   align-self: flex-start;
 }
@@ -1891,11 +1907,6 @@ select {
 
 .tone-hint.warn {
   color: var(--accent);
-}
-
-.switch.disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 @media (max-width: 1280px) {

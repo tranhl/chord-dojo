@@ -90,6 +90,9 @@ test('Space starts and stops a run, but not while Settings is open', async ({ pa
 
   await page.locator('#settingsBtn').click();
   await expect(page.locator('#settingsDialog')).toBeVisible();
+  // Buzz detection is always on with a clean tone; there is nothing to switch.
+  await expect(page.locator('#buzzControls')).toBeVisible();
+  await expect(page.locator('#buzzOff')).toBeHidden();
   await page.keyboard.press('Space');
   await expect(start).toContainText('Start');
   await page.keyboard.press('Escape');

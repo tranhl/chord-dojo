@@ -70,7 +70,6 @@
               <span class="timer" id="timer" aria-hidden="true"></span>
               <span class="run-count" id="runCount"></span>
             </div>
-            <span class="mode-badge" id="modeBadge" title="Chords must also be free of fret buzz" hidden>Hard mode</span>
             <div class="last-verdict" id="lastVerdict" aria-live="polite"></div>
           </div>
           <p class="status" id="status"></p>
@@ -379,23 +378,24 @@
             </div>
             <p class="hint tone-hint" id="toneHint"></p>
 
-            <label class="switch" id="hardModeSwitch">
-              <input type="checkbox" id="hardMode" /><span class="track" aria-hidden="true"></span>Hard mode: chords must not buzz
-            </label>
-            <div class="buzz-panel" id="buzzPanel" hidden>
-              <div class="row">
-                <span class="row-label">Buzz</span>
-                <div class="meter buzz-meter" title="Fret buzz level. The line marks where buzz starts counting.">
-                  <div class="meter-fill" id="buzzFill"></div>
-                  <div class="meter-gate" id="buzzMark"></div>
+            <div class="buzz-panel" id="buzzPanel" role="group" aria-labelledby="buzzHeading">
+              <p class="buzz-head"><strong id="buzzHeading">Buzz detection</strong> A chord counts only once it rings clean, with no fret buzz.</p>
+              <p class="hint warn" id="buzzOff" hidden>Off on the Distorted tone: distortion sounds like fret buzz.</p>
+              <div class="buzz-controls" id="buzzControls">
+                <div class="row">
+                  <span class="row-label">Buzz</span>
+                  <div class="meter buzz-meter" title="Fret buzz level. The line marks where buzz starts counting.">
+                    <div class="meter-fill" id="buzzFill"></div>
+                    <div class="meter-gate" id="buzzMark"></div>
+                  </div>
                 </div>
+                <p class="hint" id="buzzStatus"></p>
+                <div class="row">
+                  <span class="row-label" id="buzzSensLabel">Sensitivity</span>
+                  <div class="segmented" id="buzzSeg" role="group" aria-labelledby="buzzSensLabel"></div>
+                </div>
+                <button type="button" class="link" id="relearnBuzz">Re-learn my clean sound (new guitar or mic)</button>
               </div>
-              <p class="hint" id="buzzStatus"></p>
-              <div class="row">
-                <span class="row-label" id="buzzSensLabel">Sensitivity</span>
-                <div class="segmented" id="buzzSeg" role="group" aria-labelledby="buzzSensLabel"></div>
-              </div>
-              <button type="button" class="link" id="relearnBuzz">Re-learn my clean sound (new guitar or mic)</button>
             </div>
 
             <div class="chroma" id="chromaBars" aria-hidden="true"></div>
