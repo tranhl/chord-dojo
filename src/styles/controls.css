@@ -13,16 +13,19 @@ select {
   justify-content: center;
   gap: 8px;
   background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: 2px solid var(--border);
   padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: background-color 100ms, border-color 100ms;
 }
 
 .btn:hover {
-  border-color: var(--border-strong);
-  background: var(--surface-3);
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
 }
 
 .btn:disabled {
@@ -31,12 +34,24 @@ select {
 }
 
 .btn.small {
-  font-size: 13px;
-  padding: 6px 11px;
+  font-size: 12px;
+  padding: 5px 10px;
 }
 
 .btn.ghost {
   background: transparent;
+}
+
+.btn.ghost:hover {
+  background: var(--text);
+}
+
+/* An icon button (settings, close) takes the same border as any button on hover, but its
+   icon lights up yellow rather than the button turning into a block. */
+.btn.icon.ghost:hover {
+  background: transparent;
+  border-color: var(--text);
+  color: var(--accent);
 }
 
 .btn.icon {
@@ -48,13 +63,24 @@ select {
 
 .btn.primary {
   background: var(--accent);
-  border-color: transparent;
+  border-color: var(--accent);
   color: var(--accent-ink);
-  font-weight: 700;
+  font-weight: 800;
+  box-shadow: var(--lift);
 }
 
 .btn.primary:hover {
-  background: #ffc552;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--text);
+}
+
+/* Pressed: the button drops onto its shadow. */
+.btn.primary:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--text);
 }
 
 .controls {
@@ -86,24 +112,23 @@ select {
 }
 
 .controls .stepper {
-  gap: 4px;
-  padding: 3px;
+  gap: 0;
+  padding: 0;
   background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: 2px solid var(--border);
 }
 
 .controls .stepper .btn.icon {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 100%;
   border: 0;
   background: transparent;
   color: var(--muted);
 }
 
 .controls .stepper .btn.icon:hover {
-  background: var(--surface-3);
-  color: var(--text);
+  background: var(--text);
+  color: var(--bg);
 }
 
 .controls .time-value {
@@ -141,57 +166,50 @@ select {
 .toggle span {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 11px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  gap: 8px;
+  padding: 0 12px;
+  border: 2px solid var(--border);
   background: var(--surface-2);
   color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   white-space: nowrap;
-  transition: background-color 100ms, border-color 100ms, color 100ms;
 }
 
 .toggle span::before {
   content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  border: 1.5px solid currentColor;
+  width: 9px;
+  height: 9px;
+  border: 2px solid currentColor;
 }
 
 .toggle:hover span {
   color: var(--text);
-  border-color: var(--border-strong);
+  border-color: var(--text);
 }
 
 .toggle input:checked + span {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--text);
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
 }
 
 .toggle input:checked + span::before {
   background: var(--accent);
-  border-color: var(--accent);
+  border-color: var(--bg);
 }
 
 .toggle input:focus-visible + span {
-  outline: 2px solid var(--info);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
 .settings-btn {
   position: relative;
-  width: 40px;
-  height: 40px;
-  margin: -4px -6px -4px 0;
   justify-self: end;
-  border-color: transparent;
   color: var(--muted);
-}
-
-.settings-btn:hover {
-  color: var(--text);
 }
 
 .settings-btn svg {
@@ -205,11 +223,10 @@ select {
 .settings-btn.alert::after {
   content: '';
   position: absolute;
-  top: 7px;
-  right: 7px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  top: 6px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
   background: var(--bad);
   box-shadow: 0 0 0 2px var(--bg);
 }
@@ -232,17 +249,16 @@ select {
 /* While playing, Stop steps back so the chord stays the focus. */
 .start.running {
   background: var(--surface-2);
-  border-color: var(--border-strong);
+  border-color: var(--text);
   color: var(--text);
+  box-shadow: none;
 }
 
 .start.running:hover {
-  background: var(--surface-3);
-}
-
-.start.running kbd {
-  background: var(--surface-3);
-  border-color: var(--border-strong);
+  background: var(--text);
+  color: var(--bg);
+  transform: none;
+  box-shadow: none;
 }
 
 .field {
@@ -254,9 +270,9 @@ select {
 
 .field-label,
 .row-label {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -271,28 +287,75 @@ select {
 
 input[type='range'] {
   width: 100%;
-  accent-color: var(--accent);
+  height: 22px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  background: var(--surface-3);
+}
+
+input[type='range']::-moz-range-track {
+  height: 6px;
+  background: var(--surface-3);
+}
+
+input[type='range']::-moz-range-progress {
+  height: 6px;
+  background: var(--accent);
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 22px;
+  margin-top: -8px;
+  border: 0;
+  border-radius: 0;
+  background: var(--text);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 12px;
+  height: 22px;
+  border: 0;
+  border-radius: 0;
+  background: var(--text);
+}
+
+input[type='range']:hover::-webkit-slider-thumb {
+  background: var(--accent);
+}
+
+input[type='range']:hover::-moz-range-thumb {
+  background: var(--accent);
 }
 
 .segmented {
   display: inline-flex;
   align-self: flex-start;
   background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 3px;
-  gap: 2px;
+  border: 2px solid var(--border);
 }
 
 .segmented button {
   border: 0;
   background: transparent;
-  border-radius: 7px;
   padding: 5px 12px;
   color: var(--muted);
+  font-weight: 700;
   cursor: pointer;
   min-width: 38px;
   white-space: nowrap;
+}
+
+.segmented button + button {
+  border-left: 2px solid var(--border);
 }
 
 .segmented button:hover {
@@ -302,7 +365,6 @@ input[type='range'] {
 .segmented button[aria-pressed='true'] {
   background: var(--text);
   color: var(--bg);
-  font-weight: 650;
 }
 
 .switch {
@@ -323,12 +385,10 @@ input[type='range'] {
 .switch .track {
   flex: none;
   position: relative;
-  width: 34px;
-  height: 20px;
-  border-radius: 999px;
+  width: 38px;
+  height: 22px;
   background: var(--surface-3);
-  border: 1px solid var(--border-strong);
-  transition: background-color 120ms;
+  border: 2px solid var(--border);
 }
 
 .switch .track::after {
@@ -338,9 +398,8 @@ input[type='range'] {
   left: 2px;
   width: 14px;
   height: 14px;
-  border-radius: 50%;
   background: var(--muted);
-  transition: transform 120ms, background-color 120ms;
+  transition: transform 80ms steps(2), background-color 80ms;
 }
 
 .switch input:checked + .track {
@@ -354,7 +413,7 @@ input[type='range'] {
 }
 
 .switch input:focus-visible + .track {
-  outline: 2px solid var(--info);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -382,9 +441,9 @@ select {
   flex: 1;
   min-width: 0;
   background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 2px solid var(--border);
   padding: 6px 8px;
+  font-weight: 600;
 }
 
 .stepper {

@@ -7,8 +7,7 @@
   max-width: 1232px;
   margin: 16px auto 0;
   padding: 10px 12px 10px 14px;
-  border: 1px solid rgba(244, 183, 64, 0.4);
-  border-radius: 12px;
+  border: 2px solid var(--accent);
   background: var(--accent-soft);
   font-size: 14px;
 }

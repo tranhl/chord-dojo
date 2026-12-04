@@ -26,13 +26,16 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 24px;
-  font-size: 14px;
-  font-weight: 650;
+  font-size: 13px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .rhythm-where {
   color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .rhythm-stage.done .rhythm-top {
@@ -40,7 +43,7 @@
 }
 
 .rhythm-stage.counting .rhythm-where {
-  color: var(--info);
+  color: var(--accent);
 }
 
 .rhythm-last.good {
@@ -74,9 +77,10 @@
 }
 
 .rhythm-name {
-  font-size: 96px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-family: var(--font-display);
+  font-size: 104px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
   line-height: 1;
 }
 
@@ -111,10 +115,7 @@
   align-items: center;
   gap: 4px;
   padding: 10px 0 8px;
-  border-radius: 10px;
-  background: var(--surface-2);
-  border: 2px solid transparent;
-  transition: background-color 80ms, border-color 80ms;
+  border: 2px solid var(--border);
 }
 
 .lane .arrow {
@@ -139,41 +140,52 @@
 }
 
 .lane .now {
-  border-color: var(--accent);
+  border-color: var(--text);
+  background: var(--surface-3);
 }
 
 .lane .tight {
-  background: var(--good-soft);
+  background: var(--good);
+  border-color: var(--good);
 }
 
 .lane .tight .arrow {
-  color: var(--good);
+  color: var(--accent-ink);
 }
 
 .lane .close {
-  background: rgba(106, 168, 255, 0.16);
+  background: var(--info);
+  border-color: var(--info);
 }
 
 .lane .close .arrow {
-  color: var(--info);
+  color: var(--accent-ink);
 }
 
 .lane .early,
 .lane .late {
-  background: var(--accent-soft);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .lane .early .arrow,
 .lane .late .arrow {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .lane .missed {
-  background: var(--bad-soft);
+  border-color: var(--bad);
 }
 
 .lane .missed .arrow {
   color: var(--bad);
+}
+
+.lane .tight .count,
+.lane .close .count,
+.lane .early .count,
+.lane .late .count {
+  color: var(--accent-ink);
 }
 
 .rhythm-stage .status:empty {
@@ -218,9 +230,8 @@
   column-gap: 8px;
   row-gap: 2px;
   padding: 8px 10px;
-  border-radius: 10px;
-  background: var(--surface-2);
-  border-left: 3px solid var(--good);
+  border: 2px solid var(--border);
+  border-left: 8px solid var(--good);
 }
 
 .bar-results li.issue {
@@ -236,7 +247,7 @@
 
 .bar-chord {
   grid-area: chord;
-  font-weight: 750;
+  font-weight: 800;
 }
 
 .bar-strums {
@@ -260,7 +271,6 @@
   display: inline-block;
   width: 9px;
   height: 9px;
-  border-radius: 50%;
   background: var(--faint);
 }
 
@@ -324,9 +334,7 @@
   align-items: center;
   gap: 2px;
   padding: 3px 3px 3px 8px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: 2px solid var(--border);
   counter-increment: bar;
 }
 
@@ -351,7 +359,6 @@
   width: 32px;
   height: 32px;
   border: 0;
-  border-radius: 7px;
   background: transparent;
   color: var(--faint);
   font-size: 16px;
@@ -359,8 +366,7 @@
 }
 
 .bar-remove:hover:not(:disabled) {
-  background: var(--surface-3);
-  color: var(--text);
+  color: var(--accent);
 }
 
 .strum-edit {
@@ -375,12 +381,10 @@
   align-items: center;
   gap: 2px;
   padding: 6px 0 5px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--surface-2);
+  border: 2px solid var(--border);
+  background: transparent;
   color: var(--faint);
   cursor: pointer;
-  transition: background-color 100ms, border-color 100ms;
 }
 
 .strum-slot:hover:not(:disabled) {
@@ -388,9 +392,9 @@
 }
 
 .strum-slot.strum {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--text);
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
 }
 
 .strum-slot .arrow {
@@ -407,6 +411,10 @@
 
 .strum-slot.on .count {
   color: var(--muted);
+}
+
+.strum-slot.strum .count {
+  color: var(--surface-3);
 }
 
 .rhythm-build :disabled {

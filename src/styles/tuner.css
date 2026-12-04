@@ -25,9 +25,9 @@
 }
 
 .tuner-tuning {
-  font-size: 13px;
-  font-weight: 650;
-  letter-spacing: 0.06em;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -37,13 +37,13 @@
   align-items: baseline;
   margin-top: 6px;
   line-height: 1;
-  font-weight: 750;
+  font-family: var(--font-display);
+  font-weight: 700;
 }
 
 .tuner-name {
-  font-size: 112px;
-  letter-spacing: -0.03em;
-  transition: color 120ms;
+  font-size: 128px;
+  letter-spacing: -0.05em;
 }
 
 .tuner-octave {
@@ -84,23 +84,25 @@
   bottom: 0;
   left: 45%;
   width: 10%;
-  border-radius: 6px;
   background: var(--good-soft);
+  border: 2px solid var(--good);
+  border-width: 0 2px;
 }
 
 .gauge-ticks .tick {
   position: absolute;
   bottom: 0;
-  width: 1px;
+  width: 2px;
   height: 12px;
-  background: var(--border-strong);
+  margin-left: -1px;
+  background: var(--faint);
 }
 
 .gauge-ticks .tick.major {
   width: 2px;
-  height: 22px;
+  height: 24px;
   margin-left: -1px;
-  background: var(--muted);
+  background: var(--text);
 }
 
 /* Spans the gauge, so translating it by a percentage moves the needle across the scale. */
@@ -116,9 +118,8 @@
   top: 0;
   bottom: 0;
   left: 50%;
-  width: 4px;
-  margin-left: -2px;
-  border-radius: 2px;
+  width: 6px;
+  margin-left: -3px;
   background: var(--accent);
 }
 
@@ -213,21 +214,18 @@
   justify-content: center;
   gap: 2px;
   padding: 10px 4px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  background: transparent;
+  border: 2px solid var(--border);
   cursor: pointer;
-  transition: background-color 100ms, border-color 100ms;
 }
 
 .string:hover {
   border-color: var(--border-strong);
-  background: var(--surface-3);
 }
 
 .string-name {
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.1;
 }
 
@@ -242,7 +240,6 @@
 
 .string.target {
   border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .string[aria-pressed='true'] {

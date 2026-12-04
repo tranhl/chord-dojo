@@ -21,18 +21,22 @@
   flex-direction: column;
   gap: 2px;
   padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--surface-2);
+  border: 2px solid var(--border);
 }
 
 .stat-value {
-  font-size: 24px;
+  font-family: var(--font-display);
+  font-size: 28px;
   font-weight: 700;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 
 .stat-label {
-  font-size: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -51,36 +55,30 @@
 
 .history li {
   font-size: 13px;
-  font-weight: 650;
-  padding: 3px 9px;
-  border-radius: 7px;
-  border: 1px solid transparent;
+  font-weight: 800;
+  padding: 2px 8px;
+  border: 2px solid currentColor;
 }
 
 .history .correct {
   color: var(--good);
-  background: var(--good-soft);
 }
 
 .history .wrong {
   color: var(--bad);
-  background: var(--bad-soft);
 }
 
 .history .buzz {
   color: var(--accent);
-  background: var(--accent-soft);
 }
 
 .history .slow {
   color: var(--accent);
-  background: var(--accent-soft);
 }
 
 .history .skipped,
 .history .silent {
   color: var(--faint);
-  background: var(--surface-2);
   text-decoration: line-through;
 }
 
@@ -99,8 +97,7 @@
 
 .trouble-item {
   padding: 3px 9px;
-  border-radius: 7px;
-  border: 1px solid var(--border);
+  border: 2px solid var(--border);
 }
 
 .trouble-item strong {

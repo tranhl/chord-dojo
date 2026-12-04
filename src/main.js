@@ -1,6 +1,8 @@
 /** Starts the page: the styles, then the app (see App.svelte). */
 import { mount } from 'svelte';
 import App from './App.svelte';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/jetbrains-mono';
 import './styles/base.css';
 import './styles/topbar.css';
 import './styles/layout.css';

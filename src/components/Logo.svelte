@@ -1,13 +1,15 @@
-<!-- The app's logo: a chord box on a gold square. -->
+<!-- The app's logo: a chord chart (a C) on a yellow square. -->
 <script>
   let { class: className } = $props();
 </script>
 
 <svg class={className} viewBox="0 0 32 32" aria-hidden="true">
-  <rect width="32" height="32" rx="8" fill="var(--accent)" />
-  <g stroke="var(--accent-ink)" stroke-width="1.6">
-    <path d="M9 8h14M9 13h14M9 18h14M9 23h14" />
-    <path d="M9 8v15M14.6 8v15M20.2 8v15" stroke-width="1.2" />
+  <rect width="32" height="32" fill="var(--accent)" />
+  <g fill="var(--accent-ink)">
+    <rect x="6" y="5" width="20" height="4" />
+    <path d="M7 9v18.5M10.6 9v18.5M14.2 9v18.5M17.8 9v18.5M21.4 9v18.5M25 9v18.5M6.5 15h19M6.5 21h19" stroke="var(--accent-ink)" stroke-width="1.2" fill="none" />
+    <circle cx="10.6" cy="24.2" r="2.8" />
+    <circle cx="14.2" cy="18" r="2.8" />
+    <circle cx="21.4" cy="12" r="2.8" />
   </g>
-  <circle cx="14.6" cy="15.5" r="2.6" fill="var(--accent-ink)" />
 </svg>

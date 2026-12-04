@@ -6,9 +6,8 @@
   padding: 0;
   background: var(--surface);
   color: var(--text);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  border: 2px solid var(--border-strong);
+  box-shadow: var(--lift-accent);
   overflow: hidden;
 }
 
@@ -18,7 +17,7 @@
 }
 
 .modal::backdrop {
-  background: rgba(6, 8, 11, 0.7);
+  background: rgba(0, 0, 0, 0.8);
 }
 
 .modal-head {
@@ -26,7 +25,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 12px 12px 12px 20px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 2px solid var(--border-strong);
 }
 
 .modal-head .btn.icon {
@@ -50,7 +49,7 @@
 
 .modal-section + .modal-section {
   padding-top: 20px;
-  border-top: 1px solid var(--border);
+  border-top: 2px solid var(--border);
 }
 
 .modal-section .sub-head {

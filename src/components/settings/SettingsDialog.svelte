@@ -100,7 +100,7 @@
           <output id="gateValue" for="gate">{settings.gateDb} dB</output>
         </div>
         <button type="button" class="btn small" id="calibrate" disabled={mic.calibrating} onclick={() => mic.calibrate()}
-          >{mic.calibrating ? 'Listening to the room…' : 'Calibrate (stay quiet for 2 s)'}</button
+          >{mic.calibrating ? 'Listening to the room…' : 'Calibrate (stay quiet for 2 seconds)'}</button
         >
 
         <div class="row">

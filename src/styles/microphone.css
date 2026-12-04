@@ -1,17 +1,19 @@
 /* Microphone settings: level meter, noise gate, what the mic hears, buzz detection. */
 
 .badge {
-  font-size: 12px;
-  font-weight: 600;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--surface-2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 1px 8px;
+  border: 2px solid currentColor;
   color: var(--faint);
 }
 
 .badge.on {
-  background: var(--good-soft);
-  color: var(--good);
+  background: var(--good);
+  border-color: var(--good);
+  color: var(--accent-ink);
 }
 
 .mic-on {
@@ -33,9 +35,8 @@
 .meter {
   position: relative;
   flex: 1;
-  height: 10px;
-  border-radius: 5px;
-  background: var(--surface-2);
+  height: 12px;
+  background: var(--surface-3);
   overflow: hidden;
 }
 
@@ -47,17 +48,16 @@
 }
 
 .meter-fill.open {
-  background: var(--good);
+  background: var(--text);
 }
 
 .meter-gate {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 2px;
+  width: 3px;
   margin-left: -1px;
-  background: var(--text);
-  opacity: 0.8;
+  background: var(--accent);
 }
 
 .buzz-panel {
@@ -65,8 +65,7 @@
   flex-direction: column;
   gap: 10px;
   padding: 12px;
-  border-radius: 10px;
-  background: var(--surface-2);
+  border: 2px solid var(--border);
 }
 
 .buzz-head {
@@ -78,7 +77,10 @@
 .buzz-head strong {
   display: block;
   color: var(--text);
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .buzz-panel .hint.warn {
@@ -112,7 +114,6 @@
   flex: none;
   width: 12px;
   height: 12px;
-  border-radius: 50%;
   background: var(--surface-3);
 }
 
@@ -123,11 +124,9 @@
 @keyframes flash {
   from {
     background: var(--accent);
-    box-shadow: 0 0 0 4px var(--accent-soft);
   }
   to {
     background: var(--surface-3);
-    box-shadow: 0 0 0 0 transparent;
   }
 }
 
@@ -148,7 +147,6 @@
   position: relative;
   width: 100%;
   height: 54px;
-  border-radius: 4px;
   background: var(--surface-2);
   overflow: hidden;
 }
@@ -159,12 +157,12 @@
   right: 0;
   bottom: 0;
   height: calc(var(--h, 0) * 100%);
-  background: var(--faint);
+  background: var(--muted);
   transition: height 60ms linear;
 }
 
 .chroma-col.tone .chroma-bar {
-  box-shadow: inset 0 0 0 1px var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 
 .chroma-col.tone .chroma-bar span {

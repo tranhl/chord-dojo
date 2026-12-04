@@ -20,9 +20,16 @@
 
 .card {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 2px solid var(--border);
   padding: 18px;
+}
+
+/* Each view's main card is the hero: a bone frame with a hard yellow shadow. */
+.stage.card,
+.rhythm-stage.card,
+.tuner.card {
+  border-color: var(--text);
+  box-shadow: var(--lift-accent);
 }
 
 .side-col .card {

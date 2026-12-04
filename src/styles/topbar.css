@@ -5,16 +5,19 @@
   grid-template-columns: auto auto 1fr auto;
   align-items: center;
   gap: 16px 24px;
-  padding: 14px 24px;
-  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  background: var(--bg);
+  border-bottom: 2px solid var(--text);
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-weight: 650;
-  font-size: 17px;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .logo {
@@ -25,10 +28,11 @@
 .keys {
   justify-self: end;
   color: var(--faint);
-  font-size: 13px;
+  font-size: 12px;
   display: flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
 }
 
 .keys .sep {
@@ -36,13 +40,11 @@
 }
 
 kbd {
-  font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font: 700 11px/1 var(--font-ui);
   color: var(--muted);
   background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-bottom-width: 2px;
-  border-radius: 5px;
-  padding: 3px 6px;
+  border: 2px solid var(--border);
+  padding: 2px 5px;
 }
 
 body[data-view='tuner'] .keys,
@@ -60,20 +62,27 @@ body[data-view='rhythm'] .keys {
   align-items: center;
   gap: 8px;
   background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: 2px solid var(--border);
   padding: 6px 10px 6px 14px;
   color: var(--text);
   font: inherit;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: background-color 100ms, border-color 100ms;
 }
 
 .view-btn:hover,
 .view-btn[aria-expanded='true'] {
-  border-color: var(--border-strong);
-  background: var(--surface-3);
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+.view-btn:hover .chevron,
+.view-btn[aria-expanded='true'] .chevron {
+  stroke: var(--bg);
 }
 
 .view-btn .chevron {
@@ -81,9 +90,9 @@ body[data-view='rhythm'] .keys {
   height: 14px;
   fill: none;
   stroke: var(--muted);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke-width: 2.4;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
   transition: transform 120ms;
 }
 
@@ -94,17 +103,14 @@ body[data-view='rhythm'] .keys {
 .view-list {
   position: absolute;
   z-index: 20;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   left: 0;
   min-width: 290px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 4px;
-  background: var(--surface-2);
-  border: 1px solid var(--border-strong);
-  border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  background: var(--surface);
+  border: 2px solid var(--text);
+  box-shadow: var(--lift-accent);
 }
 
 .view-list[hidden] {
@@ -118,21 +124,23 @@ body[data-view='rhythm'] .keys {
   align-items: center;
   text-align: left;
   border: 0;
-  border-radius: 8px;
   background: transparent;
   color: var(--text);
   font: inherit;
-  padding: 7px 12px 7px 8px;
+  padding: 10px 12px 10px 8px;
   cursor: pointer;
+}
+
+.view-list [role='menuitemradio'] + [role='menuitemradio'] {
+  border-top: 2px solid var(--border);
 }
 
 .view-list [role='menuitemradio']::before {
   content: '';
   grid-row: 1 / span 2;
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
   justify-self: center;
-  border-radius: 50%;
 }
 
 .view-list [role='menuitemradio'][aria-checked='true']::before {
@@ -141,18 +149,33 @@ body[data-view='rhythm'] .keys {
 
 .view-list [role='menuitemradio']:hover,
 .view-list [role='menuitemradio']:focus-visible {
-  background: var(--surface-3);
+  background: var(--text);
+  color: var(--bg);
   outline: none;
 }
 
+.view-list [role='menuitemradio']:hover .view-item-hint,
+.view-list [role='menuitemradio']:focus-visible .view-item-hint {
+  color: var(--surface-3);
+}
+
 .view-item-name {
-  font-weight: 600;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .view-item-hint {
   grid-column: 2;
   color: var(--muted);
   font-size: 13px;
+}
+
+/* The shortcut hints need a wide bar. */
+@media (max-width: 1000px) {
+  .keys {
+      visibility: hidden;
+    }
 }
 
 @media (max-width: 600px) {

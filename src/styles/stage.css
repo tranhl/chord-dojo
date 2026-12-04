@@ -27,8 +27,8 @@
 }
 
 .timer {
-  font-size: 22px;
-  font-weight: 750;
+  font-size: 24px;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
   min-width: 3.4em;
 }
@@ -38,18 +38,18 @@
 }
 
 .run-count {
-  font-size: 13px;
-  font-weight: 650;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
 .last-verdict {
-  font-size: 14px;
-  font-weight: 600;
-  padding: 4px 12px;
-  border-radius: 999px;
-  border: 1px solid transparent;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border: 2px solid currentColor;
   white-space: nowrap;
 }
 
@@ -121,9 +121,12 @@
 }
 
 .ready-title {
-  font-size: 34px;
-  font-weight: 750;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
 }
 
 .ready-about {
@@ -157,11 +160,10 @@
 }
 
 .ready-chords li {
-  padding: 4px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  padding: 3px 10px;
+  border: 2px solid var(--border);
   background: var(--surface-2);
-  font-weight: 650;
+  font-weight: 800;
 }
 
 .results {
@@ -174,7 +176,7 @@
 .results-head {
   color: var(--muted);
   padding-bottom: 14px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 2px solid var(--border);
 }
 
 .results-head strong {
@@ -193,20 +195,24 @@
   align-items: center;
   gap: 2px;
   padding: 14px 8px;
-  border-radius: 12px;
-  background: var(--surface-2);
+  border: 2px solid var(--border);
   text-align: center;
 }
 
 .hero-value {
-  font-size: 40px;
-  font-weight: 750;
-  line-height: 1.1;
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
 .hero-label {
-  font-size: 13px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -242,8 +248,7 @@
 }
 
 .cb-track {
-  height: 10px;
-  border-radius: 5px;
+  height: 12px;
   background: var(--surface-2);
   overflow: hidden;
 }
@@ -251,7 +256,6 @@
 .cb-bar {
   display: block;
   height: 100%;
-  border-radius: 0 4px 4px 0;
   background: var(--accent);
 }
 
@@ -352,18 +356,19 @@
 }
 
 .chord-name {
-  font-size: clamp(72px, 10vw, 124px);
-  font-weight: 760;
-  letter-spacing: -0.03em;
-  line-height: 1;
+  font-family: var(--font-display);
+  font-size: clamp(80px, 11vw, 136px);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
   font-variant-numeric: tabular-nums;
   transition: opacity 150ms;
 }
 
 .chord-name .q {
   font-size: 0.5em;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   margin-left: 0.04em;
   color: var(--muted);
 }
@@ -425,44 +430,42 @@
 
 .start kbd {
   color: inherit;
-  background: rgba(0, 0, 0, 0.12);
-  border-color: rgba(0, 0, 0, 0.18);
+  background: transparent;
+  border-color: currentColor;
 }
 
 .live {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   padding: 7px 14px;
-  border-radius: 999px;
   background: var(--surface-2);
   color: var(--muted);
-  border: 1px solid var(--border);
-  transition: background-color 120ms, color 120ms, border-color 120ms;
+  border: 2px solid var(--border);
 }
 
 .live.good {
-  color: var(--good);
-  background: var(--good-soft);
-  border-color: rgba(63, 207, 142, 0.4);
+  color: var(--bg);
+  background: var(--good);
+  border-color: var(--good);
 }
 
 .live.warn {
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-color: rgba(244, 183, 64, 0.5);
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .live.bad {
-  color: var(--bad);
-  background: var(--bad-soft);
-  border-color: rgba(255, 107, 107, 0.4);
+  color: var(--bg);
+  background: var(--bad);
+  border-color: var(--bad);
 }
 
 .progress {
   align-self: stretch;
-  height: 4px;
+  height: 8px;
   margin: 0 -22px;
-  background: var(--surface-2);
+  background: var(--surface-3);
 }
 
 .progress-fill {
@@ -483,7 +486,7 @@
 
 /* Challenge: the bar runs down and turns red near the end. */
 .progress-fill.low {
-  background: var(--bad);
+  background: repeating-linear-gradient(-45deg, var(--bad) 0 6px, var(--bg) 6px 12px);
 }
 
 /* Practice: the bar fills to the target time, and goes grey past it. */

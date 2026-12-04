@@ -23,9 +23,9 @@
 
 .sub-head {
   margin: 0 0 10px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -97,19 +97,16 @@
   max-width: 24px;
   height: calc(var(--v) * 100%);
   background: var(--accent);
-  border-radius: 4px 4px 0 0;
-  transition: filter 100ms;
 }
 
 .trend-col:hover .trend-bar,
 .trend-col:focus-visible .trend-bar {
-  filter: brightness(1.2);
+  background: var(--text);
 }
 
 .trend-col:focus-visible {
-  outline: 2px solid var(--info);
+  outline: 3px solid var(--accent);
   outline-offset: 1px;
-  border-radius: 4px;
 }
 
 .trend-label {
@@ -125,9 +122,9 @@
   position: absolute;
   transform: translate(-50%, -100%);
   padding: 6px 10px;
-  border-radius: 8px;
-  background: var(--surface-3);
-  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  border: 2px solid var(--border-strong);
+  box-shadow: 4px 4px 0 var(--accent);
   font-size: 12px;
   color: var(--muted);
   white-space: nowrap;
@@ -155,8 +152,7 @@
   align-items: center;
   gap: 14px;
   padding: 8px 12px;
-  border-radius: 10px;
-  background: var(--surface-2);
+  border: 2px solid var(--border);
 }
 
 .run-main {
@@ -187,7 +183,6 @@
 .run-strip li {
   width: 7px;
   height: 14px;
-  border-radius: 2px;
   background: var(--surface-3);
 }
 
@@ -213,7 +208,7 @@
 }
 
 .run-score {
-  font-weight: 700;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
   min-width: 42px;
   text-align: right;
@@ -233,8 +228,7 @@
   align-items: center;
   gap: 6px;
   padding: 4px 9px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 2px solid var(--border);
   font-size: 13px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -248,7 +242,6 @@
   display: inline-block;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
   background: var(--faint);
 }
 
