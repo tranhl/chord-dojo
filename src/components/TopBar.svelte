@@ -1,4 +1,4 @@
-<!-- The top bar: the app's name, the menu that switches views, the keys, and the Settings button. -->
+<!-- The top bar: the app's name, the menu that switches views, the keys, and the Tuner and Settings buttons. -->
 <script>
   import { flushSync } from 'svelte';
   import { VIEWS, navigation } from '../state/navigation.svelte.js';
@@ -10,7 +10,6 @@
   const ITEMS = {
     trainer: { id: 'tabTrainer', name: 'Chords', hint: 'Fast changes against the clock' },
     rhythm: { id: 'tabRhythm', name: 'Rhythm', hint: 'Strum progressions to a metronome' },
-    tuner: { id: 'tabTuner', name: 'Tuner', hint: 'Get the guitar in tune' },
   };
 
   let open = $state(false);
@@ -18,7 +17,7 @@
   let button;
   const items = $state({}); // each view's menu item
 
-  function openMenu(focus = navigation.view) {
+  function openMenu(focus = navigation.menuView) {
     flushSync(() => (open = true)); // the menu shows before focus moves into it
     items[focus].focus();
   }
@@ -31,14 +30,14 @@
 
   function pick(view) {
     closeMenu();
-    if (view !== navigation.view) navigation.show(view);
+    if (view !== navigation.view) navigation.show(view); // from the tuner, even the menu's own view
   }
 
   function onButtonKey(event) {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     event.preventDefault();
     event.stopPropagation(); // not the trainer's time keys
-    openMenu(event.key === 'ArrowUp' ? VIEWS.at(-1) : navigation.view);
+    openMenu(event.key === 'ArrowUp' ? VIEWS.at(-1) : navigation.menuView);
   }
 
   function onMenuKey(event) {
@@ -57,6 +56,7 @@
   }
 
   const failed = $derived(mic.state === 'failed');
+  const tuning = $derived(navigation.view === 'tuner');
 </script>
 
 <svelte:document
@@ -82,7 +82,7 @@
       onclick={() => (open ? closeMenu() : openMenu())}
       onkeydown={onButtonKey}
     >
-      <span id="viewName">{ITEMS[navigation.view].name}</span>
+      <span id="viewName">{ITEMS[navigation.menuView].name}</span>
       <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
     </button>
     <!-- svelte-ignore a11y_interactive_supports_focus -->
@@ -103,7 +103,7 @@
           role="menuitemradio"
           id={ITEMS[view].id}
           data-view={view}
-          aria-checked={String(navigation.view === view)}
+          aria-checked={String(navigation.menuView === view)}
           tabindex="-1"
           bind:this={items[view]}
           onclick={() => pick(view)}
@@ -117,19 +117,36 @@
     <kbd>Space</kbd> start / stop <span class="sep"></span> <kbd>H</kbd> chart <span class="sep"></span>
     <kbd>↑</kbd><kbd>↓</kbd> time <span class="sep"></span> <kbd>→</kbd> skip (practice)
   </p>
-  <button
-    type="button"
-    class="btn icon ghost settings-btn"
-    class:alert={failed}
-    id="settingsBtn"
-    aria-label={failed ? 'Settings: the microphone is off' : 'Settings'}
-    aria-haspopup="dialog"
-    title="Settings"
-    onclick={onOpenSettings}
-  >
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="8.4" stroke-width="3.2" stroke-dasharray="3.3 3.3" />
-      <circle cx="12" cy="12" r="5.9" stroke-width="3.4" />
-    </svg>
-  </button>
+  <div class="top-actions">
+    <button
+      type="button"
+      class="btn icon ghost tuner-btn"
+      id="tunerBtn"
+      aria-label="Tuner"
+      aria-pressed={String(tuning)}
+      title={tuning ? 'Close the tuner' : 'Tuner'}
+      onclick={() => navigation.toggleTuner()}
+    >
+      <!-- A tuning fork. -->
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M8 2.5v8a4 4 0 0 0 8 0v-8" stroke-width="3" />
+        <path d="M12 14.5v7.5" stroke-width="3.4" />
+      </svg>
+    </button>
+    <button
+      type="button"
+      class="btn icon ghost settings-btn"
+      class:alert={failed}
+      id="settingsBtn"
+      aria-label={failed ? 'Settings: the microphone is off' : 'Settings'}
+      aria-haspopup="dialog"
+      title="Settings"
+      onclick={onOpenSettings}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.4" stroke-width="3.2" stroke-dasharray="3.3 3.3" />
+        <circle cx="12" cy="12" r="5.9" stroke-width="3.4" />
+      </svg>
+    </button>
+  </div>
 </header>

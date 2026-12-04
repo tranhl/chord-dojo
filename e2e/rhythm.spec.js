@@ -241,7 +241,7 @@ test('rhythm: a pattern of only rests asks for a strum instead of starting', asy
   await expect(page.locator('#rhythmStart')).toContainText('Start');
 });
 
-test('rhythm: switching views stops a run; the view menu works by mouse and keyboard', async ({ page }) => {
+test('rhythm: switching views stops a run; the tuner button opens and closes the tuner; the view menu works by mouse and keyboard', async ({ page }) => {
   await page.goto('/#rhythm');
   await expect(page.locator('#micBadge')).toHaveText('Listening');
   await page.keyboard.press('Space');
@@ -251,19 +251,36 @@ test('rhythm: switching views stops a run; the view menu works by mouse and keyb
   const button = page.locator('#viewBtn');
   const menu = page.locator('#viewMenu');
   await expect(button).toHaveText('Rhythm');
-  await button.click();
-  await expect(menu).toBeVisible();
-  await expect(page.locator('#tabRhythm')).toBeFocused();
-  await page.locator('#tabTuner').click();
-  await expect(menu).toBeHidden();
-  await expect(button).toHaveText('Tuner');
+
+  // The tuner has its own button beside Settings: it stops the run, and closes back to the view it came from.
+  const tunerBtn = page.locator('#tunerBtn');
+  await tunerBtn.click();
+  await expect(tunerBtn).toHaveAttribute('aria-pressed', 'true');
   await expect(page).toHaveURL(/#tuner$/);
   await expect(page.locator('#tunerView')).toBeVisible();
+  await expect(button).toHaveText('Rhythm');
+  await tunerBtn.click();
+  await expect(tunerBtn).toHaveAttribute('aria-pressed', 'false');
+  await expect(page).toHaveURL(/#rhythm$/);
+  await expect(page.locator('#rhythmStart')).toContainText('Start');
+  await expect(page.locator('#rhythmProgression')).toBeEnabled();
+
+  // The menu holds the other two views; picking one closes the tuner.
+  await tunerBtn.click();
+  await button.click();
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('menuitemradio')).toHaveCount(2);
+  await expect(page.locator('#tabRhythm')).toBeFocused();
+  await page.locator('#tabRhythm').click();
+  await expect(menu).toBeHidden();
+  await expect(page.locator('#tunerView')).toBeHidden();
+  await expect(tunerBtn).toHaveAttribute('aria-pressed', 'false');
+  await expect(page).toHaveURL(/#rhythm$/);
 
   // Keyboard: open with ↓, move with the arrows (wrapping), pick with Enter, close with Escape.
   await button.focus();
   await page.keyboard.press('ArrowDown');
-  await expect(page.locator('#tabTuner')).toBeFocused();
+  await expect(page.locator('#tabRhythm')).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('#tabTrainer')).toBeFocused();
   await page.keyboard.press('Enter');

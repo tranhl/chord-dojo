@@ -1,4 +1,4 @@
-/* The top bar: brand, view menu, shortcuts and the Settings button. */
+/* The top bar: brand, view menu, shortcuts and the Tuner and Settings buttons. */
 
 .topbar {
   display: grid;
@@ -188,7 +188,7 @@ body[data-view='rhythm'] .keys {
     }
 
   .topbar {
-      grid-template-columns: minmax(0, auto) auto 1fr; /* the shortcuts are hidden; Settings sits at the end */
+      grid-template-columns: minmax(0, auto) auto 1fr; /* the shortcuts are hidden; Tuner and Settings sit at the end */
     }
 
   .topbar {
