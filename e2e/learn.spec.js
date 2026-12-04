@@ -17,7 +17,11 @@ test('learn: lesson 0 hears the open E, follows the shape up the neck, and is do
   await expect(page.locator('#lessonListening')).toHaveText('Listening');
   await expect(page.locator('#lessonHeard')).toHaveText('Play something.');
 
-  // Part 1: the open E.
+  // Part 1: the open E. A barre played first is for part 2, and the lesson says so.
+  await strum(page, eShape(1));
+  await expect(page.locator('#part1Barre')).toBeVisible();
+  await expect(page.locator('#part1Heard')).toBeHidden();
+  await page.waitForTimeout(600);
   await strum(page, OPEN_E);
   await expect(page.locator('#part1Heard')).toBeVisible();
   await expect(page.locator('#lessonHeard')).toHaveText('Heard E · open E');

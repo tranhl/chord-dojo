@@ -33,6 +33,8 @@
   });
 
   const name = $derived(LOW_E_NOTES[basics.fret]);
+  // A barre played in part 1, before the open E it asks for.
+  const barreTooSoon = $derived(basics.part === 1 && basics.heard?.placed && basics.heard.fret > 0);
   // Under part 2's chord: where the shape is. A line with `finger` shows the index finger's dot.
   const where = $derived(
     basics.fret === 0
@@ -62,7 +64,10 @@
       In an open E chord, three strings ring open: from the nut, the white bar at the top of the neck. Lay your index finger flat across a fret and it does
       the nut's job. Every string it holds rings from there instead.
     </p>
-    <p>That's all a barre is. To keep your index finger free for it, play the open E with fingers 2, 3 and 4.</p>
+    <p>
+      That's all a barre is, and you'll play one in part 2. For now, play the open E with fingers 2, 3 and 4 instead of 1, 2 and 3: that leaves your index
+      finger free to become the barre.
+    </p>
     <div class="play-row">
       <span class="play-prompt"
         >Play it: the open E, fingered <span class="fingers"
@@ -71,18 +76,22 @@
       >
       {#if basics.played[0]}
         <span class="heard-badge" id="part1Heard"><Check />Heard it</span>
+      {:else if barreTooSoon}
+        <span class="play-note" id="part1Barre">That's the barre, for part 2. Here, just the open E.</span>
       {/if}
     </div>
   </div>
   <div class="part-charts">
-    <figure>
-      <ShapeChart fret={0} size="small" label="Open E: 0 2 2 1 0 0, fingered with 2, 3 and 4" />
-      <figcaption>Open E</figcaption>
+    <figure class="chart-now">
+      <span class="chart-tag">Play this</span>
+      <ShapeChart fret={0} size="small" label="Open E: 0 2 2 1 0 0, fingered with 2, 3 and 4. Play this." />
+      <figcaption>Open E, fingers 2 3 4</figcaption>
     </figure>
     <span class="chart-arrow" aria-hidden="true">→</span>
-    <figure>
-      <ShapeChart fret={1} size="small" label="F: the same shape one fret up, with the index finger barring fret 1" />
-      <figcaption>F: one fret up</figcaption>
+    <figure class="chart-later">
+      <span class="chart-tag">Part 2</span>
+      <ShapeChart fret={1} size="small" label="Later, in part 2: F, the same shape one fret up, with the index finger barring fret 1" />
+      <figcaption>Then: F, one fret up</figcaption>
     </figure>
   </div>
 </section>
