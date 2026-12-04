@@ -84,14 +84,34 @@ test('a later visit the browser would ask about waits for Start instead of promp
   await expect(page.locator('#micBadge')).toHaveText('Listening');
 });
 
-test('the microphone is let go while the page is hidden, and comes back with it', async ({ page }) => {
+test('the microphone is let go while the player is in another window or tab, and comes back with them', async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ countIn: false, introDone: true }));
   });
   await page.goto('/');
   await expect(page.locator('#micBadge')).toHaveText('Listening');
   expect(await page.evaluate(() => window.fakeMic.live)).toBe(true);
+  const live = () => page.evaluate(() => window.fakeMic.live);
 
+  // Another window takes focus: the page stays visible, but the window is blurred.
+  const setFocused = (focused) =>
+    page.evaluate((value) => {
+      document.hasFocus = () => value;
+      window.dispatchEvent(new Event(value ? 'focus' : 'blur'));
+    }, focused);
+  await page.locator('#startBtn').click();
+  await expect(page.locator('#startBtn')).toContainText('Stop');
+  await setFocused(false);
+  await expect(page.locator('#micBadge')).toHaveText('Off');
+  await expect(page.locator('#startBtn')).toContainText('Start'); // the run stopped too
+  expect(await live(), 'the stream is stopped').toBe(false);
+  await setFocused(true);
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  expect(await live()).toBe(true);
+
+  // Another tab hides the page.
   const setHidden = (hidden) =>
     page.evaluate((value) => {
       Object.defineProperty(document, 'hidden', { configurable: true, get: () => value });
@@ -100,10 +120,9 @@ test('the microphone is let go while the page is hidden, and comes back with it'
     }, hidden);
   await setHidden(true);
   await expect(page.locator('#micBadge')).toHaveText('Off');
-  expect(await page.evaluate(() => window.fakeMic.live), 'the stream is stopped').toBe(false);
-
+  expect(await live()).toBe(false);
   await setHidden(false);
   await expect(page.locator('#micBadge')).toHaveText('Listening');
-  expect(await page.evaluate(() => window.fakeMic.live)).toBe(true);
-  expect(await page.evaluate(() => window.fakeMic.requests)).toBe(2);
+  expect(await live()).toBe(true);
+  expect(await page.evaluate(() => window.fakeMic.requests)).toBe(3);
 });

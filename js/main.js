@@ -125,7 +125,7 @@ let idleNotice = ''; // the status line renderIdle() last set
 let micState = 'off'; // 'off' (not asked for yet) | 'pending' | 'on' | 'failed'
 let micErrorText = '';
 let micRequest = null; // the request in flight, if any
-let micAway = false; // the microphone was turned off because the page was hidden, to turn on when it's back
+let micAway = false; // the microphone was turned off because the player went elsewhere, to turn on when they're back
 const tuner = new Tuner(settings.a4);
 let stringButtons = []; // Auto, then one per string
 
@@ -967,10 +967,20 @@ async function enableMic(deviceId) {
   await refreshDevices();
 }
 
+/** The player is elsewhere: another window has focus, or the page is hidden. */
+const away = () => document.hidden || !document.hasFocus();
+
 /**
- * The page is hidden (another tab, another app, the screen locked): stop listening, so
- * the microphone isn't held (or its indicator lit) while the player is elsewhere.
+ * The player went elsewhere (another window or app, another tab, the screen locked): stop,
+ * and let the microphone go, so it isn't held (or its indicator lit) while they're away.
  */
+function leavePage() {
+  const message = 'Stopped: the app was in the background.';
+  if (phase === 'countin' || phase === 'playing') stop(message);
+  rhythm.stop(message);
+  pauseMic();
+}
+
 function pauseMic() {
   if (!mic?.active) return;
   micAway = true;
@@ -981,9 +991,9 @@ function pauseMic() {
   setMicState('off');
 }
 
-/** The page is back: listen again, unless the browser would have to ask (then Start asks). */
+/** The player is back: listen again, unless the browser would have to ask (then Start asks). */
 function resumeMic() {
-  if (!micAway) return;
+  if (!micAway || away()) return;
   micAway = false;
   if (micState === 'off') startMicIfAllowed();
 }
@@ -991,7 +1001,7 @@ function resumeMic() {
 /** The microphone went away (unplugged, or the browser revoked it). */
 function micLost(message) {
   // A phone may end the microphone itself when the app is switched away: that's a pause.
-  if (document.hidden) {
+  if (away()) {
     pauseMic();
     return;
   }
@@ -1977,14 +1987,10 @@ function bindEvents() {
       if (active?.tagName === 'BUTTON' || (active?.tagName === 'INPUT' && active.type === 'checkbox')) active.blur();
     }, 0);
   });
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && (phase === 'countin' || phase === 'playing')) {
-      stop('Stopped because the tab was in the background.');
-    }
-    if (document.hidden) rhythm.stop('Stopped because the tab was in the background.');
-    if (document.hidden) pauseMic();
-    else resumeMic();
-  });
+  // Another tab, another app or the screen locked hides the page; another window only takes focus.
+  document.addEventListener('visibilitychange', () => (document.hidden ? leavePage() : resumeMic()));
+  window.addEventListener('blur', leavePage);
+  window.addEventListener('focus', resumeMic);
   navigator.mediaDevices?.addEventListener?.('devicechange', () => refreshDevices());
 }
 
@@ -2063,6 +2069,7 @@ function init() {
   document.fonts?.ready.then(() => layoutCarousel());
   requestAnimationFrame(frame);
   if (!settings.introDone) intro.show(); // it asks for the microphone when the player is ready
+  else if (away()) micAway = true; // loaded behind another window: wait for the player
   else startMicIfAllowed();
 }
 
