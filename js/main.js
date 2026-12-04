@@ -125,6 +125,7 @@ let idleNotice = ''; // the status line renderIdle() last set
 let micState = 'off'; // 'off' (not asked for yet) | 'pending' | 'on' | 'failed'
 let micErrorText = '';
 let micRequest = null; // the request in flight, if any
+let micAway = false; // the microphone was turned off because the page was hidden, to turn on when it's back
 const tuner = new Tuner(settings.a4);
 let stringButtons = []; // Auto, then one per string
 
@@ -953,14 +954,47 @@ async function enableMic(deviceId) {
   }
   settings.micDeviceId = mic.deviceId;
   saveSettings(settings);
+  // The page was hidden while the browser was asking: keep it off until the page is back.
+  if (document.hidden) {
+    micAway = true;
+    mic.stop();
+    setMicState('off');
+    return;
+  }
   liveKey = '';
   setMicState('on');
   renderBuzzMeter();
   await refreshDevices();
 }
 
+/**
+ * The page is hidden (another tab, another app, the screen locked): stop listening, so
+ * the microphone isn't held (or its indicator lit) while the player is elsewhere.
+ */
+function pauseMic() {
+  if (!mic?.active) return;
+  micAway = true;
+  mic.stop();
+  liveChroma = null;
+  liveNotes = null;
+  liveBuzz = [];
+  setMicState('off');
+}
+
+/** The page is back: listen again, unless the browser would have to ask (then Start asks). */
+function resumeMic() {
+  if (!micAway) return;
+  micAway = false;
+  if (micState === 'off') startMicIfAllowed();
+}
+
 /** The microphone went away (unplugged, or the browser revoked it). */
 function micLost(message) {
+  // A phone may end the microphone itself when the app is switched away: that's a pause.
+  if (document.hidden) {
+    pauseMic();
+    return;
+  }
   // Without the microphone nothing can be scored, so a run in progress stops.
   if (phase === 'countin' || phase === 'playing') stop(message);
   rhythm.stop(message);
@@ -1948,6 +1982,8 @@ function bindEvents() {
       stop('Stopped because the tab was in the background.');
     }
     if (document.hidden) rhythm.stop('Stopped because the tab was in the background.');
+    if (document.hidden) pauseMic();
+    else resumeMic();
   });
   navigator.mediaDevices?.addEventListener?.('devicechange', () => refreshDevices());
 }

@@ -12,12 +12,14 @@
   };
 
   let requests = 0;
+  let given = null; // the last stream handed to the app
   navigator.mediaDevices.getUserMedia = async () => {
     requests++;
     const { ctx: context } = audio();
     // A new stream each time: the app stops the tracks of the one it had before.
     const stream = context.createMediaStreamDestination();
     destination = stream;
+    given = stream.stream;
     await context.resume();
     return stream.stream;
   };
@@ -34,6 +36,10 @@
     /** How many times the app has asked for the microphone. */
     get requests() {
       return requests;
+    },
+    /** Whether the app holds the microphone (hasn't stopped the stream it was given). */
+    get live() {
+      return given?.getAudioTracks().some((track) => track.readyState === 'live') ?? false;
     },
     /**
      * Synthesizes `frets` (low E to high e, -1 = muted) strummed, ready to play(), and

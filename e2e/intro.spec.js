@@ -83,3 +83,27 @@ test('a later visit the browser would ask about waits for Start instead of promp
   await page.locator('#startBtn').click();
   await expect(page.locator('#micBadge')).toHaveText('Listening');
 });
+
+test('the microphone is let go while the page is hidden, and comes back with it', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ countIn: false, introDone: true }));
+  });
+  await page.goto('/');
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  expect(await page.evaluate(() => window.fakeMic.live)).toBe(true);
+
+  const setHidden = (hidden) =>
+    page.evaluate((value) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => value });
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (value ? 'hidden' : 'visible') });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+  await setHidden(true);
+  await expect(page.locator('#micBadge')).toHaveText('Off');
+  expect(await page.evaluate(() => window.fakeMic.live), 'the stream is stopped').toBe(false);
+
+  await setHidden(false);
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  expect(await page.evaluate(() => window.fakeMic.live)).toBe(true);
+  expect(await page.evaluate(() => window.fakeMic.requests)).toBe(2);
+});
