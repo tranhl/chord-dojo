@@ -4,6 +4,8 @@
   import { navigation } from '../app/navigation.svelte.ts';
   import { TWO_STRINGS } from './lessons/two-strings/two-strings.svelte.ts';
   import BasicsLesson from './lessons/basics/BasicsLesson.svelte';
+  import FindItLesson from './lessons/find-it/FindItLesson.svelte';
+  import { FIND_IT } from './lessons/find-it/find-it.svelte.ts';
   import LearnPath from './path/LearnPath.svelte';
   import TwoShapesLesson from './lessons/two-shapes/TwoShapesLesson.svelte';
   import { TWO_SHAPES } from './lessons/two-shapes/two-shapes.svelte.ts';
@@ -17,6 +19,8 @@
     <TwoStringsLesson />
   {:else if navigation.lesson === TWO_SHAPES}
     <TwoShapesLesson />
+  {:else if navigation.lesson === FIND_IT}
+    <FindItLesson />
   {:else}
     <LearnPath />
   {/if}

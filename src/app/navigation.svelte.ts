@@ -5,6 +5,7 @@
  * (#learn/barre-basics, #learn/two-strings, …), or null for the path that leads to them.
  */
 import { basics, BASICS } from '../learn/lessons/basics/basics.svelte.ts';
+import { findIt, FIND_IT } from '../learn/lessons/find-it/find-it.svelte.ts';
 import { live } from '../trainer/live.svelte.ts';
 import { rhythm } from '../rhythm/rhythm.svelte.ts';
 import { trainer } from '../trainer/trainer.svelte.ts';
@@ -17,7 +18,7 @@ import type { MenuView, ShowOptions, View } from './navigation.types.ts';
 /** The views in the menu. */
 export const VIEWS: readonly MenuView[] = ['trainer', 'rhythm', 'learn'];
 /** The lessons there are. */
-export const LESSONS: readonly LessonId[] = [BASICS, TWO_STRINGS, TWO_SHAPES];
+export const LESSONS: readonly LessonId[] = [BASICS, TWO_STRINGS, TWO_SHAPES, FIND_IT];
 
 const isLesson = (id: string | undefined): id is LessonId => LESSONS.some((lesson) => lesson === id);
 
@@ -41,6 +42,7 @@ class Navigation {
     if (next !== 'trainer' && trainer.running) trainer.stop('Stopped: switched views.');
     if (next !== 'rhythm') rhythm.stop('Stopped: switched views.');
     if (next !== 'learn' || lesson !== TWO_STRINGS) twoStrings.stop('Stopped: switched views.');
+    if (next !== 'learn' || lesson !== FIND_IT) findIt.stop('Stopped: switched views.');
     // A lesson opened afresh starts from the top; one the tuner was opened over carries on.
     const back = this.view === 'tuner' && this.#lessonBefore === lesson;
     if (next === 'learn' && this.lesson !== lesson && !back) {

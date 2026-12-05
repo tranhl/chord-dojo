@@ -86,6 +86,7 @@
 
 <div class="drill-foot">
   <span class="drill-solid" id="shapesPlayed"><strong>{lesson.played.length}</strong> of {LESSON_SHAPES.length} played</span>
+  {#if lesson.done}<a class="btn primary" href="#learn/find-it" id="shapesNext">Next: Find it</a>{/if}
 </div>
 
 <LessonBar heard={lesson.heard || 'Play the shape marked.'} />

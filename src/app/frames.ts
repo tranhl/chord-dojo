@@ -3,6 +3,7 @@
  * intro always; then the view on show.
  */
 import { basics, BASICS } from '../learn/lessons/basics/basics.svelte.ts';
+import { findIt, FIND_IT } from '../learn/lessons/find-it/find-it.svelte.ts';
 import { intro } from '../intro/intro.svelte.ts';
 import { live } from '../trainer/live.svelte.ts';
 import { mic } from '../common/audio/mic.svelte.ts';
@@ -27,6 +28,7 @@ export function routeFrame(frame: Frame) {
     if (navigation.lesson === BASICS) basics.frame(frame);
     else if (navigation.lesson === TWO_STRINGS) twoStrings.frame(frame);
     else if (navigation.lesson === TWO_SHAPES) twoShapes.frame(frame);
+    else if (navigation.lesson === FIND_IT) findIt.frame(frame);
     return;
   }
   const rhythmView = navigation.view === 'rhythm';

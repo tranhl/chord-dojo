@@ -1,0 +1,28 @@
+/* Lesson 3, find it: the hints under the chord's name (the drill itself is lesson 1's, in two-strings.css). */
+
+.find-hints {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+}
+
+.find-charts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 40px;
+}
+
+.find-charts .chord-diagram {
+  width: 150px;
+}
+
+.drill-note.missed {
+  color: var(--bad);
+}
+
+#findHint kbd {
+  margin-left: 10px;
+}

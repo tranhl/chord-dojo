@@ -200,12 +200,90 @@ test('learn: lesson 2 is done once all eight are played', async ({ page }) => {
   await page.addInitScript(() => {
     const played = ['E-major', 'E-minor', 'E-dom7', 'E-min7', 'A-major', 'A-dom7', 'A-min7'];
     localStorage.setItem('chord-dojo:learn:two-shapes:v1', JSON.stringify({ played }));
+    const when = '2026-12-01T10:00:00.000Z';
+    localStorage.setItem('chord-dojo:learn:v1', JSON.stringify({ done: { 'barre-basics': when, 'two-strings': when } }));
   });
   await page.goto('/#learn/two-shapes');
   await expect(page.locator('#lessonListening')).toHaveText('Listening');
   await expect(page.locator('#shape-A-minor')).toHaveClass(/asked/);
   await strum(page, barre('A-minor', 5));
   await expect(page.locator('#shapesPlayed')).toHaveText('8 of 8 played');
+  await page.locator('#shapesNext').click();
+  await expect(page).toHaveURL(/#learn\/find-it$/);
   await page.getByRole('link', { name: 'All lessons' }).click();
   await expect(page.locator('#twoShapesCard')).toContainText('Done');
+  await expect(page.locator('#findItCard'), 'the next lesson stands out').toHaveClass(/featured/);
+});
+
+/** The chord up in Find it, and where it is: [E shape frets, A shape frets]. */
+async function findTarget(page: Page) {
+  const name = (await page.locator('#findChord').textContent()) ?? '';
+  const places = await page.evaluate(async (name) => {
+    const { placesOf, poolOf } = await import('/src/learn/lessons/find-it/find-it.ts');
+    const target = poolOf({ qualities: ['major', 'minor', 'dom7', 'min7'], roots: 'all' }).find((t) => t.name === name);
+    return target ? placesOf(target).map((chord) => chord.frets) : [];
+  }, name);
+  return { name, places };
+}
+
+test('learn: lesson 3 names a chord, gives hints one at a time, and counts it found in either shape', async ({ page }) => {
+  await page.goto('/#learn');
+  await page.locator('#findItOpen').click();
+  await expect(page).toHaveURL(/#learn\/find-it$/);
+  await expect(page.locator('#lessonCrumb')).toContainText('Find it');
+  await expect(page.locator('#lessonListening')).toHaveText('Listening');
+
+  // Minor chords only.
+  await page.locator('#findQualities [data-quality="major"]').click();
+  await expect(page.locator('#findQualities [aria-pressed="true"]')).toHaveText(['Minor']);
+  await page.locator('#findQualities [data-quality="minor"]').click();
+  await expect(page.locator('#findQualities [aria-pressed="true"]'), 'one quality stays').toHaveText(['Minor']);
+
+  await page.getByRole('heading', { name: 'Find it' }).click(); // off the buttons, which Space would press
+  await page.keyboard.press('Space');
+  await expect(page.locator('#findCount')).toHaveText('1 / 10');
+  const { name, places } = await findTarget(page);
+  expect(name).toMatch(/m$/);
+
+  // H: where the root is, then the charts.
+  await expect(page.locator('#findHint')).toHaveText(/Where's the root\?/);
+  await page.keyboard.press('h');
+  await expect(page.locator('.fb-mark.answer')).toHaveCount(2);
+  await expect(page.locator('#findCharts')).toBeHidden();
+  await page.keyboard.press('h');
+  await expect(page.locator('#findCharts .chord-diagram')).toHaveCount(2);
+  await expect(page.locator('#findHint')).toBeHidden();
+
+  // The major chord on the same root isn't it; the A shape is.
+  await strum(page, places[0].map((f, s) => (s === 3 ? f + 1 : f)));
+  await expect(page.locator('#lessonHeard')).toContainText('E shape');
+  await expect(page.locator('#findCount')).toHaveText('1 / 10');
+  await page.waitForTimeout(600);
+  await strum(page, places[1]);
+  await expect(page.locator('#findLast')).toContainText(`${name} ·`);
+  await expect(page.locator('#findCount')).toHaveText('2 / 10');
+
+  // Stopped, the run says how it went; only a run played to its end can be the best.
+  await page.keyboard.press('Space');
+  await expect(page.locator('#findSummary')).toHaveText('1 of 1');
+  await expect(page.locator('.drill-where')).toHaveText(/^found, \d+\.\d s on average, 2 hints$/);
+  await expect(page.locator('#findBest')).toBeHidden();
+});
+
+test('learn: a clean run of lesson 3, every chord found without a hint, finishes it', async ({ page }) => {
+  await page.goto('/#learn/find-it');
+  await expect(page.locator('#lessonListening')).toHaveText('Listening');
+  await page.locator('#findStart').click();
+  for (let i = 1; i <= 10; i++) {
+    await expect(page.locator('#findCount')).toHaveText(`${i} / 10`);
+    const { name, places } = await findTarget(page);
+    await page.waitForTimeout(600);
+    await strum(page, places[i % 2]);
+    await expect(page.locator('#findLast')).toContainText(`${name} ·`);
+  }
+  await expect(page.locator('#findSummary')).toHaveText('10 of 10');
+  await expect(page.locator('#findBest')).toHaveText(/^Best run 10 of 10 · \d+\.\d s$/);
+  await page.getByRole('link', { name: 'All lessons' }).click();
+  await expect(page.locator('#findItCard')).toContainText('Done');
+  await expect(page.locator('#findItMeta')).toHaveText('Best run: 10 of 10');
 });

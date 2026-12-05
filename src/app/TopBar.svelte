@@ -3,6 +3,7 @@
   import { flushSync } from 'svelte';
   import { VIEWS, navigation } from './navigation.svelte.ts';
   import { BASICS } from '../learn/lessons/basics/basics.svelte.ts';
+  import { FIND_IT } from '../learn/lessons/find-it/find-it.svelte.ts';
   import { TWO_SHAPES } from '../learn/lessons/two-shapes/two-shapes.svelte.ts';
   import { TWO_STRINGS } from '../learn/lessons/two-strings/two-strings.svelte.ts';
   import { mic } from '../common/audio/mic.svelte.ts';
@@ -74,6 +75,7 @@
     [BASICS]: '0 How they work',
     [TWO_STRINGS]: '1 Notes on two strings',
     [TWO_SHAPES]: '2 The two shapes',
+    [FIND_IT]: '3 Find it',
   };
   const lesson = $derived(navigation.view === 'learn' && navigation.lesson ? LESSON_NAMES[navigation.lesson] : null);
 </script>

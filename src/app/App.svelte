@@ -17,6 +17,7 @@
   import { settings } from '../settings/settings.svelte.ts';
   import { trainer } from '../trainer/trainer.svelte.ts';
   import { tuner } from '../tuner/tuner.svelte.ts';
+  import { findIt, FIND_IT } from '../learn/lessons/find-it/find-it.svelte.ts';
   import { twoStrings, TWO_STRINGS } from '../learn/lessons/two-strings/two-strings.svelte.ts';
   import IntroDialog from '../intro/IntroDialog.svelte';
   import ToneAlert from '../tone/ToneAlert.svelte';
@@ -61,10 +62,11 @@
     if (trainer.running) trainer.stop(message);
     rhythm.stop(message);
     twoStrings.stop(message);
+    findIt.stop(message);
     mic.pause();
   }
 
-  /** Space starts and stops a run; in the Chords view H shows the chart, ↑/↓ change the time and → skips. */
+  /** Space starts and stops a run; in the Chords view H shows the chart, ↑/↓ change the time and → skips; in Find it H gives a hint. */
   function onkeydown(event: KeyboardEvent) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (intro.open) return; // the intro's own buttons only
@@ -86,6 +88,13 @@
       if (activates) return;
       event.preventDefault();
       twoStrings.toggle();
+      return;
+    }
+    if (navigation.view === 'learn' && navigation.lesson === FIND_IT && !dialogs.settings) {
+      if (event.code === 'Space' && !activates) {
+        event.preventDefault();
+        findIt.toggle();
+      } else if (event.key === 'h' || event.key === 'H') findIt.hint();
       return;
     }
     if (navigation.view !== 'trainer' || dialogs.settings) return; // the shortcuts below belong to the trainer
@@ -123,6 +132,7 @@
       if (trainer.running) trainer.stop(message);
       rhythm.stop(message);
       twoStrings.stop(message);
+      findIt.stop(message);
     };
     intro.onFinish = (how) => {
       if (how === 'tuner') navigation.show('tuner');
@@ -135,6 +145,7 @@
       frame = requestAnimationFrame(loop);
       trainer.tick();
       twoStrings.tick();
+      findIt.tick();
     });
     welcome();
     return () => cancelAnimationFrame(frame);

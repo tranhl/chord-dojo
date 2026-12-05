@@ -2,8 +2,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { BASICS } from '../lessons/basics/basics.svelte.ts';
+  import { findIt, FIND_IT } from '../lessons/find-it/find-it.svelte.ts';
   import { LESSON_SHAPES } from '../lessons/two-shapes/two-shapes.ts';
   import { progress } from '../learn.svelte.ts';
+  import { RUN_LENGTH } from '../lessons/find-it/find-it.ts';
   import { twoShapes, TWO_SHAPES } from '../lessons/two-shapes/two-shapes.svelte.ts';
   import { twoStrings, TWO_STRINGS } from '../lessons/two-strings/two-strings.svelte.ts';
   import { TARGETS } from '../lessons/two-strings/two-strings.ts';
@@ -12,7 +14,7 @@
   import type { PathLesson } from './path.types.ts';
 
   const done = $derived(progress.isDone(BASICS));
-  const ORDER: LessonId[] = [BASICS, TWO_STRINGS, TWO_SHAPES];
+  const ORDER: LessonId[] = [BASICS, TWO_STRINGS, TWO_SHAPES, FIND_IT];
   const next = $derived(ORDER.find((id) => !progress.isDone(id)));
 
   /** Lessons 1 on. */
@@ -34,6 +36,15 @@
       share: twoShapes.played.length / LESSON_SHAPES.length,
       meta: `${twoShapes.played.length} of ${LESSON_SHAPES.length} shapes played`,
       started: twoShapes.played.length > 0,
+    },
+    {
+      id: FIND_IT,
+      key: 'findIt',
+      title: 'Find it',
+      text: "A chord comes up, with no chart. Play it anywhere on the neck. Hints come one at a time if you're stuck.",
+      share: (findIt.best?.found ?? 0) / RUN_LENGTH,
+      meta: findIt.best ? `Best run: ${findIt.best.found} of ${findIt.best.asked}` : `${RUN_LENGTH} chords a run, timed`,
+      started: findIt.best !== null,
     },
   ]);
 
