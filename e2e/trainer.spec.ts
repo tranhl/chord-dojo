@@ -155,6 +155,9 @@ test('the side panels fold away to their heads, and stay folded after a reload',
   await expect(page.locator('#chordGroups')).toBeHidden();
   await expect(page.locator('#poolCount'), 'the count stays in sight').toHaveText('8 selected');
   await expect(page.locator('#barreShapes'), 'the other panel stays open').toBeVisible();
+  // The fold is saved as the browser reports it (a toggle event, a moment after the click).
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('chord-dojo:settings:v1') ?? '{}').collapsed);
+  await expect.poll(saved).toEqual(['chords']);
 
   await page.reload();
   await expect(page.locator('#chordGroups')).toBeHidden();
