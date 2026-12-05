@@ -66,12 +66,12 @@
     <Logo class="intro-art logo" />
     <h2 tabindex="-1">Welcome to Helio</h2>
     <p class="intro-lead">
-      Get faster and cleaner at changing between guitar chords. Helio listens as you play, checks every string and times every change.
+      Get good at guitar. Helio listens as you play, checks every string and every note, and tells you what to fix.
     </p>
     <ul class="intro-views">
       <li><strong>Chords</strong> Play each chord as it comes up, against the clock or at your own pace.</li>
       <li><strong>Rhythm</strong> Strum chord progressions in time with a metronome.</li>
-      <li><strong>Learn</strong> Barre chords, one idea at a time, with the app listening along.</li>
+      <li><strong>Learn</strong> Barre chords and the major scale, one idea at a time, with the app listening along.</li>
       <li><strong>Tuner</strong> Get in tune before you start.</li>
     </ul>
     <div class="intro-actions">
@@ -82,14 +82,14 @@
   <section class="intro-step" data-step="how" hidden={step !== 'how'} bind:this={steps.how}>
     <h2 tabindex="-1">How it works</h2>
     <ol class="intro-how">
-      <li><strong>A chord comes up</strong>, with a chart showing where your fingers go.</li>
-      <li><strong>Strum it.</strong> The app hears which strings ring, and whether any of them buzz.</li>
+      <li><strong>Something comes up to play</strong>: a chord, with a chart showing where your fingers go, or the next note of a scale.</li>
+      <li><strong>Play it.</strong> The app hears which strings ring and which notes you play, and whether any of them buzz.</li>
       <li>
-        <strong>Right, and the next one comes straight up.</strong> If not, it tells you what to fix: a string that isn't sounding, a stray note, a
-        buzz.
+        <strong>Right, and the next one comes straight up.</strong> If not, it tells you what to fix: a string that isn't sounding, a stray or wrong note,
+        a buzz.
       </li>
     </ol>
-    <p class="hint">Your times and streaks are saved in this browser, so you can watch yourself get faster.</p>
+    <p class="hint">Your times, streaks and lessons are saved in this browser, so you can watch yourself get better.</p>
     <div class="intro-actions">
       <button type="button" class="btn ghost" data-action="back">Back</button>
       <button type="button" class="btn primary" data-action="next">Next</button>

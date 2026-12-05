@@ -2,7 +2,7 @@
   "name": "helio",
   "private": true,
   "type": "module",
-  "description": "Practise fast, clean changes between open guitar chords. A Svelte app, built with Vite.",
+  "description": "Get good at guitar: Helio listens as you play and tells you what to fix. A Svelte app, built with Vite.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
