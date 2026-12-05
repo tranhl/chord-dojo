@@ -120,6 +120,11 @@ select {
   border: 2px solid var(--border);
 }
 
+/* Stretched to its column (the run options' grid), the value stays centred between the buttons. */
+.controls .stepper output {
+  flex: 1;
+}
+
 .controls .stepper .btn.icon {
   width: 36px;
   height: 100%;
