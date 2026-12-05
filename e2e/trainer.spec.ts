@@ -100,6 +100,33 @@ test('Space starts and stops a run, but not while Settings is open', async ({ pa
   await expect(page.locator('#settingsDialog')).toBeHidden();
 });
 
+test('T opens the tuner from any view and closes it back, but not while Settings is open', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  const tunerBtn = page.locator('#tunerBtn');
+
+  await page.keyboard.press('Space');
+  await page.keyboard.press('t');
+  await expect(page.locator('#tunerView')).toBeVisible();
+  await expect(tunerBtn).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/#tuner$/);
+  await page.keyboard.press('t');
+  await expect(page.locator('#tunerView')).toBeHidden();
+  await expect(page.locator('#startBtn'), 'the run stopped when the tuner opened').toContainText('Start');
+
+  // From a lesson, and back to it.
+  await page.goto('/#learn/scale-basics');
+  await page.keyboard.press('T');
+  await expect(page.locator('#tunerView')).toBeVisible();
+  await page.keyboard.press('T');
+  await expect(page).toHaveURL(/#learn\/scale-basics$/);
+
+  await page.locator('#settingsBtn').click();
+  await expect(page.locator('#settingsDialog')).toBeVisible();
+  await page.keyboard.press('t');
+  await expect(tunerBtn).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('history saved under the old app name carries over', async ({ page }) => {
   const run = {
     started: Date.now() - 60_000,

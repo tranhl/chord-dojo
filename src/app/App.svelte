@@ -64,7 +64,10 @@
     mic.pause();
   }
 
-  /** Space starts and stops a run; in the Chords view H shows the chart, ↑/↓ change the time and → skips; in a lesson with hints H gives one. */
+  /**
+   * T opens and closes the tuner, from any view. Space starts and stops a run; in the Chords view H shows the chart, ↑/↓
+   * change the time and → skips; in a lesson with hints H gives one.
+   */
   function onkeydown(event: KeyboardEvent) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (intro.open) return; // the intro's own buttons only
@@ -74,6 +77,10 @@
     const isRange = input?.type === 'range';
     const typing = tag === 'SELECT' || tag === 'TEXTAREA' || (input !== null && !['range', 'checkbox'].includes(input.type));
     if (typing) return;
+    if ((event.key === 't' || event.key === 'T') && !dialogs.settings) {
+      if (!event.repeat) navigation.toggleTuner();
+      return;
+    }
     const activates = tag === 'BUTTON' || input?.type === 'checkbox'; // Space clicks these itself
 
     if (navigation.view === 'rhythm' && event.code === 'Space' && !dialogs.settings) {

@@ -139,7 +139,8 @@
       id="tunerBtn"
       aria-label="Tuner"
       aria-pressed={tuning ? 'true' : 'false'}
-      title={tuning ? 'Close the tuner' : 'Tuner'}
+      aria-keyshortcuts="T"
+      title={tuning ? 'Close the tuner (T)' : 'Tuner (T)'}
       onclick={() => navigation.toggleTuner()}
     >
       <!-- A tuning fork. -->
