@@ -52,6 +52,22 @@ test('pitch: every open string reads within 1.5 cents, in tune or not, on a thin
   console.info(`worst reading ${worst.toFixed(2)} cents off`);
 });
 
+// A tuner that reads a shade flat or sharp on every string is out by that much on all of them.
+test('pitch: no bias, on average, across the strings and through the ring', () => {
+  const offs: number[] = [];
+  STRING_MIDI.forEach((midi, s) => {
+    for (let seed = 1; seed <= 6; seed++) {
+      for (const offset of [0.05, 0.3, 1]) {
+        const found = detectPitch(pluck(s, { sampleRate: 48000, length: 16384, seed, offset }), 48000);
+        if (found) offs.push(centsOff(found.hz, midiToHz(midi)));
+      }
+    }
+  });
+  const mean = offs.reduce((a, b) => a + b, 0) / offs.length;
+  expect(offs.length, 'every pluck read').toBe(108);
+  expect(Math.abs(mean), `mean ${mean.toFixed(2)} cents`).toBeLessThan(0.5);
+});
+
 test('pitch: silence and noise have no pitch', () => {
   expect(detectPitch(new Float32Array(8192), 48000)).toEqual(null);
   const rand = mulberry32(5);
