@@ -35,8 +35,9 @@ test('a run of barre chords alone: the barre G counts, the open G does not', asy
   await expect(page.locator('#chordAnnounce')).toHaveText('G (E shape, fret 3)');
 
   // The open G makes the same chord, but not the barre's voicing: the B on its A string is a stray note.
+  // Its overtones may be called out with it ("stray B and F♯ are ringing"), as they are on Linux.
   await app.strum(OPEN_G);
-  await expect(app.live()).toContainText(/Almost: a stray B is ringing/, { timeout: 5_000 });
+  await expect(app.live()).toContainText(/Almost: (a )?stray B\b.* ringing/, { timeout: 5_000 });
   await page.waitForTimeout(1_500);
   await expect(page.locator('#scoreCorrect'), 'the open G is not counted').toHaveText('0/0');
 
