@@ -5,8 +5,9 @@ export const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G�
 /** Within this many cents of the target counts as in tune. */
 export const IN_TUNE_CENTS = 5;
 
-const SMOOTH_READINGS = 5; // ≈0.2 s of readings averaged
+const SMOOTH_READINGS = 8; // ≈0.3 s of readings averaged
 const JUMP = 0.5; // semitones: a bigger change is a new note (or a glitch, until it repeats)
+const AGREE = 3; // readings in a row that must agree before a jump is believed (≈0.1 s)
 const FORGET = 0.6; // seconds without a reading before the display clears
 const HOLD = 0.5; // seconds in (or out of) tune before a string is marked tuned (or not)
 const DRIFT_CENTS = 15; // a tuned string this far off for HOLD seconds is unmarked
@@ -31,10 +32,10 @@ export function nearestString(midi: number, strings: readonly number[] = STRING_
 const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
 
 /**
- * Turns pitch readings into what the tuner shows. Readings are averaged over a fifth of a
- * second, and a one-off jump (an octave glitch, the pick scraping) is ignored unless the
- * next reading agrees with it. The target is the nearest string, or the one chosen with
- * `lock`. A string held in tune for half a second is marked as tuned.
+ * Turns pitch readings into what the tuner shows. Readings are averaged over about a third of
+ * a second, and a jump (an octave glitch, the pick scraping) is ignored until three readings
+ * in a row agree with it. The target is the nearest string, or the one chosen with `lock`.
+ * A string held in tune for half a second is marked as tuned.
  */
 export class Tuner {
   a4: number;
@@ -43,7 +44,7 @@ export class Tuner {
   locked: number | null;
   /** The strings marked as tuned. */
   tuned: Set<number>;
-  /** The last few readings (MIDI), averaged; and one that jumped, until the next agrees. Set by clear(). */
+  /** The last few readings (MIDI), averaged; and those that jumped, until enough agree. Set by clear(). */
   readings: number[] = [];
   pending: number[] = [];
   lastHeard = -Infinity;
@@ -90,11 +91,10 @@ export class Tuner {
         this.pending = [];
       } else {
         const last = this.pending[this.pending.length - 1];
-        if (last !== undefined && Math.abs(midi - last) <= JUMP) {
-          this.readings = [last, midi]; // two in a row agree: a new note
+        this.pending = last !== undefined && Math.abs(midi - last) <= JUMP ? [...this.pending, midi] : [midi];
+        if (this.pending.length >= AGREE) {
+          this.readings = this.pending; // enough in a row agree: a new note
           this.pending = [];
-        } else {
-          this.pending = [midi];
         }
       }
     } else if (time - this.lastHeard > FORGET) {

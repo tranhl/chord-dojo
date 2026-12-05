@@ -1,9 +1,11 @@
 <!--
   The Settings dialog (⚙, top right): the microphone and how it listens (noise gate,
-  strictness, tone, buzz detection), what it hears, the sound cues' volume, and the intro again.
+  strictness, tone, how quickly readings follow the sound, buzz detection), what it hears, the
+  sound cues' volume, and the intro again.
 -->
 <script lang="ts">
   import { STRICTNESS, TONES } from '../common/audio/chroma.ts';
+  import { RESPONSE } from '../common/audio/response.ts';
   import { chordLabel, chordOf } from '../common/chords/chords.ts';
   import { audio, cue, ensureAudio } from '../common/audio/audio.svelte.ts';
   import { dialogs } from '../app/dialogs.svelte.ts';
@@ -19,11 +21,17 @@
   import MicStatus from './microphone/MicStatus.svelte';
   import StrumDot from './microphone/StrumDot.svelte';
   import type { StrictnessName } from '../common/audio/chroma.types.ts';
+  import type { ResponseName } from '../common/audio/response.types.ts';
 
   const TONE_HINT = {
     clean: 'Acoustic, or electric through a clean amp.',
     distorted:
       "Overdriven electric. Distortion adds notes of its own, so the app hears fewer mistakes, and heavy distortion can make it reject chords you played right. For the most accurate judging, turn the gain down, or give the app your guitar's dry signal (DI) and choose Clean. Buzz detection is off, since distortion sounds like fret buzz.",
+  };
+  const RESPONSE_HINT = {
+    fast: 'Readings change the moment the sound does, so they can flicker as a chord rings.',
+    balanced: 'A new reading shows once it has lasted a fifth of a second: steadier, and hardly slower.',
+    steady: 'Readings wait for the sound to settle: the steadiest, a little slower to change.',
   };
   const options = <K extends string>(levels: Record<K, { label: string }>) =>
     Object.keys(levels)
@@ -43,6 +51,8 @@
     updateSettings({ strictness });
     live.refresh();
   }
+
+  const setResponse = (response: ResponseName) => updateSettings({ response });
 
   // A click on the backdrop (outside the dialog's box) closes it.
   function onclick(event: MouseEvent) {
@@ -111,6 +121,12 @@
           <span class="row-label" id="strictLabel">Strictness</span>
           <Segmented id="strictSeg" aria-labelledby="strictLabel" options={options(STRICTNESS)} value={settings.strictness} onpick={setStrictness} />
         </div>
+
+        <div class="row">
+          <span class="row-label" id="responseLabel">Response</span>
+          <Segmented id="responseSeg" aria-labelledby="responseLabel" options={options(RESPONSE)} value={settings.response} onpick={setResponse} />
+        </div>
+        <p class="hint" id="responseHint">{RESPONSE_HINT[settings.response]} For the live feedback on the Chords view; scoring and the tuner don't change.</p>
 
         <div class="row">
           <span class="row-label" id="toneLabel">Tone</span>

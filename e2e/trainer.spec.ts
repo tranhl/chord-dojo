@@ -14,10 +14,9 @@ test('the app loads with the microphone on', async ({ page }) => {
 });
 
 test('practice: a wrong note is called out, and the chord waits until it is played right', async ({ page, app }) => {
-  // Chords where the top string a fret up is a stray note, not another chord (as D's would be Dsus4).
-  await page.addInitScript(() =>
-    localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ pool: ['C', 'A', 'Am', 'E'] })),
-  );
+  // Chords where the top string a fret up is a stray note, not another chord (as D's would be
+  // Dsus4, and Am's Fmaj7).
+  await page.addInitScript(() => localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ pool: ['C', 'A', 'E'] })));
   await app.open('practice');
   await app.start();
   const chord = await app.waitForChord();

@@ -1,6 +1,7 @@
 import type { BarreSelection } from '../common/chords/barre.types.ts';
 import type { BuzzSensitivity } from '../common/audio/buzz.types.ts';
 import type { StrictnessName, ToneName } from '../common/audio/chroma.types.ts';
+import type { ResponseName } from '../common/audio/response.types.ts';
 import type { Slot } from '../rhythm/rhythm.types.ts';
 
 /** Challenge: each chord against the clock. Practice: no clock, chords missed come back sooner. */
@@ -32,6 +33,8 @@ export interface Settings {
   collapsed: SidePanel[];
   gateDb: number;
   strictness: StrictnessName;
+  /** How quickly the Chords view's live feedback follows the sound. */
+  response: ResponseName;
   /** The guitar's sound. */
   tone: ToneName;
   micDeviceId: string | null;

@@ -108,7 +108,7 @@ test('smooths readings, ignores glitches, marks strings tuned', () => {
   expect(!state.tuned.has(1), 'drifting off for half a second unmarks it').toBeTruthy();
 
   tuner.lock(0);
-  state = hear(at(0), 0.2);
+  state = hear(at(0), 0.32); // long enough for the last +30 cents readings to leave the average
   expect([state.target, Math.round(state.cents)], 'locked to low E: A2 is 5 semitones sharp').toEqual([0, 500]);
   tuner.lock(null);
 
@@ -123,4 +123,25 @@ test('smooths readings, ignores glitches, marks strings tuned', () => {
   state = hear(442, 0.2);
   expect([state.target, state.tuned.size], 'new reference: tuned marks cleared').toEqual([5, 0]);
   expect(Math.abs(state.cents - 500) < 0.01, 'cents measured against the new reference').toBeTruthy();
+});
+
+test('a wavering pitch wavers far less on the needle, and a new string still takes over in a moment', () => {
+  // A2 read ±8 cents at random (±4.6 cents spread), an octave glitch now and then, then D3 from frame 60.
+  const tuner = new Tuner();
+  const rand = mulberry32(7);
+  const shown: number[] = [];
+  let followed: number | null = null;
+  for (let i = 0; i < 80; i++) {
+    const midi = i < 60 ? 45 : 50;
+    const glitch = i < 60 && i % 13 === 12 ? 12 : 0;
+    const state = tuner.update(midiToHz(midi + glitch + (rand() - 0.5) * 0.16), i * 0.04);
+    if (!state.heard) throw new Error(`nothing heard at frame ${i}`);
+    if (i >= 15 && i < 60) shown.push(state.cents);
+    if (i >= 60 && followed === null && state.target === 2) followed = (i - 59) * 0.04;
+  }
+  const mean = shown.reduce((a, b) => a + b, 0) / shown.length;
+  const spread = Math.sqrt(shown.reduce((a, b) => a + (b - mean) ** 2, 0) / shown.length);
+  expect(spread, 'cents spread on the needle').toBeLessThan(2);
+  expect(shown.every((c) => Math.abs(c) < 100), 'octave glitches never show').toBe(true);
+  expect(followed, 'seconds for a new string to take over').toBe(0.12);
 });

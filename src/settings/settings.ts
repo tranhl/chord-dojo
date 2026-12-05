@@ -1,6 +1,7 @@
 import { BARRE_FRET_MAX, BARRE_FRET_MIN, BARRE_SHAPE_IDS } from '../common/chords/barre.ts';
 import { CATEGORIES, CHORD_MAP } from '../common/chords/chords.ts';
 import { STRICTNESS, TONES } from '../common/audio/chroma.ts';
+import { RESPONSE } from '../common/audio/response.ts';
 import { BUZZ_SENSITIVITY, BASELINE_MAX_SAMPLES } from '../common/audio/buzz.ts';
 import { BPM_MAX, BPM_MIN, BPM_STEP, CUSTOM, GRIDS, MAX_BARS, PATTERNS, PROGRESSIONS, currentPattern, maxBpm } from '../rhythm/rhythm.ts';
 import { storageKey } from '../common/storage.ts';
@@ -34,6 +35,7 @@ export const DEFAULTS: Readonly<Settings> = Object.freeze<Settings>({
   collapsed: [], // side panels folded away
   gateDb: -50,
   strictness: 'normal',
+  response: 'balanced', // how quickly readings follow the sound
   tone: 'clean', // the guitar's sound
   micDeviceId: null,
   buzzSensitivity: 'normal',
@@ -86,6 +88,7 @@ function sanitize(raw: Record<string, unknown>): Settings {
     collapsed: Array.isArray(s.collapsed) ? SIDE_PANELS.filter((panel) => (s.collapsed as unknown[]).includes(panel)) : [],
     gateDb: isNumber(s.gateDb) ? Math.min(-20, Math.max(-80, s.gateDb)) : DEFAULTS.gateDb,
     strictness: isKey(STRICTNESS, s.strictness) ? s.strictness : DEFAULTS.strictness,
+    response: isKey(RESPONSE, s.response) ? s.response : DEFAULTS.response,
     tone: isKey(TONES, s.tone) ? s.tone : DEFAULTS.tone,
     micDeviceId: typeof s.micDeviceId === 'string' ? s.micDeviceId : null,
     // Settings saved before the intro existed mean the app has been used already.

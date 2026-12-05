@@ -55,6 +55,12 @@ test('barre chords are off until picked, and the Chords card keeps only open cho
   expect(saved({ pool: ['G', 'barre-E-major-3', 'nope', 'G'] }).pool).toEqual(['G']);
 });
 
+test('how quickly readings follow the sound is read back, and checked', () => {
+  expect(saved({}).response).toBe('balanced');
+  expect(saved({ response: 'steady' }).response).toBe('steady');
+  expect(saved({ response: 'nope' }).response).toBe('balanced');
+});
+
 test('the side panels folded away are read back, and checked', () => {
   expect(saved({}).collapsed).toEqual([]);
   expect(saved({ collapsed: ['barre', 'nope', 'barre'] }).collapsed).toEqual(['barre']);

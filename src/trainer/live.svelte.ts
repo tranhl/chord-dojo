@@ -5,12 +5,14 @@
  */
 import { median } from '../common/audio/buzz.ts';
 import { judgeChroma } from '../common/audio/chroma.ts';
+import { RESPONSE } from '../common/audio/response.ts';
 import { chordOf } from '../common/chords/chords.ts';
 import { STRUM_SPAN } from './attempt.ts';
 import { audio } from '../common/audio/audio.svelte.ts';
 import { isBuzzing } from './buzz.ts';
+import { Steady } from './steady.ts';
 import { mic } from '../common/audio/mic.svelte.ts';
-import { judgeLevel, runChordIds, templates } from '../settings/settings.svelte.ts';
+import { judgeLevel, runChordIds, settings, templates } from '../settings/settings.svelte.ts';
 import { trainer } from './trainer.svelte.ts';
 import type { Ranked } from '../common/audio/chroma.types.ts';
 import type { Frame } from '../common/audio/listener.types.ts';
@@ -47,6 +49,9 @@ function blend(previous: Float64Array, next: Float64Array): Float64Array {
   return out.map((v) => v / norm);
 }
 
+const sameList = (a: number[] = [], b: number[] = []) => a.length === b.length && a.every((x, i) => x === b[i]);
+const sameReading = (a: Reading, b: Reading) => a.verdict === b.verdict && sameList(a.strings, b.strings) && sameList(a.notes, b.notes);
+
 class LiveHearing {
   /** What the stage says (see Reading). */
   reading = $state.raw<Reading>({ kind: '', verdict: 'none' });
@@ -59,6 +64,9 @@ class LiveHearing {
   #okSince: number | null = null; // when the sound started matching the chord on screen
   #buzz: number[] = []; // recent buzz readings, newest last
   #quietFrames = 0;
+  // What is shown changes only once a new reading has lasted (see RESPONSE).
+  #shownReading = new Steady<Reading>(sameReading);
+  #shownHeard = new Steady<Ranked | null>((a, b) => a?.id === b?.id);
 
   /** A microphone frame: blends it into what is being heard, and shows that. */
   frame(frame: Frame) {
@@ -89,14 +97,14 @@ class LiveHearing {
   refresh() {
     if (!mic.active) return;
     if (!audio.running) {
-      this.reading = { kind: 'idle', verdict: 'paused' };
+      this.reading = this.#shownReading.show({ kind: 'idle', verdict: 'paused' });
       return;
     }
     this.bars = this.#chroma;
     if (!this.#chroma) {
       this.#okSince = null;
-      this.heard = null;
-      this.reading = { kind: 'idle', verdict: trainer.phase === 'idle' ? 'test' : 'listening' };
+      this.heard = this.#shownHeard.show(null);
+      this.reading = this.#shownReading.show({ kind: 'idle', verdict: trainer.phase === 'idle' ? 'test' : 'listening' });
       return;
     }
 
@@ -107,20 +115,27 @@ class LiveHearing {
     const now = performance.now() / 1000;
     this.#okSince = result.ok ? (this.#okSince ?? now) : null;
     const best = heardChord(result.ranked);
-    this.heard = best;
+    const { hold } = RESPONSE[settings.response];
+    // After quiet, the first chord heard is named at once.
+    this.heard = this.heard === null ? this.#shownHeard.show(best) : this.#shownHeard.update(best, now, hold);
     const read = (kind: ReadingKind, verdict: ReadingVerdict, extra?: Pick<Reading, 'strings' | 'notes'>): Reading => ({ kind, verdict, ...extra });
 
+    let reading: Reading;
     // Until the chord on screen is strummed, the analyser hears the previous one ringing on.
-    if (trainer.phase === 'playing' && trainer.attempt && !trainer.strummed) this.reading = read('idle', 'listening');
-    else if (!chordId) this.reading = read('idle', 'heard');
-    else if (result.ok && this.#okSince !== null && now - this.#okSince < STRUM_SPAN) this.reading = read('idle', 'listening');
-    else if (result.ok && isBuzzing(this.buzzLevel)) this.reading = read('warn', 'buzz');
-    else if (result.ok) this.reading = read('good', 'right');
-    else if (result.chordOk && result.missing.length) this.reading = read('warn', 'missing', { strings: result.missing });
-    else if (result.chordOk && result.extra.length) this.reading = read('warn', 'extra', { strings: result.extra });
-    else if (result.chordOk && result.stray.length) this.reading = read('warn', 'stray', { notes: result.stray });
-    else if (best && best.score >= CONFIDENT_MATCH) this.reading = read('bad', 'other');
-    else this.reading = read('bad', 'unclear');
+    if (trainer.phase === 'playing' && trainer.attempt && !trainer.strummed) reading = read('idle', 'listening');
+    else if (!chordId) reading = read('idle', 'heard');
+    else if (result.ok && this.#okSince !== null && now - this.#okSince < STRUM_SPAN) reading = read('idle', 'listening');
+    else if (result.ok && isBuzzing(this.buzzLevel)) reading = read('warn', 'buzz');
+    else if (result.ok) reading = read('good', 'right');
+    else if (result.chordOk && result.missing.length) reading = read('warn', 'missing', { strings: result.missing });
+    else if (result.chordOk && result.extra.length) reading = read('warn', 'extra', { strings: result.extra });
+    else if (result.chordOk && result.stray.length) reading = read('warn', 'stray', { notes: result.stray });
+    else if (best && best.score >= CONFIDENT_MATCH) reading = read('bad', 'other');
+    else reading = read('bad', 'unclear');
+    // Waiting for a strum shows at once, and so does the first word on it: the strum has
+    // already had STRUM_SPAN to settle. Changes of mind after that wait until they last.
+    this.reading =
+      reading.kind === 'idle' || this.reading.kind === 'idle' ? this.#shownReading.show(reading) : this.#shownReading.update(reading, now, hold);
   }
 }
 
