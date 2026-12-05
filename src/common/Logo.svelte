@@ -1,15 +1,22 @@
-<!-- The app's logo: a chord chart (a C) on a yellow square. -->
+<!--
+  The app's logo: six strings, thinnest on top as on the app's necks, and a sun where they flip,
+  thickest on top. The favicon in index.html is the same drawing.
+-->
 <script lang="ts">
   let { class: className }: { class?: string } = $props();
+  const sun = $props.id(); // the sun's clip, one per logo on the page
 </script>
 
 <svg class={className} viewBox="0 0 32 32" aria-hidden="true">
+  <clipPath id={sun}><circle cx="16" cy="15.45" r="10.95" /></clipPath>
   <rect width="32" height="32" fill="var(--accent)" />
-  <g fill="var(--accent-ink)">
-    <rect x="6" y="5" width="20" height="4" />
-    <path d="M7 9v18.5M10.6 9v18.5M14.2 9v18.5M17.8 9v18.5M21.4 9v18.5M25 9v18.5M6.5 15h19M6.5 21h19" stroke="var(--accent-ink)" stroke-width="1.2" fill="none" />
-    <circle cx="10.6" cy="24.2" r="2.8" />
-    <circle cx="14.2" cy="18" r="2.8" />
-    <circle cx="21.4" cy="12" r="2.8" />
-  </g>
+  <path d="M2 4.5h28v1H2zM2 8.35h28v1.3H2zM2 12.2h28v1.6H2zM2 16h28v2H2zM2 19.8h28v2.4H2zM2 23.6h28v2.8H2z" fill="var(--accent-ink)" />
+  <circle cx="16" cy="15.45" r="10.95" fill="var(--accent)" />
+  <path
+    d="M2 5.5h28v4.4H2zM2 11.18h28v3.4H2zM2 15.86h28v2.5H2zM2 19.64h28v1.7H2zM2 22.62h28v1H2zM2 24.9h28v0.5H2z"
+    fill="var(--accent-ink)"
+    clip-path="url(#{sun})"
+  />
+  <!-- Where the high e meets the low E, drawn end to end so no seam shows at the sun's edge. -->
+  <path d="M2 24.9h28v0.5H2z" fill="var(--accent-ink)" />
 </svg>
