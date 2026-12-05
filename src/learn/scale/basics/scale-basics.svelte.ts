@@ -62,7 +62,7 @@ class ScaleBasics {
     const ctx = ensureAudio();
     this.#stopPlaying();
     const notes = this.run;
-    this.#quietUntil = playNotes(ctx, notes, { gap: GAP, volume: settings.volume, a4: settings.a4 });
+    this.#quietUntil = playNotes(ctx, notes, { gap: GAP, volume: settings.volume, a4: settings.a4, tone: settings.tone });
     this.#timers = notes.map((_, i) => setTimeout(() => (this.playing = i), 50 + i * GAP * 1000));
     this.#timers.push(setTimeout(() => (this.playing = -1), 50 + notes.length * GAP * 1000));
   }
