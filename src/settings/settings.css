@@ -55,3 +55,8 @@
 .modal-section .sub-head {
   margin: 0;
 }
+
+/* Room for the longest label, Responsiveness. */
+.modal .row .row-label {
+  width: 128px;
+}

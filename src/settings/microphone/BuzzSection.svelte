@@ -1,6 +1,6 @@
 <!--
-  Buzz detection in Settings: the buzz meter, the line where buzz starts counting (learned from
-  the player's own correctly played chords), and how sensitive it is.
+  Settings' Buzz detection section: the buzz meter while listening, the line where buzz starts
+  counting (learned from the player's own correctly played chords), and how sensitive it is.
 -->
 <script lang="ts">
   import { BASELINE_MIN_SAMPLES, BUZZ_FLOOR_DB, BUZZ_SENSITIVITY } from '../../common/audio/buzz.ts';
@@ -39,28 +39,30 @@
   }
 </script>
 
-<div class="buzz-panel" id="buzzPanel" role="group" aria-labelledby="buzzHeading">
-  <p class="buzz-head"><strong id="buzzHeading">Buzz detection</strong></p>
+<section class="modal-section" id="buzzSection" aria-labelledby="buzzHeading">
+  <h3 class="sub-head" id="buzzHeading">Buzz detection</h3>
   <p class="hint warn" id="buzzOff" hidden={available}>Off on the Distorted tone.</p>
   <div class="buzz-controls" id="buzzControls" hidden={!available}>
-    <div class="row">
-      <span class="row-label">Buzz</span>
-      <div class="meter buzz-meter" title="Fret buzz level. The line marks where buzz starts counting.">
-        <div
-          class="meter-fill"
-          class:open={level != null && level <= threshold}
-          class:over={level != null && level > threshold}
-          id="buzzFill"
-          style:width={shown ? `${level == null ? 0 : buzzPercent(level)}%` : undefined}
-        ></div>
-        <div class="meter-gate" id="buzzMark" style:left={shown ? `${buzzPercent(threshold)}%` : undefined}></div>
+    {#if shown}
+      <div class="row">
+        <span class="row-label">Level</span>
+        <div class="meter buzz-meter" title="Fret buzz level. The line marks where buzz starts counting.">
+          <div
+            class="meter-fill"
+            class:open={level != null && level <= threshold}
+            class:over={level != null && level > threshold}
+            id="buzzFill"
+            style:width="{level == null ? 0 : buzzPercent(level)}%"
+          ></div>
+          <div class="meter-gate" id="buzzMark" style:left="{buzzPercent(threshold)}%"></div>
+        </div>
       </div>
-    </div>
-    <p class="hint" id="buzzStatus">{status}</p>
+      <p class="hint" id="buzzStatus">{status}</p>
+    {/if}
     <div class="row">
       <span class="row-label" id="buzzSensLabel">Sensitivity</span>
       <Segmented id="buzzSeg" aria-labelledby="buzzSensLabel" options={SENSITIVITY} value={settings.buzzSensitivity} onpick={setSensitivity} />
     </div>
-    <button type="button" class="link" id="relearnBuzz" onclick={relearnBuzz}>Re-learn my clean sound</button>
+    <button type="button" class="btn small" id="relearnBuzz" disabled={learned === 0} onclick={relearnBuzz}>Re-learn clean sound</button>
   </div>
-</div>
+</section>

@@ -1,4 +1,4 @@
-/* Microphone settings: level meter, noise gate, what the mic hears, buzz detection. */
+/* Settings' Microphone, Chord detection and Buzz detection sections: the meters, what the mic hears. */
 
 .badge {
   font-size: 11px;
@@ -72,34 +72,6 @@
   background: var(--accent);
 }
 
-.buzz-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  border: 2px solid var(--border);
-}
-
-.buzz-head {
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.buzz-head strong {
-  display: block;
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.buzz-panel .hint.warn {
-  margin: 0;
-  color: var(--accent);
-}
-
 .buzz-controls {
   display: flex;
   flex-direction: column;
@@ -110,7 +82,12 @@
   display: none;
 }
 
-.buzz-panel .link {
+#buzzOff {
+  margin: 0;
+  color: var(--accent);
+}
+
+.buzz-controls .btn {
   align-self: flex-start;
 }
 
@@ -191,7 +168,15 @@
   font-weight: 700;
 }
 
+/* What the mic hears, above the chord detection settings. */
+.detect-view {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .hearing {
+  margin: 0;
   font-size: 14px;
   color: var(--muted);
 }

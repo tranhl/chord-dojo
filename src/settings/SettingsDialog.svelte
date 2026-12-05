@@ -1,7 +1,7 @@
 <!--
-  The Settings dialog (⚙, top right): the microphone and how it listens (noise gate,
-  strictness, tone, how quickly readings follow the sound, buzz detection), what it hears, the
-  sound cues' volume, and the intro again.
+  The Settings dialog (⚙, top right): the microphone (its input, level and noise gate); the sound
+  cues' volume; chord detection (what it hears, then how strictly it judges, how quickly readings
+  follow the sound, and the guitar's tone); buzz detection; and the intro again.
 -->
 <script lang="ts">
   import { STRICTNESS, TONES } from '../common/audio/chroma.ts';
@@ -15,7 +15,7 @@
   import { settings, updateSettings } from './settings.svelte.ts';
   import { tone } from '../tone/tone.svelte.ts';
   import Segmented from '../common/Segmented.svelte';
-  import BuzzPanel from './microphone/BuzzPanel.svelte';
+  import BuzzSection from './microphone/BuzzSection.svelte';
   import ChromaBars from './microphone/ChromaBars.svelte';
   import DevicePicker from './microphone/DevicePicker.svelte';
   import MicStatus from './microphone/MicStatus.svelte';
@@ -103,26 +103,6 @@
         <button type="button" class="btn small" id="calibrate" disabled={mic.calibrating} onclick={() => mic.calibrate()}
           >{mic.calibrating ? 'Stay quiet…' : 'Calibrate'}</button
         >
-
-        <div class="row">
-          <span class="row-label" id="strictLabel">Strictness</span>
-          <Segmented id="strictSeg" aria-labelledby="strictLabel" options={options(STRICTNESS)} value={settings.strictness} onpick={setStrictness} />
-        </div>
-
-        <div class="row">
-          <span class="row-label" id="responseLabel">Response</span>
-          <Segmented id="responseSeg" aria-labelledby="responseLabel" options={options(RESPONSE)} value={settings.response} onpick={setResponse} />
-        </div>
-
-        <div class="row">
-          <span class="row-label" id="toneLabel">Tone</span>
-          <Segmented id="toneSeg" aria-labelledby="toneLabel" options={options(TONES)} value={settings.tone} onpick={(t) => tone.set(t)} />
-        </div>
-
-        <BuzzPanel />
-
-        <ChromaBars />
-        <p class="hearing">Hearing <strong id="hearing">{hearing}</strong></p>
       </div>
     </section>
     <section class="modal-section" aria-labelledby="soundHeading">
@@ -144,6 +124,28 @@
         />
       </div>
     </section>
+    <section class="modal-section" id="detectSection" aria-labelledby="detectHeading">
+      <h3 class="sub-head" id="detectHeading">Chord detection</h3>
+      {#if on}
+        <div class="detect-view">
+          <ChromaBars />
+          <p class="hearing">Hearing <strong id="hearing">{hearing}</strong></p>
+        </div>
+      {/if}
+      <div class="row">
+        <span class="row-label" id="strictLabel">Strictness</span>
+        <Segmented id="strictSeg" aria-labelledby="strictLabel" options={options(STRICTNESS)} value={settings.strictness} onpick={setStrictness} />
+      </div>
+      <div class="row">
+        <span class="row-label" id="responseLabel">Responsiveness</span>
+        <Segmented id="responseSeg" aria-labelledby="responseLabel" options={options(RESPONSE)} value={settings.response} onpick={setResponse} />
+      </div>
+      <div class="row">
+        <span class="row-label" id="toneLabel">Guitar tone</span>
+        <Segmented id="toneSeg" aria-labelledby="toneLabel" options={options(TONES)} value={settings.tone} onpick={(t) => tone.set(t)} />
+      </div>
+    </section>
+    <BuzzSection />
     <section class="modal-section">
       <button
         type="button"

@@ -89,6 +89,8 @@ test('Space starts and stops a run, but not while Settings is open', async ({ pa
 
   await page.locator('#settingsBtn').click();
   await expect(page.locator('#settingsDialog')).toBeVisible();
+  await expect(page.locator('#settingsDialog h3')).toHaveText(['Microphone', 'Sound cues', 'Chord detection', 'Buzz detection']);
+  await expect(page.locator('#detectSection #chromaBars'), 'what the mic hears, while it listens').toBeVisible();
   // Buzz detection is always on with a clean tone; there is nothing to switch.
   await expect(page.locator('#buzzControls')).toBeVisible();
   await expect(page.locator('#buzzOff')).toBeHidden();
