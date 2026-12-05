@@ -11,15 +11,14 @@
   import { dialogs } from '../app/dialogs.svelte.ts';
   import { intro } from '../intro/intro.svelte.ts';
   import { CONFIDENT_MATCH, live } from '../trainer/live.svelte.ts';
-  import { meterPercent, mic } from '../common/audio/mic.svelte.ts';
+  import { mic } from '../common/audio/mic.svelte.ts';
   import { settings, updateSettings } from './settings.svelte.ts';
   import { tone } from '../tone/tone.svelte.ts';
   import Segmented from '../common/Segmented.svelte';
   import BuzzSection from './microphone/BuzzSection.svelte';
   import ChromaBars from './microphone/ChromaBars.svelte';
-  import DevicePicker from './microphone/DevicePicker.svelte';
+  import MicControls from './microphone/MicControls.svelte';
   import MicStatus from './microphone/MicStatus.svelte';
-  import StrumDot from './microphone/StrumDot.svelte';
   import type { StrictnessName } from '../common/audio/chroma.types.ts';
   import type { ResponseName } from '../common/audio/response.types.ts';
 
@@ -76,33 +75,8 @@
         <p class="hint">Audio never leaves this device.</p>
       </MicStatus>
 
-      <div id="micOn" class="mic-on" hidden={!on}>
-        <label class="row">
-          <span class="row-label">Input</span>
-          <DevicePicker id="micDevice" />
-        </label>
-
-        <div class="meter-wrap">
-          <div class="meter" title="Input level (guitar range)">
-            <div
-              class="meter-fill"
-              class:open={mic.level?.voiced}
-              id="meterFill"
-              style:width={mic.level ? `${mic.level.percent}%` : undefined}
-            ></div>
-            <div class="meter-gate" id="meterGate" style:left="{meterPercent(settings.gateDb)}%"></div>
-          </div>
-          <StrumDot />
-        </div>
-
-        <div class="row">
-          <label class="row-label" for="gate">Noise gate</label>
-          <input type="range" id="gate" min="-80" max="-20" step="1" value={settings.gateDb} oninput={(e) => mic.setGate(Number(e.currentTarget.value))} />
-          <output id="gateValue" for="gate">{settings.gateDb} dB</output>
-        </div>
-        <button type="button" class="btn small" id="calibrate" disabled={mic.calibrating} onclick={() => mic.calibrate()}
-          >{mic.calibrating ? 'Stay quiet…' : 'Calibrate'}</button
-        >
+      <div id="micOn" hidden={!on}>
+        <MicControls prefix="mic" />
       </div>
     </section>
     <section class="modal-section" aria-labelledby="soundHeading">

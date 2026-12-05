@@ -9,7 +9,9 @@
   import { mic } from '../common/audio/mic.svelte.ts';
   import { settings } from '../settings/settings.svelte.ts';
   import { tone } from '../tone/tone.svelte.ts';
+  import Check from '../common/Check.svelte';
   import Logo from '../common/Logo.svelte';
+  import MicControls from '../settings/microphone/MicControls.svelte';
   import type { IntroStep } from './intro.types.ts';
 
   let dialog: HTMLDialogElement;
@@ -116,17 +118,10 @@
         <p><span class="intro-spinner" aria-hidden="true"></span>Waiting for your answer. Look for the prompt from your browser.</p>
       </div>
       <div data-mic="on" hidden={!on}>
-        <p class="intro-ok">✓ The microphone is on.</p>
-        <div class="meter" aria-hidden="true">
-          <div
-            class="meter-fill"
-            class:open={intro.level?.voiced}
-            id="introMeter"
-            style:width={intro.level ? `${intro.level.percent}%` : undefined}
-          ></div>
-        </div>
+        <p class="intro-ok"><Check />The microphone is on.</p>
+        <MicControls prefix="intro" />
         <p class="hint" class:intro-ok={intro.heard} id="introHeard">
-          {intro.heard ? '✓ Heard you. Sounds good.' : 'Give the guitar a strum to check it hears you.'}
+          {#if intro.heard}<Check />Heard you. Sounds good.{:else}Give the guitar a strum to check it hears you.{/if}
         </p>
       </div>
       <div data-mic="failed" hidden={mic.state !== 'failed'}>

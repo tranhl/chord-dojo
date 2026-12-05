@@ -194,15 +194,21 @@
   display: none;
 }
 
-.intro-mic .meter {
+.intro-mic .mic-controls {
   align-self: stretch;
-  flex: none;
-  background: var(--surface-3);
 }
 
 .intro-ok {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: var(--good);
   font-weight: 600;
+}
+
+.intro-ok .check {
+  width: 16px;
+  height: 16px;
 }
 
 .intro-spinner {

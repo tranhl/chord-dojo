@@ -11,7 +11,7 @@
   import { describeStrings } from '../../../common/audio/chroma.ts';
   import { LESSON_SHAPES, movedFromMajor, rolesOf, SHAPE_QUALITIES } from './two-shapes.ts';
   import { twoShapes as lesson } from './two-shapes.svelte.ts';
-  import Check from '../../Check.svelte';
+  import Check from '../../../common/Check.svelte';
   import LessonBar from '../LessonBar.svelte';
   import type { BarreShape } from '../../../common/chords/chords.types.ts';
   import type { ShapeQuality } from './two-shapes.types.ts';

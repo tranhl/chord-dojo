@@ -16,7 +16,7 @@
   color: var(--accent-ink);
 }
 
-.mic-on {
+.mic-controls {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -33,7 +33,7 @@
   margin-top: 6px;
 }
 
-.mic-on > .btn,
+.mic-controls > .btn,
 .mic-off > .btn {
   align-self: flex-start;
 }

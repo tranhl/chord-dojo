@@ -31,6 +31,11 @@ test('first visit: the intro explains the app, and asks for the microphone only 
   await page.waitForTimeout(500); // let the audio clock settle, as a player would
   await page.evaluate(() => window.fakeMic.strum([-1, 3, 2, 0, 1, 0]));
   await expect(intro.getByText('Heard you.')).toBeVisible();
+  await expect(page.locator('#introMeter'), 'the level meter moves').toHaveAttribute('style', /width/);
+  // The noise gate can be set here, and it's the one in Settings.
+  await expect(intro.getByRole('button', { name: 'Calibrate' })).toBeVisible();
+  await page.locator('#introGate').fill('-40');
+  await expect(page.locator('#introGateValue')).toHaveText('-40 dB');
   await intro.getByRole('button', { name: 'Next' }).click();
 
   await expect(intro.getByRole('heading', { name: 'What are you playing?' })).toBeVisible();
@@ -47,6 +52,7 @@ test('first visit: the intro explains the app, and asks for the microphone only 
   // The choice stuck, and the intro doesn't come back.
   await page.locator('#settingsBtn').click();
   await expect(page.locator('#toneSeg [aria-pressed="true"]')).toHaveText('Distorted');
+  await expect(page.locator('#micGateValue')).toHaveText('-40 dB');
   await page.reload();
   await expect(page.locator('#micBadge')).toHaveText('Listening');
   await expect(intro).toBeHidden();

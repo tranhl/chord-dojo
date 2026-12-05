@@ -15,4 +15,4 @@
   });
 </script>
 
-<span class="strum-dot" id="strumDot" title="Flashes when a strum is detected" bind:this={dot}></span>
+<span class="strum-dot" title="Flashes when a strum is detected" bind:this={dot}></span>

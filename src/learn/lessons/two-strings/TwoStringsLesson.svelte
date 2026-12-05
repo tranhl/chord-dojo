@@ -8,7 +8,7 @@
   import { RUN_LENGTH, SOLID_RUN, SOLID_SECONDS, STRINGS, TARGETS, TIME_PER_NOTE } from './two-strings.ts';
   import { twoStrings as drill } from './two-strings.svelte.ts';
   import Segmented from '../../../common/Segmented.svelte';
-  import Check from '../../Check.svelte';
+  import Check from '../../../common/Check.svelte';
   import Fretboard from './Fretboard.svelte';
   import LessonBar from '../LessonBar.svelte';
   import type { NotesOption, StringsOption } from './two-strings.types.ts';

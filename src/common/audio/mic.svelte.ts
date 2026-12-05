@@ -45,7 +45,7 @@ class Microphone {
   canRetry = $state(true);
   devices = $state.raw<InputDevice[]>([]);
   deviceId = $state<string | null>(null); // the input in use
-  level = $state.raw<MicLevel | null>(null); // the level meter in Settings, once heard
+  level = $state.raw<MicLevel | null>(null); // the level meter (Settings, the intro), once heard
   strums = $state(0); // strums heard, so the strum dot can flash
   calibrating = $state(false);
 
@@ -161,7 +161,7 @@ class Microphone {
     this.#calibration?.push(frame.levelDb);
   }
 
-  /** The level meter in Settings, for a frame heard outside the tuner. */
+  /** The level meter in Settings and the intro, for a frame heard outside the tuner (or with the intro open). */
   showLevel(frame: Frame): void {
     this.level = { percent: meterPercent(frame.levelDb), voiced: frame.voiced };
     if (frame.onset) this.strums++;

@@ -19,11 +19,11 @@ import type { Frame } from '../common/audio/listener.types.ts';
 export function routeFrame(frame: Frame) {
   mic.measure(frame);
   if (intro.open) intro.frame(frame);
+  if (navigation.view !== 'tuner' || intro.open) mic.showLevel(frame);
   if (navigation.view === 'tuner') {
     tuner.frame(frame);
     return;
   }
-  mic.showLevel(frame);
   if (navigation.view === 'learn') {
     if (navigation.lesson === BASICS) basics.frame(frame);
     else if (navigation.lesson === TWO_STRINGS) twoStrings.frame(frame);

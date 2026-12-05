@@ -7,7 +7,7 @@
   import { LOW_E_NOTES } from './barre.ts';
   import { describeStrings } from '../../../common/audio/chroma.ts';
   import { basics } from './basics.svelte.ts';
-  import Check from '../../Check.svelte';
+  import Check from '../../../common/Check.svelte';
   import LessonBar from '../LessonBar.svelte';
   import ShapeChart from './ShapeChart.svelte';
   import type { Heard } from './basics.types.ts';

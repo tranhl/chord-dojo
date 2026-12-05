@@ -1,4 +1,4 @@
-/* Colours, resets and type shared by every view. */
+/* Colours, resets and type shared by every view, and the check mark (Check.svelte). */
 
 :root {
   /* Near-black, bone-white ink, and hazard yellow as the one loud colour. */
@@ -96,4 +96,15 @@ p {
       animation: none !important;
       transition: none !important;
     }
+}
+
+/* A heavy check mark (Check.svelte). */
+.check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: square;
 }
