@@ -262,11 +262,12 @@ export function distortionNotes(midis: number[]): Set<number> {
 }
 
 /**
- * The guitar's sound. On a distorted tone the strings are checked around the notes the
- * distortion itself adds (see distortionNotes): right chords still pass, but fewer
- * mistakes can be heard, and the heavier the distortion the fewer.
+ * The guitar's sound: an acoustic, a clean electric, or a distorted one. On a distorted tone the
+ * strings are checked around the notes the distortion itself adds (see distortionNotes): right
+ * chords still pass, but fewer mistakes can be heard, and the heavier the distortion the fewer.
  */
 export const TONES: Record<ToneName, Tone> = {
+  acoustic: { label: 'Acoustic', distorted: false },
   clean: { label: 'Clean', distorted: false },
   distorted: { label: 'Distorted', distorted: true },
 };

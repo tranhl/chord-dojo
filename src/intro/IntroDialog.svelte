@@ -32,7 +32,7 @@
   function onclick(event: MouseEvent) {
     if (!(event.target instanceof Element)) return;
     const choice = event.target.closest<HTMLElement>('[data-tone]')?.dataset.tone;
-    if (choice === 'clean' || choice === 'distorted') return tone.set(choice);
+    if (choice === 'acoustic' || choice === 'clean' || choice === 'distorted') return tone.set(choice);
     const action = event.target.closest<HTMLElement>('[data-action]')?.dataset.action;
     if (action === 'next') intro.go(intro.step + 1);
     else if (action === 'back') intro.go(intro.step - 1);
@@ -144,9 +144,13 @@
   <section class="intro-step" data-step="guitar" hidden={step !== 'guitar'} bind:this={steps.guitar}>
     <h2 tabindex="-1">What are you playing?</h2>
     <div class="intro-choices" role="group" aria-label="Your guitar's sound">
-      <button type="button" class="intro-choice" data-tone="clean" aria-pressed={settings.tone === 'clean' ? 'true' : 'false'}>
-        <strong>Acoustic, or a clean electric</strong>
+      <button type="button" class="intro-choice" data-tone="acoustic" aria-pressed={settings.tone === 'acoustic' ? 'true' : 'false'}>
+        <strong>Acoustic</strong>
         <span>Every string is checked, and chords must ring free of fret buzz.</span>
+      </button>
+      <button type="button" class="intro-choice" data-tone="clean" aria-pressed={settings.tone === 'clean' ? 'true' : 'false'}>
+        <strong>Clean electric</strong>
+        <span>The same, on an electric through a clean or lightly crunchy amp.</span>
       </button>
       <button type="button" class="intro-choice" data-tone="distorted" aria-pressed={settings.tone === 'distorted' ? 'true' : 'false'}>
         <strong>Electric with distortion</strong>

@@ -29,6 +29,23 @@ test('a distorted guitar on the clean tone is noticed, and one click switches th
   await expect(page.locator('#buzzControls')).toBeHidden();
 });
 
+test('on the acoustic tone, the same distorted sound brings no offer to switch', async ({ page, app }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ tone: 'acoustic', pool: ['C', 'G', 'Em', 'A'] })),
+  );
+  await app.open('practice');
+  await app.start();
+  for (let i = 0; i < 6; i++) {
+    const chord = await app.waitForChord();
+    await app.strum(chord.frets, { seed: 30 + i, ...DRIVE });
+    await page.waitForTimeout(1_200);
+  }
+  await expect(page.locator('#toneAlert')).toBeHidden();
+  await page.locator('#settingsBtn').click();
+  await expect(page.locator('#toneSeg [aria-pressed="true"]')).toHaveText('Acoustic');
+  await expect(page.locator('#buzzControls'), 'buzz is checked on an acoustic').toBeVisible();
+});
+
 test('very heavy distortion on the distorted tone gets a warning that can be dismissed', async ({ page, app }) => {
   await page.addInitScript(() =>
     localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ tone: 'distorted', pool: ['C', 'G', 'Em', 'A'] })),

@@ -23,7 +23,7 @@ export interface Strictness {
   distorted?: boolean;
 }
 
-export type ToneName = 'clean' | 'distorted';
+export type ToneName = 'acoustic' | 'clean' | 'distorted';
 
 export interface Tone {
   label: string;

@@ -18,7 +18,7 @@ const FRAME_MS = 40;
  * Flux thresholds for a strum, by the guitar's tone. Distortion squashes the dynamics, so
  * a strum over a chord still ringing brings less that is new.
  */
-export const ONSET_THRESHOLD: Record<ToneName, number> = { clean: 0.3, distorted: 0.2 };
+export const ONSET_THRESHOLD: Record<ToneName, number> = { acoustic: 0.3, clean: 0.3, distorted: 0.2 };
 
 export class OnsetDetector {
   sampleRate: number;

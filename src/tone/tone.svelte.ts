@@ -1,6 +1,7 @@
 /**
- * The guitar's tone (clean or distorted), and the check of how distorted it really sounds:
- * measured on chords that were recognised, and a warning when that doesn't suit the setting.
+ * The guitar's tone (acoustic, clean or distorted), and the check of how distorted it really
+ * sounds: measured on chords that were recognised, and a warning when that doesn't suit the
+ * setting. An acoustic can't be distorted, so on Acoustic there is nothing to warn of.
  */
 import { judgeChroma } from '../common/audio/chroma.ts';
 import { DistortionMeter } from './distortion.ts';
