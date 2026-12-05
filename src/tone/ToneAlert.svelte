@@ -6,11 +6,11 @@
 
   const ALERTS: Record<ToneAlertKey, { text: string; action: string | null }> = {
     'clean-distorted': {
-      text: 'Your guitar sounds distorted. Distortion adds notes of its own, which the app counts as mistakes on a clean tone.',
-      action: 'Switch tone to Distorted',
+      text: 'Your guitar sounds distorted.',
+      action: 'Switch to Distorted',
     },
     heavy: {
-      text: "Heavy distortion: the app can't hear every mistake, and may reject chords you played right. If judging seems off, turn the gain down, or give the app your guitar's dry signal and choose a clean tone.",
+      text: 'Heavy distortion: turn the gain down for fair judging.',
       action: null,
     },
   };

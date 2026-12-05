@@ -58,7 +58,7 @@ test('first visit: skipping the intro leaves the microphone off until Start', as
   await page.keyboard.press('Escape');
   await expect(page.locator('#intro')).toBeHidden();
   expect(await page.evaluate(() => window.fakeMic.requests)).toBe(0);
-  await expect(page.locator('#stage')).toContainText('Start turns on the microphone');
+  await expect(page.locator('#micBadge')).toHaveText('Off');
 
   await page.locator('#startBtn').click();
   await expect(page.locator('#micBadge')).toHaveText('Listening');

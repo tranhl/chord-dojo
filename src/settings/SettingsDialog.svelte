@@ -23,16 +23,6 @@
   import type { StrictnessName } from '../common/audio/chroma.types.ts';
   import type { ResponseName } from '../common/audio/response.types.ts';
 
-  const TONE_HINT = {
-    clean: 'Acoustic, or electric through a clean amp.',
-    distorted:
-      "Overdriven electric. Distortion adds notes of its own, so the app hears fewer mistakes, and heavy distortion can make it reject chords you played right. For the most accurate judging, turn the gain down, or give the app your guitar's dry signal (DI) and choose Clean. Buzz detection is off, since distortion sounds like fret buzz.",
-  };
-  const RESPONSE_HINT = {
-    fast: 'Readings change the moment the sound does, so they can flicker as a chord rings.',
-    balanced: 'A new reading shows once it has lasted a fifth of a second: steadier, and hardly slower.',
-    steady: 'Readings wait for the sound to settle: the steadiest, a little slower to change.',
-  };
   const options = <K extends string>(levels: Record<K, { label: string }>) =>
     Object.keys(levels)
       .filter((value): value is K => value in levels)
@@ -82,11 +72,8 @@
         <span class="badge" class:on={on && audio.running} id="micBadge">{badge}</span>
       </div>
 
-      <MicStatus prefix="mic" offNote="The microphone is off. It turns on when you press Start, or with the button below." class="mic-off">
-        <p class="hint">
-          The trainer listens to check each chord and time each change, and the tuner listens too. Audio is analysed
-          in this browser tab and never leaves your device.
-        </p>
+      <MicStatus prefix="mic" class="mic-off">
+        <p class="hint">Audio never leaves this device.</p>
       </MicStatus>
 
       <div id="micOn" class="mic-on" hidden={!on}>
@@ -114,7 +101,7 @@
           <output id="gateValue" for="gate">{settings.gateDb} dB</output>
         </div>
         <button type="button" class="btn small" id="calibrate" disabled={mic.calibrating} onclick={() => mic.calibrate()}
-          >{mic.calibrating ? 'Listening to the room…' : 'Calibrate (stay quiet for 2 seconds)'}</button
+          >{mic.calibrating ? 'Stay quiet…' : 'Calibrate'}</button
         >
 
         <div class="row">
@@ -126,22 +113,16 @@
           <span class="row-label" id="responseLabel">Response</span>
           <Segmented id="responseSeg" aria-labelledby="responseLabel" options={options(RESPONSE)} value={settings.response} onpick={setResponse} />
         </div>
-        <p class="hint" id="responseHint">{RESPONSE_HINT[settings.response]} For the live feedback on the Chords view; scoring and the tuner don't change.</p>
 
         <div class="row">
           <span class="row-label" id="toneLabel">Tone</span>
           <Segmented id="toneSeg" aria-labelledby="toneLabel" options={options(TONES)} value={settings.tone} onpick={(t) => tone.set(t)} />
         </div>
-        <p class="hint tone-hint" class:warn={settings.tone === 'distorted'} id="toneHint">{TONE_HINT[settings.tone]}</p>
 
         <BuzzPanel />
 
         <ChromaBars />
         <p class="hearing">Hearing <strong id="hearing">{hearing}</strong></p>
-        <p class="hint">
-          Highlighted notes belong to the chord on screen. The sound cues are pitched above the notes the mic listens
-          for, so they're safe to play through speakers.
-        </p>
       </div>
     </section>
     <section class="modal-section" aria-labelledby="soundHeading">
@@ -162,7 +143,6 @@
           }}
         />
       </div>
-      <p class="hint">The countdown ticks, the sounds for a chord right or missed, and the Rhythm metronome.</p>
     </section>
     <section class="modal-section">
       <button

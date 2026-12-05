@@ -161,7 +161,7 @@ body[data-view='learn'] .keys {
 
 .view-list [role='menuitemradio']::before {
   content: '';
-  grid-row: 1 / span 2;
+  align-self: center;
   width: 8px;
   height: 8px;
   justify-self: center;
@@ -178,21 +178,10 @@ body[data-view='learn'] .keys {
   outline: none;
 }
 
-.view-list [role='menuitemradio']:hover .view-item-hint,
-.view-list [role='menuitemradio']:focus-visible .view-item-hint {
-  color: var(--surface-3);
-}
-
 .view-item-name {
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-.view-item-hint {
-  grid-column: 2;
-  color: var(--muted);
-  font-size: 13px;
 }
 
 /* The shortcut hints need a wide bar. */

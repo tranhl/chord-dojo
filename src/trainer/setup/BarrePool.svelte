@@ -93,7 +93,7 @@
       </div>
     </div>
   </div>
-  <p class="hint" id="barreHint">
-    {barre.shapes.length ? span : 'Pick a shape to add barre chords: the E shape has its root on the low E string, the A shape on the A string.'}
-  </p>
+  {#if barre.shapes.length}
+    <p class="hint" id="barreHint">{span}</p>
+  {/if}
 </SidePanel>

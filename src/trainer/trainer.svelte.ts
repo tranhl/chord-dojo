@@ -102,7 +102,7 @@ class Trainer {
       if (navigation.view !== 'trainer') return;
     }
     if (!mic.active) {
-      this.status = 'The trainer needs the microphone to hear you play. Open Settings (⚙) to try again.';
+      this.status = 'No microphone. Try again from Settings (⚙).';
       return;
     }
 
@@ -142,9 +142,9 @@ class Trainer {
       runChordIds().length === 0
         ? 'Pick at least one chord to practise.'
         : mic.state === 'pending'
-          ? 'Allow the microphone when your browser asks, so the trainer can hear you.'
+          ? 'Allow the microphone when your browser asks.'
           : mic.state === 'failed' && this.lastResult
-            ? 'The trainer needs the microphone to hear you play. Open Settings (⚙) to try again.'
+            ? 'No microphone. Try again from Settings (⚙).'
             : '';
     if (notice) this.status = notice;
     else if (this.status === this.#idleNotice) this.status = '';

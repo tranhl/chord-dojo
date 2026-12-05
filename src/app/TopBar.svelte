@@ -16,9 +16,9 @@
   let { onOpenSettings }: Props = $props();
 
   const ITEMS = {
-    trainer: { id: 'tabTrainer', name: 'Chords', hint: 'Fast changes against the clock' },
-    rhythm: { id: 'tabRhythm', name: 'Rhythm', hint: 'Strum progressions to a metronome' },
-    learn: { id: 'tabLearn', name: 'Learn', hint: 'Barre chords, one idea at a time' },
+    trainer: { id: 'tabTrainer', name: 'Chords' },
+    rhythm: { id: 'tabRhythm', name: 'Rhythm' },
+    learn: { id: 'tabLearn', name: 'Learn' },
   };
 
   let open = $state(false);
@@ -122,7 +122,7 @@
           bind:this={items[view]}
           onclick={() => pick(view)}
         >
-          <span class="view-item-name">{ITEMS[view].name}</span><span class="view-item-hint">{ITEMS[view].hint}</span>
+          <span class="view-item-name">{ITEMS[view].name}</span>
         </button>
       {/each}
     </div>

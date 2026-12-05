@@ -39,7 +39,6 @@
 <section class="card rhythm-build" aria-labelledby="buildHeading">
   <div class="card-head">
     <h2 id="buildHeading">Make it your own</h2>
-    <span class="hint">Changing a preset saves it as Custom.</span>
   </div>
   <div class="build-part">
     <div class="group-head">
@@ -104,9 +103,5 @@
         </button>
       {/each}
     </div>
-    <p class="hint strum-hint" id="strumHint">
-      Tap a slot: down, up or rest.{#if sixteenths}{' '}Sixteenths go up to {rhythm.maxBpm} bpm: any faster, and strums a
-        slot apart come too close together for the app to hear them as two.{/if}
-    </p>
   </div>
 </section>

@@ -7,11 +7,6 @@
   import { mic } from '../../common/audio/mic.svelte.ts';
   import { buzzDetectionOn, runChordIds, settings } from '../../settings/settings.svelte.ts';
 
-  const MODE_HINT = {
-    challenge: 'Play each chord before time runs out. Get it right and the next one comes straight away.',
-    practice: 'No time limit: each chord waits until you play it. Chords you miss or skip come back sooner.',
-  };
-
   const count = $derived(runChordIds().length);
   const inOrder = $derived(settings.mode === 'challenge' && settings.order === 'sequential');
   // In order, the run loops through the chords in the order they were picked.
@@ -43,11 +38,9 @@
 <div class="ready">
   {#if count === 0}
     <p class="ready-title">No chords picked</p>
-    <p class="ready-setup">Choose some in the Chords or Barre chords card.</p>
   {:else}
     <p class="ready-title">Ready when you are</p>
     <p class="ready-setup">{setup}</p>
-    <p class="ready-about">{MODE_HINT[settings.mode]}</p>
     <ul class="ready-chords" aria-label="Chords in this run">
       {#each chords as chord (chord.id)}
         <li>{chord.name}</li>
@@ -56,12 +49,10 @@
         <li class="ready-barre" id="readyBarre">{barre}</li>
       {/if}
     </ul>
-    {#if mic.state === 'off'}
-      <p class="ready-mic hint">Start turns on the microphone: allow it when your browser asks.</p>
-    {:else if mic.state === 'failed'}
+    {#if mic.state === 'failed'}
       <!-- Nothing can be scored without the microphone: say why, and offer to ask again. -->
       <div class="ready-mic">
-        <p class="error">{mic.error || 'The trainer needs the microphone to hear you play.'}</p>
+        <p class="error">{mic.error || 'No microphone.'}</p>
         {#if mic.canRetry}
           <button type="button" class="btn small" onclick={() => mic.request()}>Try again</button>
         {/if}

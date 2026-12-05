@@ -13,9 +13,4 @@
   <RhythmStage />
   <RhythmControls />
   <RhythmBuild />
-  <p class="hint rhythm-hint">
-    One bar of clicks counts you in; then play one chord a bar, strumming where the arrows are. Every strum is timed
-    against the beat, and every bar's chord is checked string by string. The app hears when you strum, not which
-    way, so the arrows are a guide. Headphones keep the click out of the mic, but it is safe through speakers too.
-  </p>
 </main>

@@ -25,12 +25,12 @@
     !shown
       ? ''
       : learned < BASELINE_MIN_SAMPLES
-      ? `Learning your clean sound from correctly played chords (${learned}/${BASELINE_MIN_SAMPLES}). Until then only obvious buzz is flagged.`
+      ? `Learning your clean sound · ${learned}/${BASELINE_MIN_SAMPLES}`
       : level == null
-        ? 'Strum to measure. The line marks where buzz starts counting.'
+        ? ''
         : level > threshold
-          ? 'Buzzing.'
-          : 'Clean.',
+          ? 'Buzzing'
+          : 'Clean',
   );
 
   function setSensitivity(buzzSensitivity: BuzzSensitivity) {
@@ -40,8 +40,8 @@
 </script>
 
 <div class="buzz-panel" id="buzzPanel" role="group" aria-labelledby="buzzHeading">
-  <p class="buzz-head"><strong id="buzzHeading">Buzz detection</strong> A chord counts only once it rings clean, with no fret buzz.</p>
-  <p class="hint warn" id="buzzOff" hidden={available}>Off on the Distorted tone: distortion sounds like fret buzz.</p>
+  <p class="buzz-head"><strong id="buzzHeading">Buzz detection</strong></p>
+  <p class="hint warn" id="buzzOff" hidden={available}>Off on the Distorted tone.</p>
   <div class="buzz-controls" id="buzzControls" hidden={!available}>
     <div class="row">
       <span class="row-label">Buzz</span>
@@ -61,6 +61,6 @@
       <span class="row-label" id="buzzSensLabel">Sensitivity</span>
       <Segmented id="buzzSeg" aria-labelledby="buzzSensLabel" options={SENSITIVITY} value={settings.buzzSensitivity} onpick={setSensitivity} />
     </div>
-    <button type="button" class="link" id="relearnBuzz" onclick={relearnBuzz}>Re-learn my clean sound (new guitar or mic)</button>
+    <button type="button" class="link" id="relearnBuzz" onclick={relearnBuzz}>Re-learn my clean sound</button>
   </div>
 </div>

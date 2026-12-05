@@ -28,7 +28,7 @@
         ? heard
         : 'Click anywhere to start listening.'
       : mic.state === 'pending'
-        ? 'Waiting for permission to use the microphone…'
+        ? 'Waiting for permission…'
         : mic.error || 'Turn the microphone on to play along.',
   );
   const canTurnOn = $derived(mic.state === 'off' || (mic.state === 'failed' && mic.canRetry));

@@ -101,7 +101,7 @@ class TwoStringsDrill {
       this.phase = 'idle';
     }
     if (!mic.active) {
-      this.status = 'The drill needs the microphone to hear you play. Open Settings (⚙) to try again.';
+      this.status = 'No microphone. Try again from Settings (⚙).';
       return;
     }
     this.status = '';

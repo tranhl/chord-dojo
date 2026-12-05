@@ -166,9 +166,7 @@ test('rhythm: a strumming pattern in sixteenths', async ({ page }) => {
   await expect(page.locator('#strumEdit .count')).toHaveText([...'1e&a2e&a3e&a4e&a']);
   await expect(page.locator('#rhythmPattern')).toHaveValue('custom');
   await expect(page.locator('#bpmValue')).toHaveText('70 bpm');
-  await expect(page.locator('#strumHint')).toContainText('up to 70 bpm');
-  await page.locator('#bpmUp').click();
-  await expect(page.locator('#bpmValue')).toHaveText('70 bpm');
+  await expect(page.locator('#bpmUp'), 'as fast as sixteenths can be heard').toBeDisabled();
 
   // Strums on the e and a: up on the a of 1, down on the e of 2, down on 3, up on the a of
   // 3, down on the e of 4.
@@ -204,7 +202,7 @@ test('rhythm: a strumming pattern in sixteenths', async ({ page }) => {
   await grid.getByRole('button', { name: 'Eighths' }).click();
   await expect(lane).toHaveCount(8);
   await expect(page.locator('#rhythmLane .strum')).toHaveCount(2);
-  await expect(page.locator('#strumHint')).not.toContainText('Sixteenths');
+  await expect(page.locator('#bpmUp'), 'eighths can go faster').toBeEnabled();
 });
 
 test('rhythm: a pattern of your own saved in eighths loads as it was', async ({ page }) => {

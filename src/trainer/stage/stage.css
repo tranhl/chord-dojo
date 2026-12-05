@@ -129,12 +129,6 @@
   text-transform: uppercase;
 }
 
-.ready-about {
-  max-width: 440px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
 .ready-mic {
   display: flex;
   flex-direction: column;

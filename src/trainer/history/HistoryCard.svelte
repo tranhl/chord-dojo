@@ -92,9 +92,7 @@
       <button type="button" class="btn ghost small" id="clearHistory" onclick={clearHistory}>Clear</button>
     </div>
   </div>
-  <p class="hint" id="historyEmpty" hidden={hasRuns}>
-    Each run you finish or stop is saved here, in this browser. Runs are scored through the microphone.
-  </p>
+  <p class="hint" id="historyEmpty" hidden={hasRuns}>No runs yet.</p>
   <div class="runs-body" id="historyBody" hidden={!hasRuns}>
       <div class="score-stats">
         <div class="stat"><span class="stat-value" id="totalRuns">{totals.runs}</span><span class="stat-label">Runs</span></div>
@@ -140,7 +138,7 @@
         </ul>
         <p class="hint legend">
           <span class="key missed"></span>Needs work <span class="key learning"></span>Learning
-          <span class="key solid"></span>Solid (right 3+ times running) <span class="key new"></span>Not scored yet
+          <span class="key solid"></span>Solid <span class="key new"></span>Not scored yet
         </p>
       </div>
   </div>

@@ -1,6 +1,6 @@
 <!-- What a Rhythm run plays: the progression, the strumming pattern, the tempo and how many times through. -->
 <script lang="ts">
-  import { BPM_STEP, CUSTOM, PATTERNS, PROGRESSIONS } from './rhythm.ts';
+  import { BPM_MIN, BPM_STEP, CUSTOM, PATTERNS, PROGRESSIONS } from './rhythm.ts';
   import { REPEAT_OPTIONS, clampBpm } from '../settings/settings.ts';
   import { rhythm } from './rhythm.svelte.ts';
   import { settings } from '../settings/settings.svelte.ts';
@@ -40,7 +40,7 @@
         class="btn icon"
         id="bpmDown"
         aria-label="Slower"
-        disabled={rhythm.running}
+        disabled={rhythm.running || settings.bpm <= BPM_MIN}
         onclick={() => rhythm.set('bpm', clampBpm(settings.bpm - BPM_STEP, rhythm.maxBpm))}>−</button
       >
       <output class="time-value" id="bpmValue" aria-labelledby="bpmLabel">{settings.bpm} bpm</output>
@@ -49,7 +49,8 @@
         class="btn icon"
         id="bpmUp"
         aria-label="Faster"
-        disabled={rhythm.running}
+        title={settings.bpm >= rhythm.maxBpm ? `${rhythm.maxBpm} bpm is as fast as this pattern can be heard` : undefined}
+        disabled={rhythm.running || settings.bpm >= rhythm.maxBpm}
         onclick={() => rhythm.set('bpm', clampBpm(settings.bpm + BPM_STEP, rhythm.maxBpm))}>+</button
       >
     </div>

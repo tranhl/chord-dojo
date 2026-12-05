@@ -114,7 +114,7 @@ class Rhythm {
   async start() {
     if (this.running || this.#starting) return;
     if (!this.pattern.slots.some(Boolean)) {
-      this.status = 'The strumming pattern is all rests: tap a slot to add a strum.';
+      this.status = 'The pattern is all rests.';
       return;
     }
     const ctx = ensureAudio();
@@ -123,7 +123,7 @@ class Rhythm {
     const listening = await mic.forRun();
     this.#starting = false;
     if (!listening) {
-      this.status = 'Rhythm mode needs the microphone to hear you play. Open Settings (⚙, top right) to try again.';
+      this.status = 'No microphone. Try again from Settings (⚙).';
       return;
     }
     const progression = this.progression;
@@ -157,7 +157,7 @@ class Rhythm {
     this.lastBar = null;
     this.downbeat = performance.now() + (t0 + this.#run.latency - ctx.currentTime) * 1000;
     this.running = true;
-    this.status = settings.volume > 0 ? '' : 'Sound cues are muted (Settings), so the metronome is silent.';
+    this.status = settings.volume > 0 ? '' : 'The metronome is muted (Settings › Sound cues).';
     this.tick();
   }
 

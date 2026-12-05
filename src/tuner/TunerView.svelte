@@ -44,7 +44,7 @@
     if (reading.heard) return advice(reading);
     if (!mic.active || mic.state !== 'on') return '';
     if (!audio.running) return 'Click anywhere to start listening.';
-    return reading.target === null ? 'Play one string and let it ring.' : `Play the ${STRING_LABELS[reading.target]} string.`;
+    return reading.target === null ? 'Play a string' : `Play the ${STRING_LABELS[reading.target]} string`;
   });
 
   const badge = $derived(mic.state === 'on' ? (audio.running ? 'Listening' : 'Paused') : mic.state === 'pending' ? 'Asking…' : 'Off');
@@ -85,7 +85,7 @@
     </div>
 
     <p class="tuner-readout" id="tunerReadout">{readout}</p>
-    <MicStatus prefix="tunerMic" offNote="The tuner needs the microphone to hear your strings." class="tuner-mic" />
+    <MicStatus prefix="tunerMic" class="tuner-mic" />
 
     <div class="strings" id="tunerStrings" role="group" aria-label="String to tune">
       {#each STRINGS as string (string.index)}
@@ -132,9 +132,5 @@
         </div>
       </div>
     </div>
-    <p class="hint">
-      Play one string at a time and let it ring. The tuner picks the nearest string; choose one yourself to tune a
-      string that is far off. The noise gate is in Settings (⚙, top right).
-    </p>
   </section>
 </main>

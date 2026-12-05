@@ -31,10 +31,6 @@
   flex: none;
 }
 
-.tone-hint.warn {
-  color: var(--accent);
-}
-
 @media (max-width: 1280px) {
   .tone-alert {
     margin: 16px 24px 0;

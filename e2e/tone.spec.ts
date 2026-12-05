@@ -25,7 +25,6 @@ test('a distorted guitar on the clean tone is noticed, and one click switches th
 
   await page.locator('#settingsBtn').click();
   await expect(page.locator('#toneSeg [aria-pressed="true"]')).toHaveText('Distorted');
-  await expect(page.locator('#toneHint')).toContainText('turn the gain down');
   await expect(page.locator('#buzzOff')).toBeVisible(); // distortion would read as buzz
   await expect(page.locator('#buzzControls')).toBeHidden();
 });

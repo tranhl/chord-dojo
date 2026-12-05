@@ -33,7 +33,6 @@
       <li class={verdict.result} title={verdictText(verdict)}>{name(verdict.chordId)}</li>
     {/each}
   </ol>
-  <p class="hint" id="scoreEmpty" hidden={score.total > 0}>Press Start and play each chord as it appears. Each one is scored as you go.</p>
   <div class="trouble" id="trouble">
     {#if score.trouble.length}
       <span>Needs work</span>{#each score.trouble as [id, entry] (id)}<span class="trouble-item"><strong>{name(id)}</strong>{entry.correct}/{entry.attempts}</span>{/each}

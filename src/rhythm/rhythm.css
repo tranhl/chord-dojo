@@ -314,10 +314,6 @@
   margin-left: 0;
 }
 
-.rhythm-hint {
-  padding: 0 4px;
-}
-
 .rhythm-build {
   display: flex;
   flex-direction: column;
@@ -392,10 +388,6 @@
 .strum-edit.sixteenths {
   grid-template-columns: repeat(16, minmax(0, 44px));
   gap: 4px;
-}
-
-.strum-hint {
-  margin: 8px 0 0;
 }
 
 .strum-slot {
