@@ -79,7 +79,7 @@
 <header class="topbar">
   <div class="brand">
     <Logo class="logo" />
-    <span>Chord Dojo</span>
+    <span>Helio</span>
   </div>
   <nav class="view-menu" id="viewMenuWrap" aria-label="View" bind:this={wrap}>
     <button

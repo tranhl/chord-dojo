@@ -199,9 +199,9 @@ test('learn: lesson 2 asks for each shape in turn, hears it anywhere on the neck
 test('learn: lesson 2 is done once all eight are played', async ({ page }) => {
   await page.addInitScript(() => {
     const played = ['E-major', 'E-minor', 'E-dom7', 'E-min7', 'A-major', 'A-dom7', 'A-min7'];
-    localStorage.setItem('chord-dojo:learn:two-shapes:v1', JSON.stringify({ played }));
+    localStorage.setItem('helio:learn:two-shapes:v1', JSON.stringify({ played }));
     const when = '2026-12-01T10:00:00.000Z';
-    localStorage.setItem('chord-dojo:learn:v1', JSON.stringify({ done: { 'barre-basics': when, 'two-strings': when } }));
+    localStorage.setItem('helio:learn:v1', JSON.stringify({ done: { 'barre-basics': when, 'two-strings': when } }));
   });
   await page.goto('/#learn/two-shapes');
   await expect(page.locator('#lessonListening')).toHaveText('Listening');

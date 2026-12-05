@@ -173,5 +173,5 @@ export function historyTotals(runs: RunRecord[]) {
 
 /** Everything stored, as one JSON-ready object. */
 export function exportData(settings: Settings, runs: RunRecord[], cards: Cards) {
-  return { app: 'chord-dojo', version: 1, exported: new Date().toISOString(), settings, runs, cards };
+  return { app: 'helio', version: 1, exported: new Date().toISOString(), settings, runs, cards };
 }

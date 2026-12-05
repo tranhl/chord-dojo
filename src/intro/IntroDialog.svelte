@@ -64,9 +64,9 @@
 
   <section class="intro-step" data-step="welcome" hidden={step !== 'welcome'} bind:this={steps.welcome}>
     <Logo class="intro-art logo" />
-    <h2 tabindex="-1">Welcome to Chord Dojo</h2>
+    <h2 tabindex="-1">Welcome to Helio</h2>
     <p class="intro-lead">
-      Get faster and cleaner at changing between guitar chords. Chord Dojo listens as you play, checks every string and times every change.
+      Get faster and cleaner at changing between guitar chords. Helio listens as you play, checks every string and times every change.
     </p>
     <ul class="intro-views">
       <li><strong>Chords</strong> Play each chord as it comes up, against the clock or at your own pace.</li>
@@ -103,7 +103,7 @@
     </svg>
     <h2 tabindex="-1">Let it hear you</h2>
     <p class="intro-lead">
-      Chord Dojo needs your microphone to hear your guitar. The sound is analysed right here on your device: nothing is recorded, uploaded or kept.
+      Helio needs your microphone to hear your guitar. The sound is analysed right here on your device: nothing is recorded, uploaded or kept.
     </p>
     <ul class="intro-tips">
       <li>Your phone's or laptop's built-in mic works well. Keep it near the guitar.</li>

@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "chord-dojo",
+      "name": "helio",
       "runtimeExecutable": "devbox",
       "runtimeArgs": ["run", "--", "npx", "vite", "--port", "8765", "--strictPort"],
       "port": 8765,

@@ -14,7 +14,7 @@ export const test = base.extend<TestFixtures>({
     await page.addInitScript(installFakeMic);
     // No intro on the first visit, unless a test saved settings of its own.
     await page.addInitScript(() => {
-      const key = 'chord-dojo:settings:v1';
+      const key = 'helio:settings:v1';
       if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ introDone: true }));
     });
     await use(page);

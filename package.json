@@ -1,5 +1,5 @@
 {
-  "name": "chord-dojo",
+  "name": "helio",
   "private": true,
   "type": "module",
   "description": "Practise fast, clean changes between open guitar chords. A Svelte app, built with Vite.",

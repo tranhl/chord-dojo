@@ -11,7 +11,7 @@ import { test, expect } from './fixtures.ts';
 async function prepareRun(page: Page, shapes: number[][]) {
   await page.evaluate(async (frets) => {
     const { planRun, currentPattern, currentProgression } = await import('/src/rhythm/rhythm.ts');
-    const settings: Settings = JSON.parse(localStorage.getItem('chord-dojo:settings:v1') ?? '{}');
+    const settings: Settings = JSON.parse(localStorage.getItem('helio:settings:v1') ?? '{}');
     const plan = planRun({
       progression: currentProgression(settings),
       pattern: currentPattern(settings),
@@ -51,7 +51,7 @@ async function openRhythm(page: Page) {
 }
 
 const seed = (settings: Partial<Settings>) =>
-  localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ volume: 0, ...settings }));
+  localStorage.setItem('helio:settings:v1', JSON.stringify({ volume: 0, ...settings }));
 
 test('rhythm: a progression strummed in time scores every strum and every bar', async ({ page }) => {
   await page.addInitScript(seed, { progression: 'pop', pattern: 'quarters', bpm: 120, repeats: 1 });
@@ -144,7 +144,7 @@ test('rhythm: a progression and strumming pattern of your own', async ({ page })
   await expect(results).toContainText('2/2');
 
   // It's kept for next time.
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('chord-dojo:settings:v1') ?? '{}'));
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('helio:settings:v1') ?? '{}'));
   expect(saved).toMatchObject({ progression: 'custom', customProgression: ['G', 'C'], pattern: 'custom' });
 });
 
@@ -195,7 +195,7 @@ test('rhythm: a strumming pattern in sixteenths', async ({ page }) => {
   await expect(results).toContainText('2/2');
   await expect(results.locator('.bar-results li').first().locator('.dot')).toHaveCount(6);
   await expect(results.locator('.bar-results .dot.missed')).toHaveCount(0);
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('chord-dojo:settings:v1') ?? '{}'));
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('helio:settings:v1') ?? '{}'));
   expect(saved).toMatchObject({ pattern: 'custom', bpm: 70, customPattern: [...'D··U·D··D··U·D··'].map((c) => (c === '·' ? null : c)) });
 
   // Back to eighths: the strums on the e and a go, those on 1 and 3 stay.

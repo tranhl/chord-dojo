@@ -1,4 +1,4 @@
-# Chord Dojo
+# Helio
 
 A web app for getting faster at changing between guitar chords: open chords, and barre chords up the neck. The app shows a chord and its chart and listens through the microphone. As soon as you play it, the next chord comes up. In **Challenge** mode each chord has a time limit; in **Practice** mode there's no limit and spaced repetition brings back the chords you find hard. You can hide the charts to practise from chord names only. A **Rhythm** view has you strum chord progressions to a metronome, and a **Tuner** view gets the guitar in tune first. Switch between Chords, Rhythm and Tuner from the menu at the top left.
 
@@ -127,7 +127,7 @@ Buzz detection needs a mic that captures up to ~7 kHz. Bluetooth headset mics us
 
 Challenge runs update the cards too, so Practice already knows your weak chords. Each card also keeps the chord's average change time.
 
-Runs (`chord-dojo:runs:v1`, newest 500 kept), chord cards (`…:chords:v1`) and settings (`…:settings:v1`) live in `localStorage`. They stay on this device and in this browser, and clearing the site's data deletes them, so use Export to keep a copy. Data saved before the app was renamed (under `open-chord-trainer:…`) moves to the new keys on the first visit (`src/common/storage.ts`).
+Runs (`helio:runs:v1`, newest 500 kept), chord cards (`…:chords:v1`) and settings (`…:settings:v1`) live in `localStorage`. They stay on this device and in this browser, and clearing the site's data deletes them, so use Export to keep a copy. Data saved before the app was renamed (under `chord-dojo:…` or `open-chord-trainer:…`) moves to the new keys on the first visit (`src/common/storage.ts`).
 
 ## Tests
 

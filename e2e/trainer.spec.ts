@@ -8,7 +8,7 @@ const topStringOff = (frets: number[]) => {
 
 test('the app loads with the microphone on', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle('Chord Dojo');
+  await expect(page).toHaveTitle('Helio');
   await expect(page.locator('#micBadge')).toHaveText('Listening');
   await expect(page.locator('#startBtn')).toContainText('Start');
 });
@@ -16,7 +16,7 @@ test('the app loads with the microphone on', async ({ page }) => {
 test('practice: a wrong note is called out, and the chord waits until it is played right', async ({ page, app }) => {
   // Chords where the top string a fret up is a stray note, not another chord (as D's would be
   // Dsus4, and Am's Fmaj7).
-  await page.addInitScript(() => localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ pool: ['C', 'A', 'E'] })));
+  await page.addInitScript(() => localStorage.setItem('helio:settings:v1', JSON.stringify({ pool: ['C', 'A', 'E'] })));
   await app.open('practice');
   await app.start();
   const chord = await app.waitForChord();
@@ -116,15 +116,15 @@ test('history saved under the old app name carries over', async ({ page }) => {
   };
   await page.addInitScript((saved) => {
     if (!sessionStorage.getItem('seeded')) {
-      localStorage.setItem('open-chord-trainer:runs:v1', JSON.stringify([saved]));
+      localStorage.setItem('chord-dojo:runs:v1', JSON.stringify([saved]));
       sessionStorage.setItem('seeded', '1');
     }
   }, run);
   await page.goto('/');
   await expect(page.locator('#historyBody')).toBeVisible();
   const keys = await page.evaluate(() => Object.keys(localStorage).sort());
-  expect(keys).toContain('chord-dojo:runs:v1');
-  expect(keys).not.toContain('open-chord-trainer:runs:v1');
+  expect(keys).toContain('helio:runs:v1');
+  expect(keys).not.toContain('chord-dojo:runs:v1');
 });
 
 test('a run counts in for 3 seconds before the first chord', async ({ page, app }) => {
@@ -137,7 +137,7 @@ test('a run counts in for 3 seconds before the first chord', async ({ page, app 
 });
 
 test('challenges are shuffled or in the order picked, chosen beside the mode', async ({ page, app }) => {
-  await page.addInitScript(() => localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ pool: ['G', 'C', 'Em'] })));
+  await page.addInitScript(() => localStorage.setItem('helio:settings:v1', JSON.stringify({ pool: ['G', 'C', 'Em'] })));
   await app.open('challenge');
   const chords = page.locator('#stage .ready-chords li');
   await expect(page.locator('#orderSeg [aria-pressed="true"]')).toHaveText('Shuffle');
@@ -158,7 +158,7 @@ test('the side panels fold away to their heads, and stay folded after a reload',
   await expect(page.locator('#poolCount'), 'the count stays in sight').toHaveText('8 selected');
   await expect(page.locator('#barreShapes'), 'the other panel stays open').toBeVisible();
   // The fold is saved as the browser reports it (a toggle event, a moment after the click).
-  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('chord-dojo:settings:v1') ?? '{}').collapsed);
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('helio:settings:v1') ?? '{}').collapsed);
   await expect.poll(saved).toEqual(['chords']);
 
   await page.reload();

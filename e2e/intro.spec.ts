@@ -13,13 +13,13 @@ test.beforeEach(async ({ page }) => {
 test('first visit: the intro explains the app, and asks for the microphone only when told to', async ({ page }) => {
   await page.goto('/');
   const intro = page.locator('#intro');
-  await expect(intro.getByRole('heading', { name: 'Welcome to Chord Dojo' })).toBeVisible();
+  await expect(intro.getByRole('heading', { name: 'Welcome to Helio' })).toBeVisible();
   expect(await page.evaluate(() => window.fakeMic.requests), 'no microphone prompt as the page loads').toBe(0);
 
   await intro.getByRole('button', { name: 'Get started' }).click();
   await expect(intro.getByRole('heading', { name: 'How it works' })).toBeVisible();
   await intro.getByRole('button', { name: 'Back' }).click();
-  await expect(intro.getByRole('heading', { name: 'Welcome to Chord Dojo' })).toBeVisible();
+  await expect(intro.getByRole('heading', { name: 'Welcome to Helio' })).toBeVisible();
   await intro.getByRole('button', { name: 'Get started' }).click();
   await intro.getByRole('button', { name: 'Next' }).click();
 
@@ -74,13 +74,13 @@ test('first visit: skipping the intro leaves the microphone off until Start', as
   await page.locator('#startBtn').click();
   await page.locator('#settingsBtn').click();
   await page.locator('#replayIntro').click();
-  await expect(page.locator('#intro').getByRole('heading', { name: 'Welcome to Chord Dojo' })).toBeVisible();
+  await expect(page.locator('#intro').getByRole('heading', { name: 'Welcome to Helio' })).toBeVisible();
 });
 
 test('a later visit the browser would ask about waits for Start instead of prompting', async ({ page }) => {
   await page.addInitScript(() => {
     window.fakeMicPermission = 'prompt';
-    localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ introDone: true }));
+    localStorage.setItem('helio:settings:v1', JSON.stringify({ introDone: true }));
   });
   await page.goto('/');
   await expect(page.locator('#intro')).toBeHidden();
@@ -94,7 +94,7 @@ test('the microphone is let go while the player is in another window or tab, and
   page,
 }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ introDone: true }));
+    localStorage.setItem('helio:settings:v1', JSON.stringify({ introDone: true }));
   });
   await page.goto('/');
   await expect(page.locator('#micBadge')).toHaveText('Listening');

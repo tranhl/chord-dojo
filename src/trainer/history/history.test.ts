@@ -16,7 +16,7 @@ import {
 import { migrateLegacyKeys } from '../../common/storage.ts';
 import type { RunRecord } from './history.types.ts';
 
-const KEYS = ['chord-dojo:runs:v1', 'chord-dojo:chords:v1'];
+const KEYS = ['helio:runs:v1', 'helio:chords:v1'];
 
 /** Runs `fn` against empty storage, then puts back whatever was there. */
 async function withCleanStorage(fn: () => void | Promise<void>) {
@@ -140,28 +140,28 @@ test('challenge chords that time out count as taking the whole limit', () => {
   expect(runSummary(allMissed).averageTime).toEqual(3);
 });
 
-test('history saved under the old app name moves to the new one', async () => {
-  const OLD = 'open-chord-trainer:runs:v1';
-  const savedOld = localStorage.getItem(OLD);
-  try {
-    await withCleanStorage(() => {
-      addRun([], sampleRun());
-      const current = localStorage.getItem(KEYS[0]);
-      assert(current !== null, 'run saved');
-      localStorage.removeItem(KEYS[0]);
-      localStorage.setItem(OLD, current);
-      migrateLegacyKeys();
-      expect(localStorage.getItem(OLD), 'old key removed').toEqual(null);
-      expect(loadRuns().length, 'run carried over').toEqual(1);
+test('data saved under the old app names moves to the new one, the newest name first', async () => {
+  const OLDEST = 'open-chord-trainer:runs:v1';
+  const OLD = 'chord-dojo:runs:v1';
+  const LESSON = 'chord-dojo:learn:v1';
+  await withCleanStorage(() => {
+    addRun([], sampleRun());
+    const current = localStorage.getItem(KEYS[0]);
+    assert(current !== null, 'run saved');
+    localStorage.removeItem(KEYS[0]);
+    localStorage.setItem(OLD, current);
+    localStorage.setItem(OLDEST, '[]');
+    localStorage.setItem(LESSON, '{"done":{}}');
+    migrateLegacyKeys();
+    for (const key of [OLD, OLDEST, LESSON]) expect(localStorage.getItem(key), `${key} removed`).toEqual(null);
+    expect(loadRuns().length, 'the newer name\'s run carried over').toEqual(1);
+    expect(localStorage.getItem('helio:learn:v1'), 'every key moves, not just the trainer\'s').toEqual('{"done":{}}');
 
-      // Newer data under the new name wins.
-      localStorage.setItem(OLD, '[]');
-      migrateLegacyKeys();
-      expect(loadRuns().length, 'newer data kept').toEqual(1);
-      expect(localStorage.getItem(OLD), 'old key removed').toEqual(null);
-    });
-  } finally {
-    if (savedOld === null) localStorage.removeItem(OLD);
-    else localStorage.setItem(OLD, savedOld);
-  }
+    // Newer data under the new name wins.
+    localStorage.setItem(OLD, '[]');
+    migrateLegacyKeys();
+    expect(loadRuns().length, 'newer data kept').toEqual(1);
+    expect(localStorage.getItem(OLD), 'old key removed').toEqual(null);
+    localStorage.removeItem('helio:learn:v1');
+  });
 });
