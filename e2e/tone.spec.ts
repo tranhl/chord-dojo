@@ -4,7 +4,7 @@ const DRIVE = { drive: 10, cabHz: 4500 }; // high gain (see src/common/audio/tes
 
 test('a distorted guitar on the clean tone is noticed, and one click switches the tone', async ({ page, app }) => {
   await page.addInitScript(() =>
-    localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ countIn: false, pool: ['C', 'G', 'Em', 'A'] })),
+    localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ pool: ['C', 'G', 'Em', 'A'] })),
   );
   await app.open('practice');
   await app.start();
@@ -32,7 +32,7 @@ test('a distorted guitar on the clean tone is noticed, and one click switches th
 
 test('very heavy distortion on the distorted tone gets a warning that can be dismissed', async ({ page, app }) => {
   await page.addInitScript(() =>
-    localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ countIn: false, tone: 'distorted', pool: ['C', 'G', 'Em', 'A'] })),
+    localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ tone: 'distorted', pool: ['C', 'G', 'Em', 'A'] })),
   );
   await app.open('practice');
   await app.start();

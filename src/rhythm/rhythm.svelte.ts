@@ -157,7 +157,7 @@ class Rhythm {
     this.lastBar = null;
     this.downbeat = performance.now() + (t0 + this.#run.latency - ctx.currentTime) * 1000;
     this.running = true;
-    this.status = settings.volume > 0 ? '' : 'Sound cues are muted (Chords view), so the metronome is silent.';
+    this.status = settings.volume > 0 ? '' : 'Sound cues are muted (Settings), so the metronome is silent.';
     this.tick();
   }
 

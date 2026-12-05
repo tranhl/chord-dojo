@@ -55,6 +55,12 @@ test('barre chords are off until picked, and the Chords card keeps only open cho
   expect(saved({ pool: ['G', 'barre-E-major-3', 'nope', 'G'] }).pool).toEqual(['G']);
 });
 
+test('the side panels folded away are read back, and checked', () => {
+  expect(saved({}).collapsed).toEqual([]);
+  expect(saved({ collapsed: ['barre', 'nope', 'barre'] }).collapsed).toEqual(['barre']);
+  expect(saved({ collapsed: 'chords' }).collapsed).toEqual([]);
+});
+
 test('the barre chords picked are read back, and checked', () => {
   const barre = { shapes: ['A', 'E'], qualities: ['min7', 'major'], from: 3, to: 9 };
   expect(saved({ barre }).barre, 'in the library’s order').toEqual({ shapes: ['E', 'A'], qualities: ['major', 'min7'], from: 3, to: 9 });

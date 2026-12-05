@@ -51,7 +51,7 @@ async function openRhythm(page: Page) {
 }
 
 const seed = (settings: Partial<Settings>) =>
-  localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ countIn: false, volume: 0, ...settings }));
+  localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ volume: 0, ...settings }));
 
 test('rhythm: a progression strummed in time scores every strum and every bar', async ({ page }) => {
   await page.addInitScript(seed, { progression: 'pop', pattern: 'quarters', bpm: 120, repeats: 1 });

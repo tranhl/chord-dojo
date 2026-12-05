@@ -2,7 +2,6 @@
 <script lang="ts">
   import { navigation } from '../app/navigation.svelte.ts';
   import BarrePool from './setup/BarrePool.svelte';
-  import ChordOrder from './setup/ChordOrder.svelte';
   import ChordPool from './setup/ChordPool.svelte';
   import HistoryCard from './history/HistoryCard.svelte';
   import RunOptions from './setup/RunOptions.svelte';
@@ -21,6 +20,5 @@
   <aside class="side-col">
     <ChordPool />
     <BarrePool />
-    <ChordOrder />
   </aside>
 </main>

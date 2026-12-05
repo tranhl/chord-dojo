@@ -7,7 +7,7 @@ import { storageKey } from '../common/storage.ts';
 import { PRESETS } from '../trainer/setup/presets.ts';
 import type { BarreSelection } from '../common/chords/barre.types.ts';
 import type { Slot } from '../rhythm/rhythm.types.ts';
-import type { Mode, Order, Settings } from './settings.types.ts';
+import type { Mode, Order, Settings, SidePanel } from './settings.types.ts';
 
 const STORAGE_KEY = storageKey('settings:v1');
 
@@ -17,6 +17,7 @@ export const TIME_STEP = 0.5;
 export const RUN_OPTIONS = [8, 16, 24, 32, 0]; // chords per run; 0 = endless
 export const MODES: readonly Mode[] = ['challenge', 'practice'];
 export const ORDERS: readonly Order[] = ['random', 'sequential']; // practice mode always uses spaced repetition
+export const SIDE_PANELS: readonly SidePanel[] = ['chords', 'barre'];
 export const A4_MIN = 430; // tuner reference pitch, Hz
 export const A4_MAX = 450;
 
@@ -27,10 +28,10 @@ export const DEFAULTS: Readonly<Settings> = Object.freeze<Settings>({
   showChart: true,
   showNext: true,
   order: 'random',
-  countIn: true, // 3-second countdown before the first chord
   volume: 0.6, // sound cues
   pool: PRESETS[0].chords,
   barre: { shapes: [], qualities: ['major', 'minor'], from: 1, to: 7 }, // no shapes: no barre chords
+  collapsed: [], // side panels folded away
   gateDb: -50,
   strictness: 'normal',
   tone: 'clean', // the guitar's sound
@@ -79,10 +80,10 @@ function sanitize(raw: Record<string, unknown>): Settings {
     showChart: Boolean(s.showChart),
     showNext: Boolean(s.showNext),
     order: oneOf(ORDERS, s.order) ? s.order : DEFAULTS.order,
-    countIn: Boolean(s.countIn),
     volume: isNumber(s.volume) ? Math.min(1, Math.max(0, s.volume)) : DEFAULTS.volume,
     pool: Array.isArray(s.pool) ? [...new Set(s.pool.filter(isOpenChordId))] : [...DEFAULTS.pool],
     barre: sanitizeBarre(s.barre),
+    collapsed: Array.isArray(s.collapsed) ? SIDE_PANELS.filter((panel) => (s.collapsed as unknown[]).includes(panel)) : [],
     gateDb: isNumber(s.gateDb) ? Math.min(-20, Math.max(-80, s.gateDb)) : DEFAULTS.gateDb,
     strictness: isKey(STRICTNESS, s.strictness) ? s.strictness : DEFAULTS.strictness,
     tone: isKey(TONES, s.tone) ? s.tone : DEFAULTS.tone,

@@ -74,7 +74,7 @@ test('first visit: skipping the intro leaves the microphone off until Start', as
 test('a later visit the browser would ask about waits for Start instead of prompting', async ({ page }) => {
   await page.addInitScript(() => {
     window.fakeMicPermission = 'prompt';
-    localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ countIn: false, introDone: true }));
+    localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ introDone: true }));
   });
   await page.goto('/');
   await expect(page.locator('#intro')).toBeHidden();
@@ -88,7 +88,7 @@ test('the microphone is let go while the player is in another window or tab, and
   page,
 }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ countIn: false, introDone: true }));
+    localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ introDone: true }));
   });
   await page.goto('/');
   await expect(page.locator('#micBadge')).toHaveText('Listening');

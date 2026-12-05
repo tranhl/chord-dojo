@@ -16,7 +16,7 @@ test('the app loads with the microphone on', async ({ page }) => {
 test('practice: a wrong note is called out, and the chord waits until it is played right', async ({ page, app }) => {
   // Chords where the top string a fret up is a stray note, not another chord (as D's would be Dsus4).
   await page.addInitScript(() =>
-    localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ countIn: false, pool: ['C', 'A', 'Am', 'E'] })),
+    localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ pool: ['C', 'A', 'Am', 'E'] })),
   );
   await app.open('practice');
   await app.start();
@@ -124,4 +124,41 @@ test('history saved under the old app name carries over', async ({ page }) => {
   const keys = await page.evaluate(() => Object.keys(localStorage).sort());
   expect(keys).toContain('chord-dojo:runs:v1');
   expect(keys).not.toContain('open-chord-trainer:runs:v1');
+});
+
+test('a run counts in for 3 seconds before the first chord', async ({ page, app }) => {
+  await app.open('challenge');
+  await app.start();
+  await expect(page.locator('#stage')).toHaveClass(/counting/);
+  await expect(page.locator('#status')).toHaveText('Get ready… 3');
+  await expect(page.locator('#stage')).not.toHaveClass(/counting/, { timeout: 5_000 });
+  expect(await app.chord(), 'the first chord is up').not.toBeNull();
+});
+
+test('challenges are shuffled or in the order picked, chosen beside the mode', async ({ page, app }) => {
+  await page.addInitScript(() => localStorage.setItem('chord-dojo:settings:v1', JSON.stringify({ pool: ['G', 'C', 'Em'] })));
+  await app.open('challenge');
+  const chords = page.locator('#stage .ready-chords li');
+  await expect(page.locator('#orderSeg [aria-pressed="true"]')).toHaveText('Shuffle');
+  await expect(chords).toHaveText(['C', 'G', 'Em']);
+
+  await page.locator('#orderSeg button', { hasText: 'In order' }).click();
+  await expect(chords, 'listed in the order they come up').toHaveText(['G', 'C', 'Em']);
+
+  await page.locator('#modeSeg button', { hasText: 'Practice' }).click();
+  await expect(page.locator('#orderField'), 'Practice picks by spaced repetition').toBeHidden();
+});
+
+test('the side panels fold away to their heads, and stay folded after a reload', async ({ page, app }) => {
+  await app.open();
+  const chords = page.locator('details[data-panel="chords"]');
+  await chords.locator('summary').click();
+  await expect(page.locator('#chordGroups')).toBeHidden();
+  await expect(page.locator('#poolCount'), 'the count stays in sight').toHaveText('8 selected');
+  await expect(page.locator('#barreShapes'), 'the other panel stays open').toBeVisible();
+
+  await page.reload();
+  await expect(page.locator('#chordGroups')).toBeHidden();
+  await chords.locator('summary').click();
+  await expect(page.locator('#chordGroups')).toBeVisible();
 });

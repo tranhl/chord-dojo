@@ -9,6 +9,9 @@ export type Mode = 'challenge' | 'practice';
 /** The order in Challenge (Practice always uses spaced repetition). */
 export type Order = 'random' | 'sequential';
 
+/** The cards beside the stage that fold away: the open chords and the barre chords. */
+export type SidePanel = 'chords' | 'barre';
+
 /** The player's settings, as saved in this browser. */
 export interface Settings {
   mode: Mode;
@@ -19,14 +22,14 @@ export interface Settings {
   showChart: boolean;
   showNext: boolean;
   order: Order;
-  /** A 3-second countdown before the first chord. */
-  countIn: boolean;
   /** The sound cues' volume, 0–1. */
   volume: number;
   /** The open chords to practise (ids). */
   pool: string[];
   /** The barre chords to practise beside them (see the Barre card). */
   barre: BarreSelection;
+  /** The side panels folded away to their headings. */
+  collapsed: SidePanel[];
   gateDb: number;
   strictness: StrictnessName;
   /** The guitar's sound. */

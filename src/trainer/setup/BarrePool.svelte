@@ -5,6 +5,7 @@
   import { describeStrings } from '../../common/audio/chroma.ts';
   import { setBarre } from './run-setup.ts';
   import { settings } from '../../settings/settings.svelte.ts';
+  import SidePanel from './SidePanel.svelte';
 
   const QUALITY_IDS = CATEGORIES.map((c) => c.id);
   const ROOTS = BARRE_QUALITIES.major.roots;
@@ -27,11 +28,11 @@
   );
 </script>
 
-<section class="card" aria-labelledby="barreHeading">
-  <div class="card-head">
+<SidePanel panel="barre">
+  {#snippet head()}
     <h2 id="barreHeading">Barre chords</h2>
     <span class="hint" id="barreCount">{count} selected</span>
-  </div>
+  {/snippet}
   <div class="chord-group">
     <div class="group-head"><span class="group-title" id="barreShapesLabel">Shapes</span></div>
     <div class="chips" id="barreShapes" role="group" aria-labelledby="barreShapesLabel">
@@ -95,4 +96,4 @@
   <p class="hint" id="barreHint">
     {barre.shapes.length ? span : 'Pick a shape to add barre chords: the E shape has its root on the low E string, the A shape on the A string.'}
   </p>
-</section>
+</SidePanel>

@@ -2,7 +2,7 @@
 <script lang="ts">
   import { GRACE } from '../attempt.ts';
   import { BARRE_QUALITIES } from '../../common/chords/barre.ts';
-  import { barreChords, CHORDS } from '../../common/chords/chords.ts';
+  import { barreChords, chordOf, CHORDS } from '../../common/chords/chords.ts';
   import { formatClock, formatSeconds } from '../../common/format.ts';
   import { mic } from '../../common/audio/mic.svelte.ts';
   import { buzzDetectionOn, runChordIds, settings } from '../../settings/settings.svelte.ts';
@@ -13,7 +13,9 @@
   };
 
   const count = $derived(runChordIds().length);
-  const chords = $derived(CHORDS.filter((chord) => settings.pool.includes(chord.id)));
+  const inOrder = $derived(settings.mode === 'challenge' && settings.order === 'sequential');
+  // In order, the run loops through the chords in the order they were picked.
+  const chords = $derived(inOrder ? settings.pool.map(chordOf) : CHORDS.filter((chord) => settings.pool.includes(chord.id)));
   /** The barre chords, described as they were picked: "14 barre chords · E shape · Major, Minor · frets 1–7". */
   const barre = $derived.by(() => {
     const { shapes, qualities, from, to } = settings.barre;

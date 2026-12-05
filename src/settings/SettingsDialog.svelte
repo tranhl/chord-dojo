@@ -1,11 +1,11 @@
 <!--
   The Settings dialog (⚙, top right): the microphone and how it listens (noise gate,
-  strictness, tone, buzz detection), what it hears, and the intro again.
+  strictness, tone, buzz detection), what it hears, the sound cues' volume, and the intro again.
 -->
 <script lang="ts">
   import { STRICTNESS, TONES } from '../common/audio/chroma.ts';
   import { chordLabel, chordOf } from '../common/chords/chords.ts';
-  import { audio } from '../common/audio/audio.svelte.ts';
+  import { audio, cue, ensureAudio } from '../common/audio/audio.svelte.ts';
   import { dialogs } from '../app/dialogs.svelte.ts';
   import { intro } from '../intro/intro.svelte.ts';
   import { CONFIDENT_MATCH, live } from '../trainer/live.svelte.ts';
@@ -127,6 +127,26 @@
           for, so they're safe to play through speakers.
         </p>
       </div>
+    </section>
+    <section class="modal-section" aria-labelledby="soundHeading">
+      <h3 class="sub-head" id="soundHeading">Sound cues</h3>
+      <div class="row">
+        <label class="row-label" for="volume">Volume</label>
+        <input
+          type="range"
+          id="volume"
+          min="0"
+          max="1"
+          step="0.05"
+          value={settings.volume}
+          oninput={(e) => updateSettings({ volume: Number(e.currentTarget.value) })}
+          onchange={() => {
+            ensureAudio();
+            cue('success'); // let the new level be heard
+          }}
+        />
+      </div>
+      <p class="hint">The countdown ticks, the sounds for a chord right or missed, and the Rhythm metronome.</p>
     </section>
     <section class="modal-section">
       <button

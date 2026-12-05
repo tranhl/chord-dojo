@@ -12,10 +12,10 @@ export const test = base.extend<TestFixtures>({
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.addInitScript(installFakeMic);
-    // No countdown before the first chord, unless a test saved settings of its own.
+    // No intro on the first visit, unless a test saved settings of its own.
     await page.addInitScript(() => {
       const key = 'chord-dojo:settings:v1';
-      if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ countIn: false }));
+      if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ introDone: true }));
     });
     await use(page);
     expect(errors, 'errors thrown in the page').toEqual([]);

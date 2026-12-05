@@ -1,5 +1,5 @@
 /**
- * A run in the Chords view: Start, the optional countdown, each chord up for playing until
+ * A run in the Chords view: Start, the 3-second countdown, each chord up for playing until
  * it is judged (or its time runs out), and the run's end, saved to the history.
  */
 import { AttemptJudge, GRACE } from './attempt.ts';
@@ -128,12 +128,8 @@ class Trainer {
     this.upcomingId = null;
 
     this.#requestWakeLock();
-    if (settings.countIn) {
-      this.phase = 'countin';
-      this.#countdown = { end: now() + COUNTDOWN_SECONDS, shown: null };
-    } else {
-      this.#beginAttempt();
-    }
+    this.phase = 'countin';
+    this.#countdown = { end: now() + COUNTDOWN_SECONDS, shown: null };
   }
 
   /**

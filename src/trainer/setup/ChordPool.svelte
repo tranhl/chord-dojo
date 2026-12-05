@@ -4,6 +4,7 @@
   import { PRESETS } from './presets.ts';
   import { setPool } from './run-setup.ts';
   import { settings } from '../../settings/settings.svelte.ts';
+  import SidePanel from './SidePanel.svelte';
   import type { Chord } from '../../common/chords/chords.types.ts';
 
   const GROUPS = CATEGORIES.map((category) => ({ ...category, chords: CHORDS.filter((c) => c.category === category.id) }));
@@ -18,11 +19,11 @@
   const toggleChord = (id: string) => setPool(picked(id) ? settings.pool.filter((x) => x !== id) : [...settings.pool, id]);
 </script>
 
-<section class="card" aria-labelledby="chordsHeading">
-  <div class="card-head">
+<SidePanel panel="chords">
+  {#snippet head()}
     <h2 id="chordsHeading">Chords</h2>
     <span class="hint" id="poolCount">{settings.pool.length} selected</span>
-  </div>
+  {/snippet}
   <div class="presets" id="presets" role="group" aria-label="Presets">
     {#each PRESETS as preset (preset.label)}
       <button type="button" class="chip preset" onclick={() => setPool(preset.chords)}>{preset.label}</button>
@@ -47,4 +48,4 @@
       </div>
     {/each}
   </div>
-</section>
+</SidePanel>
