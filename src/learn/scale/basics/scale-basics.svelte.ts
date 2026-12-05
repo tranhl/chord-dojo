@@ -1,10 +1,10 @@
 /**
  * Lesson 0 of the major scale, what a scale is: hear it, see its steps along the low E
- * string, then play it there, up and back down, the app following note by note. The
- * lesson's button finishes it.
+ * string, then play it there, one octave from root to root, the app following note by
+ * note. The lesson's button finishes it.
  */
 import { audioContext, cue, ensureAudio } from '../../../common/audio/audio.svelte.ts';
-import { judge, KEYS, MAJOR, noteName, OPEN, upAndDown } from '../scale.ts';
+import { judge, KEYS, MAJOR, noteName, OPEN } from '../scale.ts';
 import { NoteEar } from '../../../common/audio/note-ear.ts';
 import { playNotes } from '../../../common/audio/notes.ts';
 import { progress } from '../../learn.svelte.ts';
@@ -38,9 +38,9 @@ class ScaleBasics {
     return KEYS.find((key) => key.pc === pc) ?? KEYS[0];
   }
 
-  /** The notes to play, up the low E string from the root and back. */
+  /** The notes to play: one octave up the low E string, root to root. */
   get run(): number[] {
-    return upAndDown(ONE_STRING.map((step) => OPEN[0] + this.root + step));
+    return ONE_STRING.map((step) => OPEN[0] + this.root + step);
   }
 
   /** Starts the lesson afresh. */
@@ -61,7 +61,7 @@ class ScaleBasics {
   listen() {
     const ctx = ensureAudio();
     this.#stopPlaying();
-    const notes = ONE_STRING.map((step) => OPEN[0] + this.root + step);
+    const notes = this.run;
     this.#quietUntil = playNotes(ctx, notes, { gap: GAP, volume: settings.volume, a4: settings.a4 });
     this.#timers = notes.map((_, i) => setTimeout(() => (this.playing = i), 50 + i * GAP * 1000));
     this.#timers.push(setTimeout(() => (this.playing = -1), 50 + notes.length * GAP * 1000));

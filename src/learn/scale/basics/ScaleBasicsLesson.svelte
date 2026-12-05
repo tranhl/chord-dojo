@@ -87,13 +87,13 @@
 <section class="lesson-part scale-part" aria-labelledby="scalePart3">
   <div class="part-text">
     <h2 id="scalePart3"><span class="part-no">3</span>Play it on one string</h2>
-    <p>Now you: play the eight notes on your low E string, up and back down. The app hears each one, and says if a note is off, and by how much.</p>
+    <p>Now you: play the eight notes on your low E string, from the root up to the next. The app hears each one, and says if a note is off, and by how much.</p>
   </div>
   <div class="run-strip" id="scaleRun" aria-label="{lesson.at} of {lesson.run.length} notes played">
     {#each runNames as name, i (i)}<span class:done={i < lesson.at || lesson.played} class:next={i === lesson.at && !lesson.played}>{name}</span>{/each}
   </div>
   {#if lesson.played}
-    <p class="say good" id="scaleSay"><Check />Up and back down. That's the major scale.</p>
+    <p class="say good" id="scaleSay"><Check />Root to root, eight notes. That's the major scale.</p>
   {:else if lesson.feedback}
     <p class="say wrong" id="scaleSay">{lesson.feedback}</p>
   {:else if next !== null}

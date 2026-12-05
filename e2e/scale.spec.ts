@@ -13,7 +13,7 @@ const BOX_1 = [
   [0, 2], [0, 3], [0, 5], [1, 2], [1, 3], [1, 5], [2, 2], [2, 4], [2, 5], [3, 2], [3, 4], [3, 5], [4, 3], [4, 5], [5, 2], [5, 3], [5, 5],
 ] as const;
 
-test('scale: the path tab leads to lesson 0, which follows the scale up and down the low E string and says how far off a wrong note is', async ({ page }) => {
+test('scale: the path tab leads to lesson 0, which follows one octave up the low E string and says how far off a wrong note is', async ({ page }) => {
   await page.goto('/#learn');
   await page.locator('#pathTabs a', { hasText: 'The major scale' }).click();
   await expect(page).toHaveURL(/#learn\/major-scale$/);
@@ -26,8 +26,7 @@ test('scale: the path tab leads to lesson 0, which follows the scale up and down
   // G major, from fret 3. A fret too high first: the lesson says so, and waits.
   await pluck(page, 0, 4);
   await expect(page.locator('#scaleSay')).toHaveText("That's A♭: not in G major. One fret high; you want G.");
-  const up = [3, 5, 7, 8, 10, 12, 14, 15];
-  const run = [...up, ...up.slice(0, -1).reverse()];
+  const run = [3, 5, 7, 8, 10, 12, 14, 15];
   for (const [i, fret] of run.entries()) {
     await pluck(page, 0, fret);
     await expect(page.locator('#scaleRun span.done')).toHaveCount(i + 1);
