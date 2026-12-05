@@ -11,6 +11,7 @@ import { rhythm } from '../rhythm/rhythm.svelte.ts';
 import { tone } from '../tone/tone.svelte.ts';
 import { trainer } from '../trainer/trainer.svelte.ts';
 import { tuner } from '../tuner/tuner.svelte.ts';
+import { twoShapes, TWO_SHAPES } from '../learn/lessons/two-shapes/two-shapes.svelte.ts';
 import { twoStrings, TWO_STRINGS } from '../learn/lessons/two-strings/two-strings.svelte.ts';
 import type { Frame } from '../common/audio/listener.types.ts';
 
@@ -25,6 +26,7 @@ export function routeFrame(frame: Frame) {
   if (navigation.view === 'learn') {
     if (navigation.lesson === BASICS) basics.frame(frame);
     else if (navigation.lesson === TWO_STRINGS) twoStrings.frame(frame);
+    else if (navigation.lesson === TWO_SHAPES) twoShapes.frame(frame);
     return;
   }
   const rhythmView = navigation.view === 'rhythm';

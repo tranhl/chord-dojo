@@ -5,6 +5,8 @@
   import { TWO_STRINGS } from './lessons/two-strings/two-strings.svelte.ts';
   import BasicsLesson from './lessons/basics/BasicsLesson.svelte';
   import LearnPath from './path/LearnPath.svelte';
+  import TwoShapesLesson from './lessons/two-shapes/TwoShapesLesson.svelte';
+  import { TWO_SHAPES } from './lessons/two-shapes/two-shapes.svelte.ts';
   import TwoStringsLesson from './lessons/two-strings/TwoStringsLesson.svelte';
 </script>
 
@@ -13,6 +15,8 @@
     <BasicsLesson />
   {:else if navigation.lesson === TWO_STRINGS}
     <TwoStringsLesson />
+  {:else if navigation.lesson === TWO_SHAPES}
+    <TwoShapesLesson />
   {:else}
     <LearnPath />
   {/if}

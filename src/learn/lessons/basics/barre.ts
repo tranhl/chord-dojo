@@ -4,7 +4,7 @@
  * major chord named after the note under the index finger on the low E string.
  */
 import { CHORDS, STRING_MIDI } from '../../../common/chords/chords.ts';
-import { buildTemplates, checkVoicing, NOTE_LOW, rankChords } from '../../../common/audio/chroma.ts';
+import { buildTemplates, hearVoicing, rankChords } from '../../../common/audio/chroma.ts';
 import type { Ranked, Strictness } from '../../../common/audio/chroma.types.ts';
 import type { EShape, ShapeHeard, ShapeTemplate } from './barre.types.ts';
 
@@ -57,45 +57,19 @@ export const E_SHAPES = Array.from({ length: TOP_FRET + 1 }, (_, fret) => eShape
 const SHAPE_TEMPLATES = buildTemplates(E_SHAPES).map((t, fret) => ({ ...t, fret }));
 export const E_SHAPE_TEMPLATES: ShapeTemplate[] = [...SHAPE_TEMPLATES, ...buildTemplates(CHORDS.filter((c) => c.category !== 'major'))];
 const BY_ID = new Map(E_SHAPE_TEMPLATES.map((t) => [t.id, t]));
-
-/** Whether ranking `a` comes before `b`: the first entry that differs decides, lower first. */
-function before(a: number[], b: number[]): boolean {
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i];
-  return false;
-}
+/** The E shape's own templates, by id: the voicings it can be heard as. */
+const SHAPES_BY_ID = new Map(SHAPE_TEMPLATES.map((t) => [t.id, t]));
 
 /**
- * Which E shape is ringing, or null if none is.
- *
- * The chord must match as well as judging asks (see judgeChroma), and more than one fret can:
- * the open E and the shape at fret 12 make the same notes an octave apart, and an open G
- * matches the shape at fret 3. The strings tell them apart. The fret heard is the one with
- * the fewest notes out of place (a stray note, or a string that shouldn't ring), then the
- * fewest strings missing, then the loudest quietest string (the open E's low E and B are
- * missing from the shape at fret 12, however leniently strings are checked). `placed` says
- * nothing was out of place: it really is the E shape at that fret. A string that doesn't
- * ring (`missing`, string indices) doesn't stop it counting: a barre takes practice to ring
- * clean.
+ * Which E shape is ringing, or null if none is (see hearVoicing). The open E and the shape at
+ * fret 12 make the same notes an octave apart, and an open G matches the shape at fret 3: the
+ * strings tell them apart. `placed` says it really is the E shape at that fret.
  */
 export function hearEShape(chroma: Float64Array, notes: Float64Array, level: Strictness): ShapeHeard | null {
-  const ranked = rankChords(chroma, E_SHAPE_TEMPLATES);
-  const floor = Math.max(level.minScore, ranked[0].score - level.margin);
-  let loudest = 0;
-  for (const v of notes) if (v > loudest) loudest = v;
-  let heard: (ShapeHeard & { rank: number[] }) | null = null;
-  for (const { id, score } of ranked) {
-    if (score < floor) break;
-    const template = BY_ID.get(id);
-    if (!template) continue;
-    const { fret, voicing } = template;
-    if (fret === undefined || !voicing) continue; // an open chord
-    const { missing, extra, stray } = checkVoicing(notes, voicing, level);
-    const weakest = Math.min(...voicing.sounding.map(({ midi }) => notes[midi - NOTE_LOW] ?? 0)) / (loudest || 1);
-    const rank = [extra.length + stray.length, missing.length, -weakest];
-    if (!heard || before(rank, heard.rank)) heard = { fret, placed: rank[0] === 0, missing, score, rank };
-  }
-  if (!heard) return null;
-  const { fret, placed, missing, score } = heard;
+  const heard = hearVoicing(chroma, notes, E_SHAPE_TEMPLATES, SHAPES_BY_ID, level);
+  const fret = heard ? SHAPES_BY_ID.get(heard.id)?.fret : undefined;
+  if (!heard || fret === undefined) return null;
+  const { placed, missing, score } = heard;
   return { fret, placed, missing, score };
 }
 

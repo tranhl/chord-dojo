@@ -1,5 +1,6 @@
 import { STRING_MIDI, STRING_NAMES } from './chords.ts';
 import type { Chord } from './chords.types.ts';
+import type { DiagramOptions } from './diagram.types.ts';
 
 const LEFT = 20;
 const RIGHT = 100;
@@ -18,9 +19,10 @@ function isRoot(chord: Chord, string: number): boolean {
 
 /**
  * Returns SVG markup for a chord box. Root notes carry the `root` class so the
- * stylesheet can highlight them.
+ * stylesheet can highlight them. Under the strings go their names, or `labels` in their place
+ * (those of the `marked` strings marked); `ghosts` are hollow dots where a finger was.
  */
-export function chordDiagramSVG(chord: Chord, { fingers = true, labels = true } = {}): string {
+export function chordDiagramSVG(chord: Chord, { fingers = true, labels = true, marked = [], ghosts = [] }: DiagramOptions = {}): string {
   const fretted = chord.frets.filter((f) => f > 0);
   const highest = Math.max(0, ...fretted);
   const base = highest > FRETS_SHOWN ? Math.min(...fretted) : 1;
@@ -54,6 +56,10 @@ export function chordDiagramSVG(chord: Chord, { fingers = true, labels = true } 
     }
   });
 
+  for (const { string, fret } of ghosts) {
+    parts.push(`<circle class="cd-ghost" cx="${stringX(string)}" cy="${fretY(fret)}" r="6.5"/>`);
+  }
+
   const underBarre = new Set<number>();
   if (chord.barre) {
     const { fret, from, to, finger } = chord.barre;
@@ -74,8 +80,9 @@ export function chordDiagramSVG(chord: Chord, { fingers = true, labels = true } 
   });
 
   if (labels) {
-    STRING_NAMES.forEach((name, s) => {
-      parts.push(`<text class="cd-label" x="${stringX(s)}" y="${bottom + 13}">${name}</text>`);
+    (labels === true ? STRING_NAMES : labels).forEach((name, s) => {
+      const classes = ['cd-label', labels !== true && isRoot(chord, s) ? 'root' : '', marked.includes(s) ? 'marked' : ''].filter(Boolean).join(' ');
+      parts.push(`<text class="${classes}" x="${stringX(s)}" y="${bottom + 13}">${name}</text>`);
     });
   }
 

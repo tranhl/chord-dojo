@@ -114,7 +114,10 @@ export const CHORDS: Chord[] = DEFINITIONS.map(([name, category, shape, fingerin
   }),
 );
 
-/** The barre chord of this shape and quality with the barre at `fret`. Its id never changes: history and settings keep it. */
+/** A barre chord's id. It never changes: history and settings keep it. */
+const barreId = (shape: BarreShape, category: Category, fret: number) => `barre-${shape}-${category}-${fret}`;
+
+/** The barre chord of this shape and quality with the barre at `fret`. */
 function barreChord(shape: BarreShape, category: Category, fret: number): Chord {
   const { rootString, voicings } = BARRE_SHAPES[shape];
   const { frets, fingers } = voicings[category];
@@ -122,7 +125,7 @@ function barreChord(shape: BarreShape, category: Category, fret: number): Chord 
   const rootPc = (STRING_MIDI[rootString] + fret) % 12;
   const { roots, suffix } = BARRE_QUALITIES[category];
   return makeChord({
-    id: `barre-${shape}-${category}-${fret}`,
+    id: barreId(shape, category, fret),
     name: `${roots[rootPc]}${suffix}`,
     category,
     frets: frets.map((f) => (f < 0 ? -1 : f + fret)),
@@ -148,6 +151,9 @@ export function chordOf(id: string): Chord {
   if (!chord) throw new Error(`Unknown chord: ${id}`);
   return chord;
 }
+
+/** The library's barre chord of this shape and quality with the barre at `fret` (BARRE_FRET_MIN to BARRE_FRET_MAX). */
+export const barreChordAt = (shape: BarreShape, category: Category, fret: number): Chord => chordOf(barreId(shape, category, fret));
 
 /** Where a barre chord is played: "E shape · fret 3". */
 export const positionText = ({ shape, fret }: BarrePosition) => `${shape} shape · fret ${fret}`;

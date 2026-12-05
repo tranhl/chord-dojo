@@ -3,6 +3,7 @@
   import { flushSync } from 'svelte';
   import { VIEWS, navigation } from './navigation.svelte.ts';
   import { BASICS } from '../learn/lessons/basics/basics.svelte.ts';
+  import { TWO_SHAPES } from '../learn/lessons/two-shapes/two-shapes.svelte.ts';
   import { TWO_STRINGS } from '../learn/lessons/two-strings/two-strings.svelte.ts';
   import { mic } from '../common/audio/mic.svelte.ts';
   import Logo from '../common/Logo.svelte';
@@ -69,7 +70,11 @@
   const failed = $derived(mic.state === 'failed');
   const tuning = $derived(navigation.view === 'tuner');
   // In a lesson, the way back to the Learn path stands where the Chords view's keys do.
-  const LESSON_NAMES: Record<LessonId, string> = { [BASICS]: '0 How they work', [TWO_STRINGS]: '1 Notes on two strings' };
+  const LESSON_NAMES: Record<LessonId, string> = {
+    [BASICS]: '0 How they work',
+    [TWO_STRINGS]: '1 Notes on two strings',
+    [TWO_SHAPES]: '2 The two shapes',
+  };
   const lesson = $derived(navigation.view === 'learn' && navigation.lesson ? LESSON_NAMES[navigation.lesson] : null);
 </script>
 

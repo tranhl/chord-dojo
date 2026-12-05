@@ -59,3 +59,20 @@
   font-size: 8px;
   text-anchor: end;
 }
+
+.cd-label.root {
+  fill: var(--accent);
+}
+
+.cd-label.marked {
+  fill: var(--text);
+  font-weight: 800;
+}
+
+/* Where a finger was, before it moved. */
+.cd-ghost {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  stroke-dasharray: 2.5 2;
+}

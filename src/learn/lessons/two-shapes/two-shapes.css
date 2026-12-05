@@ -1,0 +1,115 @@
+/* Lesson 2, the two shapes: the board of eight (TwoShapesLesson.svelte). */
+
+.shape-board {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sb-row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px 20px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+}
+
+.sb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+}
+
+.sb-shape {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.sb-root {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sb-fret {
+  margin-left: auto;
+  align-self: center;
+}
+
+.sb-fret output {
+  min-width: 7ch;
+}
+
+.sb-cells {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sb-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px 6px;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sb-cell:hover {
+  border-color: var(--muted);
+}
+
+.sb-cell.played {
+  border-color: var(--good);
+}
+
+.sb-cell.asked {
+  border-color: var(--accent);
+  box-shadow: 4px 4px 0 var(--accent);
+}
+
+.sb-cell.now {
+  background: var(--surface-3);
+}
+
+.sb-top {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.sb-name {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.sb-cell .check {
+  width: 20px;
+  height: 20px;
+  color: var(--good);
+}
+
+.sb-cell .chord-diagram {
+  width: 100%;
+  max-width: 150px;
+}
+
+@media (max-width: 640px) {
+  .sb-cells {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -103,7 +103,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -128,7 +128,7 @@
   color: var(--faint);
 }
 
-/* Lesson 1 on the path: its progress, and the button at the foot of the card. */
+/* The lesson to do next stands out; each card's progress, and the button at its foot. */
 .lesson-card.featured {
   border-color: var(--text);
   box-shadow: var(--lift-accent);

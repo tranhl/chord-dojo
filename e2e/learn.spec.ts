@@ -143,3 +143,69 @@ test('learn: in lesson 1 a note not found in time shows where it was, then the n
   await page.keyboard.press('Space');
   await expect(page.locator('#drillSummary')).toHaveText('0 of 1');
 });
+
+// The barre shapes, from the barre's fret, as in src/common/chords/barre.ts.
+const SHAPES = {
+  'E-major': [0, 2, 2, 1, 0, 0],
+  'E-minor': [0, 2, 2, 0, 0, 0],
+  'A-major': [-1, 0, 2, 2, 2, 0],
+  'A-minor': [-1, 0, 2, 2, 1, 0],
+};
+const barre = (shape: keyof typeof SHAPES, fret: number) => SHAPES[shape].map((d) => (d < 0 ? -1 : d + fret));
+
+test('learn: lesson 2 asks for each shape in turn, hears it anywhere on the neck, and keeps what was played', async ({ page }) => {
+  await page.goto('/#learn');
+  await page.locator('#twoShapesOpen').click();
+  await expect(page).toHaveURL(/#learn\/two-shapes$/);
+  await expect(page.locator('#lessonCrumb')).toContainText('The two shapes');
+  await expect(page.locator('#lessonListening')).toHaveText('Listening');
+  await expect(page.locator('#shape-E-major')).toHaveClass(/asked/);
+  await expect(page.locator('#shapesPlayed')).toHaveText('0 of 8 played');
+
+  // The E shape's major, at fret 5: the row's charts follow it there, and the next shape is asked for.
+  await strum(page, barre('E-major', 5));
+  await expect(page.locator('#shape-E-major')).toHaveClass(/played/);
+  await expect(page.locator('#lessonHeard')).toHaveText('Heard A · E shape, fret 5');
+  await expect(page.locator('#shapeFretE')).toHaveText('fret 5');
+  await expect(page.locator('#shape-E-minor')).toHaveAccessibleName('Am, the E shape at fret 5');
+  await expect(page.locator('#shape-E-minor')).toHaveClass(/asked/);
+
+  // Another shape can be picked, and played.
+  await page.locator('#shape-A-minor').click();
+  await expect(page.locator('#shape-A-minor')).toHaveClass(/asked/);
+  await page.waitForTimeout(600);
+  await strum(page, barre('A-minor', 3));
+  await expect(page.locator('#shape-A-minor')).toHaveClass(/played/);
+  await expect(page.locator('#lessonHeard')).toHaveText('Heard Cm · A shape, fret 3');
+
+  // The E shape at fret 8 sounds as the A shape at fret 3 does: asked for the A shape, it counts.
+  await page.locator('#shape-A-major').click();
+  await page.waitForTimeout(600);
+  await strum(page, barre('E-major', 8));
+  await expect(page.locator('#shape-A-major')).toHaveClass(/played/);
+  await expect(page.locator('#lessonHeard')).toHaveText('Heard C · A shape, fret 3');
+  await expect(page.locator('#shapesPlayed')).toHaveText('3 of 8 played');
+
+  // Kept: after a reload, and on the path.
+  await page.reload();
+  await expect(page.locator('#shapesPlayed')).toHaveText('3 of 8 played');
+  await expect(page.locator('#shape-E-minor'), 'the first not yet played is asked for').toHaveClass(/asked/);
+  await page.getByRole('link', { name: 'All lessons' }).click();
+  await expect(page.locator('#twoShapesCard')).toContainText('In progress');
+  await expect(page.locator('#twoShapesMeta')).toHaveText('3 of 8 shapes played');
+  await expect(page.locator('#twoShapesOpen')).toHaveText('Continue');
+});
+
+test('learn: lesson 2 is done once all eight are played', async ({ page }) => {
+  await page.addInitScript(() => {
+    const played = ['E-major', 'E-minor', 'E-dom7', 'E-min7', 'A-major', 'A-dom7', 'A-min7'];
+    localStorage.setItem('chord-dojo:learn:two-shapes:v1', JSON.stringify({ played }));
+  });
+  await page.goto('/#learn/two-shapes');
+  await expect(page.locator('#lessonListening')).toHaveText('Listening');
+  await expect(page.locator('#shape-A-minor')).toHaveClass(/asked/);
+  await strum(page, barre('A-minor', 5));
+  await expect(page.locator('#shapesPlayed')).toHaveText('8 of 8 played');
+  await page.getByRole('link', { name: 'All lessons' }).click();
+  await expect(page.locator('#twoShapesCard')).toContainText('Done');
+});

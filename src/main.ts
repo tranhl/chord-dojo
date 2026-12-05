@@ -22,6 +22,7 @@ import './learn/path/path.css';
 import './learn/lessons/lessons.css';
 import './learn/lessons/basics/basics.css';
 import './learn/lessons/two-strings/two-strings.css';
+import './learn/lessons/two-shapes/two-shapes.css';
 import './settings/settings.css';
 import './intro/intro.css';
 

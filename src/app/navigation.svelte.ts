@@ -2,13 +2,14 @@
  * Which view is on show: 'trainer' (Chords), 'rhythm' or 'learn', switched from the menu at
  * the top left, or 'tuner', opened and closed by its button at the top right; or by the
  * address (#rhythm, #learn, #tuner). In Learn, `lesson` is the lesson open
- * (#learn/barre-basics, #learn/two-strings), or null for the path that leads to them.
+ * (#learn/barre-basics, #learn/two-strings, …), or null for the path that leads to them.
  */
 import { basics, BASICS } from '../learn/lessons/basics/basics.svelte.ts';
 import { live } from '../trainer/live.svelte.ts';
 import { rhythm } from '../rhythm/rhythm.svelte.ts';
 import { trainer } from '../trainer/trainer.svelte.ts';
 import { tuner } from '../tuner/tuner.svelte.ts';
+import { twoShapes, TWO_SHAPES } from '../learn/lessons/two-shapes/two-shapes.svelte.ts';
 import { twoStrings, TWO_STRINGS } from '../learn/lessons/two-strings/two-strings.svelte.ts';
 import type { LessonId } from '../learn/learn.types.ts';
 import type { MenuView, ShowOptions, View } from './navigation.types.ts';
@@ -16,7 +17,7 @@ import type { MenuView, ShowOptions, View } from './navigation.types.ts';
 /** The views in the menu. */
 export const VIEWS: readonly MenuView[] = ['trainer', 'rhythm', 'learn'];
 /** The lessons there are. */
-export const LESSONS: readonly LessonId[] = [BASICS, TWO_STRINGS];
+export const LESSONS: readonly LessonId[] = [BASICS, TWO_STRINGS, TWO_SHAPES];
 
 const isLesson = (id: string | undefined): id is LessonId => LESSONS.some((lesson) => lesson === id);
 
@@ -42,7 +43,10 @@ class Navigation {
     if (next !== 'learn' || lesson !== TWO_STRINGS) twoStrings.stop('Stopped: switched views.');
     // A lesson opened afresh starts from the top; one the tuner was opened over carries on.
     const back = this.view === 'tuner' && this.#lessonBefore === lesson;
-    if (next === 'learn' && lesson === BASICS && this.lesson !== lesson && !back) basics.reset();
+    if (next === 'learn' && this.lesson !== lesson && !back) {
+      if (lesson === BASICS) basics.reset();
+      else if (lesson === TWO_SHAPES) twoShapes.reset();
+    }
     this.view = next;
     this.lesson = next === 'learn' ? lesson : null;
     if (next !== 'tuner') this.menuView = next;

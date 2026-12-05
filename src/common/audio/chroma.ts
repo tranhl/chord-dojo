@@ -22,6 +22,8 @@ import type {
   ToneName,
   Tuning,
   VoicingChecks,
+  VoicingHeard,
+  VoicingMatch,
   VoicingResult,
 } from './chroma.types.ts';
 
@@ -354,4 +356,55 @@ export function judgeChroma(
   const strings: VoicingResult = chordOk ? checkVoicing(notes, voicing, level) : { ok: false, missing: [], extra: [], stray: [] };
   const { missing, extra, stray } = strings;
   return { ok: chordOk && strings.ok, chordOk, targetScore: target.score, best, ranked, missing, extra, stray };
+}
+
+/** Whether ranking `a` comes before `b`: the first entry that differs decides, lower first. */
+function before(a: number[], b: number[]): boolean {
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i];
+  return false;
+}
+
+/**
+ * Which voicing is ringing: one of `candidates`, heard against every template (so that a chord
+ * no candidate makes is heard as what it is). Null if no candidate matches as well as judging
+ * asks (see judgeChroma).
+ *
+ * Several voicings of one chord match its chroma equally (the open G and the barre G at fret
+ * 3), so the strings decide: the voicing heard has the fewest notes out of place (a stray note,
+ * or a string that shouldn't ring), then the fewest strings missing, then the loudest quietest
+ * string (the open E's low E and B are missing from the E shape at fret 12, however leniently
+ * strings are checked). `placed` says nothing was out of place. A string that doesn't ring
+ * (`missing`) doesn't rule a voicing out: a barre takes practice to ring clean.
+ *
+ * Some voicings the strings can't tell apart: the E shape at fret 8 plays the A shape at fret 3
+ * with one more root on top, which the strings below make as a harmonic. Those with as few notes
+ * out of place and strings missing come in `alike`.
+ */
+export function hearVoicing(
+  chroma: Float64Array,
+  notes: Float64Array,
+  templates: Template[],
+  candidates: ReadonlyMap<string, Template>,
+  level: Strictness,
+): VoicingHeard | null {
+  const ranked = rankChords(chroma, templates);
+  const floor = Math.max(level.minScore, ranked[0].score - level.margin);
+  let loudest = 0;
+  for (const v of notes) if (v > loudest) loudest = v;
+  const heard: (VoicingMatch & { score: number; rank: number[]; pitchClasses: number })[] = [];
+  for (const { id, score } of ranked) {
+    if (score < floor) break;
+    const template = candidates.get(id);
+    if (!template?.voicing) continue;
+    const { voicing, pitchClasses } = template;
+    const { missing, extra, stray } = checkVoicing(notes, voicing, level);
+    const weakest = Math.min(...voicing.sounding.map(({ midi }) => notes[midi - NOTE_LOW] ?? 0)) / (loudest || 1);
+    heard.push({ id, missing, score, pitchClasses, rank: [extra.length + stray.length, missing.length, -weakest] });
+  }
+  const best = heard.reduce<(typeof heard)[number] | null>((a, b) => (!a || before(b.rank, a.rank) ? b : a), null);
+  if (!best) return null;
+  const alike = heard
+    .filter((h) => h !== best && h.pitchClasses === best.pitchClasses && h.rank[0] === best.rank[0] && h.rank[1] === best.rank[1])
+    .map(({ id, missing }) => ({ id, missing }));
+  return { id: best.id, placed: best.rank[0] === 0, missing: best.missing, score: best.score, alike };
 }

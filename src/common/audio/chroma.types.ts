@@ -88,3 +88,19 @@ export interface Judgement extends VoicingResult {
   best: Ranked;
   ranked: Ranked[];
 }
+
+/** A voicing the sound fits: its template's id, and its strings that don't ring (indices). */
+export interface VoicingMatch {
+  id: string;
+  missing: number[];
+}
+
+/**
+ * A voicing heard (see hearVoicing): whether nothing was out of place, how well the chord
+ * matched (0–1), and `alike`, the other voicings of the chord the sound fits just as well.
+ */
+export interface VoicingHeard extends VoicingMatch {
+  placed: boolean;
+  score: number;
+  alike: VoicingMatch[];
+}
