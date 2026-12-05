@@ -5,8 +5,6 @@
  * where it was before the next. Each note's record, and the drill's options, are kept in
  * this browser; the lesson is done once every note on both strings is solid.
  */
-import { detectPitch } from '../../../common/audio/pitch.ts';
-import { hzToMidi } from '../../../tuner/tuner.ts';
 import {
   clampTime,
   fretsOf,
@@ -25,14 +23,12 @@ import {
 import { audioContext, cue, ensureAudio } from '../../../common/audio/audio.svelte.ts';
 import { progress } from '../../learn.svelte.ts';
 import { mic } from '../../../common/audio/mic.svelte.ts';
-import { settings } from '../../../settings/settings.svelte.ts';
+import { NoteEar } from '../../../common/audio/note-ear.ts';
 import type { Frame } from '../../../common/audio/listener.types.ts';
 import type { LessonId } from '../../learn.types.ts';
 import type { DrillOptions, LastNote, Mark, NotesOption, Phase, Place, Result, RightNote, StringId, StringsOption, Summary, Target } from './two-strings.types.ts';
 
 export const TWO_STRINGS = 'two-strings' satisfies LessonId;
-/** Frames in a row that must hear the same note before it counts (≈0.12 s). */
-const STEADY = 3;
 /** Seconds a note not found stays on show, at its place, before the next. */
 const SHOW_ANSWER = 1.5;
 
@@ -68,9 +64,7 @@ class TwoStringsDrill {
   #answerUntil = 0;
   #clean = true; // no wrong note yet for this one
   #results: Result[] = [];
-  #candidate: number | null = null; // the note the last frames heard, and how many agreed
-  #count = 0;
-  #held: number | null = null; // a note still ringing from before this one went up: not an answer to it
+  #ear = new NoteEar();
 
   get running() {
     return this.phase !== 'idle';
@@ -146,32 +140,19 @@ class TwoStringsDrill {
     }
   }
 
-  /** A microphone frame: the note heard, once the same one has been for STEADY frames. */
+  /** A microphone frame: the note heard, each time one settles. */
   frame(frame: Frame) {
-    if (!frame.voiced) {
-      this.#candidate = null;
-      this.#held = null; // silence: whatever rang has stopped
-      return;
-    }
-    if (frame.onset) this.#held = null; // a new pluck
-    const ctx = audioContext(); // there is one while frames arrive
-    const pitch = ctx ? detectPitch(frame.samples, ctx.sampleRate) : null;
-    const midi = pitch ? Math.round(hzToMidi(pitch.hz, settings.a4)) : null;
-    if (midi !== this.#candidate) {
-      this.#candidate = midi;
-      this.#count = 0;
-    }
-    if (midi === null || ++this.#count !== STEADY) return; // once each time it settles
-    this.#hear(midi);
+    const note = this.#ear.hear(frame);
+    if (note) this.#hear(note.midi, note.fresh);
   }
 
-  #hear(midi: number) {
+  /** A note heard; not `fresh` when it's the one still ringing from before. */
+  #hear(midi: number, fresh: boolean) {
     const asked = this.note?.string ?? 'E';
     const place = placeOf(midi, asked);
     const name = judgeNote(midi, this.note ?? TARGETS[0]).name;
     this.heard = place ? `Heard ${name} · fret ${place.fret} on the ${STRINGS[place.string].label} string` : `Heard ${name}`;
-    if (this.phase !== 'playing' || !this.note || midi === this.#held) return;
-    this.#held = midi;
+    if (!fresh || this.phase !== 'playing' || !this.note) return;
     const verdict = judgeNote(midi, this.note);
     if (verdict.right) {
       this.#found(verdict);
@@ -230,7 +211,7 @@ class TwoStringsDrill {
     this.#deadline = this.#asked + this.options.time;
     this.left = this.options.time;
     this.#clean = true;
-    this.#held = this.#candidate; // still ringing from before
+    this.#ear.hold(); // still ringing from before: not an answer to this one
     this.feedback = '';
     this.phase = 'playing';
   }

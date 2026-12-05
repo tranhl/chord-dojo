@@ -17,8 +17,7 @@
   import { settings } from '../settings/settings.svelte.ts';
   import { trainer } from '../trainer/trainer.svelte.ts';
   import { tuner } from '../tuner/tuner.svelte.ts';
-  import { findIt, FIND_IT } from '../learn/lessons/find-it/find-it.svelte.ts';
-  import { twoStrings, TWO_STRINGS } from '../learn/lessons/two-strings/two-strings.svelte.ts';
+  import { LESSON_IDS, LESSONS, stopLessons } from '../learn/lessons.ts';
   import IntroDialog from '../intro/IntroDialog.svelte';
   import ToneAlert from '../tone/ToneAlert.svelte';
   import TopBar from './TopBar.svelte';
@@ -61,12 +60,11 @@
     const message = 'Stopped: the app was in the background.';
     if (trainer.running) trainer.stop(message);
     rhythm.stop(message);
-    twoStrings.stop(message);
-    findIt.stop(message);
+    stopLessons(message);
     mic.pause();
   }
 
-  /** Space starts and stops a run; in the Chords view H shows the chart, ↑/↓ change the time and → skips; in Find it H gives a hint. */
+  /** Space starts and stops a run; in the Chords view H shows the chart, ↑/↓ change the time and → skips; in a lesson with hints H gives one. */
   function onkeydown(event: KeyboardEvent) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (intro.open) return; // the intro's own buttons only
@@ -84,17 +82,12 @@
       rhythm.toggle();
       return;
     }
-    if (navigation.view === 'learn' && navigation.lesson === TWO_STRINGS && event.code === 'Space' && !dialogs.settings) {
-      if (activates) return;
-      event.preventDefault();
-      twoStrings.toggle();
-      return;
-    }
-    if (navigation.view === 'learn' && navigation.lesson === FIND_IT && !dialogs.settings) {
-      if (event.code === 'Space' && !activates) {
+    const lesson = navigation.view === 'learn' && navigation.lesson ? LESSONS[navigation.lesson] : null;
+    if (lesson && !dialogs.settings) {
+      if (event.code === 'Space' && lesson.toggle && !activates) {
         event.preventDefault();
-        findIt.toggle();
-      } else if (event.key === 'h' || event.key === 'H') findIt.hint();
+        lesson.toggle();
+      } else if ((event.key === 'h' || event.key === 'H') && lesson.hint) lesson.hint();
       return;
     }
     if (navigation.view !== 'trainer' || dialogs.settings) return; // the shortcuts below belong to the trainer
@@ -131,8 +124,7 @@
     mic.onLost = (message) => {
       if (trainer.running) trainer.stop(message);
       rhythm.stop(message);
-      twoStrings.stop(message);
-      findIt.stop(message);
+      stopLessons(message);
     };
     intro.onFinish = (how) => {
       if (how === 'tuner') navigation.show('tuner');
@@ -144,8 +136,7 @@
     let frame = requestAnimationFrame(function loop() {
       frame = requestAnimationFrame(loop);
       trainer.tick();
-      twoStrings.tick();
-      findIt.tick();
+      for (const id of LESSON_IDS) LESSONS[id].tick?.();
     });
     welcome();
     return () => cancelAnimationFrame(frame);

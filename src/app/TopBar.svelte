@@ -1,14 +1,10 @@
 <!-- The top bar: the app's name, the menu that switches views, the keys, and the Tuner and Settings buttons. -->
 <script lang="ts">
+  import { LESSONS, PATHS } from '../learn/lessons.ts';
   import { flushSync } from 'svelte';
   import { VIEWS, navigation } from './navigation.svelte.ts';
-  import { BASICS } from '../learn/lessons/basics/basics.svelte.ts';
-  import { FIND_IT } from '../learn/lessons/find-it/find-it.svelte.ts';
-  import { TWO_SHAPES } from '../learn/lessons/two-shapes/two-shapes.svelte.ts';
-  import { TWO_STRINGS } from '../learn/lessons/two-strings/two-strings.svelte.ts';
   import { mic } from '../common/audio/mic.svelte.ts';
   import Logo from '../common/Logo.svelte';
-  import type { LessonId } from '../learn/learn.types.ts';
   import type { MenuView } from './navigation.types.ts';
 
   interface Props {
@@ -71,13 +67,7 @@
   const failed = $derived(mic.state === 'failed');
   const tuning = $derived(navigation.view === 'tuner');
   // In a lesson, the way back to the Learn path stands where the Chords view's keys do.
-  const LESSON_NAMES: Record<LessonId, string> = {
-    [BASICS]: '0 How they work',
-    [TWO_STRINGS]: '1 Notes on two strings',
-    [TWO_SHAPES]: '2 The two shapes',
-    [FIND_IT]: '3 Find it',
-  };
-  const lesson = $derived(navigation.view === 'learn' && navigation.lesson ? LESSON_NAMES[navigation.lesson] : null);
+  const lesson = $derived(navigation.view === 'learn' && navigation.lesson ? LESSONS[navigation.lesson] : null);
 </script>
 
 <svelte:document
@@ -135,7 +125,7 @@
     </div>
   </nav>
   {#if lesson}
-    <a class="crumb" id="lessonCrumb" href="#learn">Barre chords <span aria-hidden="true">/</span> {lesson}</a>
+    <a class="crumb" id="lessonCrumb" href={PATHS[lesson.path].href}>{PATHS[lesson.path].name} <span aria-hidden="true">/</span> {lesson.crumb}</a>
   {:else}
     <p class="keys">
       <kbd>Space</kbd> start / stop <span class="sep"></span> <kbd>H</kbd> chart <span class="sep"></span>
