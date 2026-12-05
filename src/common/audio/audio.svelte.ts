@@ -4,9 +4,12 @@
  */
 import { playCue } from './cues.ts';
 import type { CueKind } from './cues.types.ts';
+import type { LastCue } from './diagnostics.types.ts';
 import { settings } from '../../settings/settings.svelte.ts';
+import { watchAudio } from './diagnostics.ts';
 
 let ctx: AudioContext | null = null;
+let lastCue: LastCue | null = null;
 
 /** Whether the audio is running (not waiting for a click). */
 export const audio = $state({ running: false });
@@ -19,6 +22,7 @@ export function ensureAudio(): AudioContext {
     context.addEventListener?.('statechange', () => (audio.running = context.state === 'running'));
     audio.running = context.state === 'running';
     ctx = context;
+    if (import.meta.env.MODE === 'development') watchAudio(context, () => lastCue);
   }
   resumeAudio();
   return ctx;
@@ -33,4 +37,7 @@ export function resumeAudio() {
 }
 
 /** Plays a sound cue ('success', 'miss', 'tick') at the player's volume. */
-export const cue = (kind: CueKind) => playCue(ctx, kind, settings.volume);
+export function cue(kind: CueKind) {
+  playCue(ctx, kind, settings.volume);
+  if (ctx) lastCue = { kind, at: ctx.currentTime };
+}
